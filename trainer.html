@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forensic DVI Unified Trainer — OPG FDI, 3D Surfaces, Pink Form, Pubic Symphysis &amp; Hip X-Ray</title>
+<style>
+:root {
+  --bg-deep: #0b131e;
+  --bg-panel: #121c2b;
+  --bg-card: #172336;
+  --bg-elev: #1e2d44;
+  --border: rgba(148, 178, 214, 0.16);
+  --border-hi: rgba(96, 165, 250, 0.48);
+  --text: #eaf1fb;
+  --text-muted: #8da2be;
+  --blue: #2563eb;
+  --blue-bright: #3b82f6;
+  --amber: #d97706;
+  --amber-bright: #f59e0b;
+  --pink: #db2777;
+  --pink-soft: rgba(219, 39, 119, 0.18);
+  --pink-hi: #f472b6;
+  --green: #16a34a;
+  --red: #ef4444;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg-deep);
+  color: var(--text);
+  font: 14px/1.48 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Top Bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, #162234 0%, #101927 100%);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.45);
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 14.5px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  color: #f8fafc;
+}
+
+.brand-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+/* Mode Navigation */
+.mode-bar {
+  display: inline-flex;
+  align-items: center;
+  background: #0c1420;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.mode-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 6px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+
+.mode-btn:hover { color: var(--text); }
+
+.mode-btn.active {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
+}
+
+.mode-btn.pink-tab.active {
+  background: linear-gradient(180deg, #ec4899 0%, #be185d 100%);
+  box-shadow: 0 2px 8px rgba(219, 39, 119, 0.45);
+}
+
+.pill-count {
+  background: rgba(255, 255, 255, 0.16);
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+}
+
+.status-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.case-tag {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.score-badge {
+  background: rgba(22, 163, 74, 0.18);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #86efac;
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Workspace Views */
+.view-shell {
+  display: none;
+  flex: 1;
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 12px 14px 28px;
+}
+
+.view-shell.active {
+  display: block;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 295px;
+  gap: 14px;
+}
+
+@media (max-width: 980px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* OPG Radiograph Frame */
+.opg-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 646;
+  background: #05080d;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  user-select: none;
+}
+
+.opg-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  pointer-events: none;
+}
+
+.opg-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+
+.quad-banner {
+  position: absolute;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: clamp(9px, 1.1vw, 11.5px);
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+  white-space: nowrap;
+}
+
+.quad-q1 { top: 7%; left: 17%; background: rgba(15, 29, 48, 0.85); border: 1px solid rgba(96, 165, 250, 0.55); color: #93c5fd; }
+.quad-q2 { top: 7%; right: 17%; background: rgba(38, 26, 12, 0.85); border: 1px solid rgba(251, 191, 36, 0.55); color: #fcd34d; }
+.quad-q4 { bottom: 7.5%; left: 17%; background: rgba(15, 29, 48, 0.85); border: 1px solid rgba(96, 165, 250, 0.55); color: #93c5fd; }
+.quad-q3 { bottom: 7.5%; right: 17%; background: rgba(38, 26, 12, 0.85); border: 1px solid rgba(251, 191, 36, 0.55); color: #fcd34d; }
+
+.tooth-group { cursor: pointer; }
+.crown-node { fill: rgba(15, 23, 42, 0.55); stroke-width: 1.7; transition: fill 0.14s ease, stroke 0.14s ease; }
+.tooth-group.right-side .crown-node { stroke: #7dd3fc; }
+.tooth-group.left-side .crown-node { stroke: #fcd34d; }
+.tooth-group:hover .crown-node { fill: rgba(255, 255, 255, 0.25); }
+.tooth-group.selected .crown-node { fill: #38bdf8; stroke: #ffffff; }
+.tooth-group.correct-flash .crown-node { fill: #22c55e; stroke: #ffffff; }
+.tooth-group.wrong-flash .crown-node { fill: #ef4444; stroke: #ffffff; }
+.tooth-group.restored-highlight .crown-node { fill: #fb7185; stroke: #ffffff; }
+
+.call-line { stroke-width: 1.15; opacity: 0.78; }
+.tooth-group.right-side .call-line { stroke: #7dd3fc; }
+.tooth-group.left-side .call-line { stroke: #fcd34d; }
+
+.fdi-pill-bg { fill: #0f1a2b; stroke-width: 1.35; }
+.tooth-group.right-side .fdi-pill-bg { stroke: #60a5fa; }
+.tooth-group.left-side .fdi-pill-bg { stroke: #f59e0b; }
+.tooth-group.selected .fdi-pill-bg { fill: #2563eb; stroke: #ffffff; }
+.tooth-group.restored-highlight .fdi-pill-bg { fill: #be123c; stroke: #fda4af; }
+
+.fdi-pill-text {
+  fill: #f8fafc;
+  font-size: 10.5px;
+  font-weight: 750;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* Question & Readout Deck Below Stage */
+.question-deck {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hi);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+}
+
+.question-deck.pink-border {
+  border-color: rgba(244, 114, 182, 0.45);
+}
+
+.deck-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.deck-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #93c5fd;
+}
+
+.deck-title.pink { color: var(--pink-hi); }
+
+.q-progress {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.prompt-main {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 6px;
+}
+
+.feedback-line {
+  font-size: 13px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.feedback-line.ok { color: #4ade80; }
+.feedback-line.err { color: #f87171; }
+.feedback-line.info { color: var(--text-muted); }
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.action-btn {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  color: #ffffff;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.action-btn.pink {
+  background: linear-gradient(180deg, #ec4899 0%, #be185d 100%);
+}
+
+.action-btn.ghost {
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+/* Right Sidebar Cards */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.panel-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Mini FDI Reference Chart */
+.fdi-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+
+.mini-cell {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 4px 0;
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.mini-cell:hover { color: #fff; border-color: var(--border-hi); }
+.mini-cell.q-right { color: #93c5fd; }
+.mini-cell.q-left { color: #fcd34d; }
+.mini-cell.active { background: var(--blue); color: #ffffff; border-color: #93c5fd; }
+
+.arch-divider {
+  grid-column: 1 / -1;
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
+/* Circular Magnifier Loupe (Clean, no internal text) */
+.loupe-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.loupe-circle {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(148, 178, 214, 0.45);
+  box-shadow: inset 0 0 18px rgba(0,0,0,0.75), 0 6px 18px rgba(0,0,0,0.45);
+  overflow: hidden;
+  background: #05080d;
+}
+
+.loupe-circle canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* DVI Reconciliation List */
+.dvi-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+  font-size: 12.5px;
+}
+
+.dvi-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.dvi-item:hover { border-color: var(--border-hi); }
+
+/* ===== 3D TOOTH 36 SURFACE VIEWER ===== */
+.viewer-3d-box {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  background: #0b111c;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.surface-legend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.surf-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
+.surf-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ===== GUIDED PINK FORM STEP-BY-STEP ===== */
+.pink-container {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.guide-banner {
+  background: var(--bg-panel);
+  border: 1.5px solid rgba(244, 114, 182, 0.5);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.progress-track {
+  width: 100%;
+  height: 7px;
+  background: var(--bg-card);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ec4899, #f472b6);
+  transition: width 0.25s ease;
+}
+
+.arch-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.tooth-grid-16 {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+  .tooth-grid-16 {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+.t-btn {
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 2px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.12s ease;
+}
+
+.t-btn:hover { border-color: var(--pink-hi); }
+.t-btn.active {
+  background: var(--pink-soft);
+  border-color: var(--pink-hi);
+  color: #ffffff;
+  box-shadow: 0 0 0 1px var(--pink-hi);
+}
+
+.t-btn .t-code {
+  display: block;
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  min-height: 13px;
+}
+
+.t-btn.charted .t-code {
+  color: #86efac;
+  font-weight: 700;
+}
+
+.chart-editor {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.code-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.code-grp {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+
+.code-grp-title {
+  font-size: 12px;
+  font-weight: 750;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.c-chip {
+  display: inline-block;
+  background: var(--bg-panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 9px;
+  margin: 2px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.c-chip:hover { border-color: var(--pink-hi); }
+.c-chip.on {
+  background: var(--pink-soft);
+  border-color: var(--pink-hi);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.surf-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+
+.surf-chk-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.surf-chk-lbl input { accent-color: var(--pink); }
+
+.mode-btn.teal-tab.active {
+  background: linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
+  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.45);
+}
+.mode-btn.amber-tab.active {
+  background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.45);
+}
+.embed-shell {
+  padding: 0 !important;
+  max-width: 100% !important;
+}
+.embed-frame {
+  width: 100%;
+  height: calc(100vh - 64px);
+  min-height: 680px;
+  border: 0;
+  display: block;
+  background: #f1f5f9;
+}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3c-2.8 0-5 1.8-5 4.6 0 2.2.8 3.6 1.2 6.2.4 2.7 1 5.2 2.2 5.2 1 0 1.2-2.5 1.6-2.5s.6 2.5 1.6 2.5c1.2 0 1.8-2.5 2.2-5.2.4-2.6 1.2-4 1.2-6.2C17 4.8 14.8 3 12 3z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">FORENSIC DVI UNIFIED TRAINER</div>
+      <div class="brand-sub">OPG FDI · 3D SURFACES · PINK FORM · PUBIC SYMPHYSIS · HIP X-RAY</div>
+    </div>
+  </div>
+
+  <div class="mode-bar" role="tablist">
+    <button class="mode-btn active" id="tab-learn" onclick="setMode('learn')">👆 LEARN OPG</button>
+    <button class="mode-btn" id="tab-test" onclick="setMode('test')">✏️ TEST FDI <span class="pill-count">6 FDI</span></button>
+    <button class="mode-btn" id="tab-dvi" onclick="setMode('dvi')">⚖️ DVI OPG</button>
+    <button class="mode-btn" id="tab-surf3d" onclick="setMode('surf3d')">🦷 3D SURFACES</button>
+    <button class="mode-btn pink-tab" id="tab-pink" onclick="setMode('pink')">📋 PINK FORM GUIDE</button>
+    <button class="mode-btn teal-tab" id="tab-pubic" onclick="setMode('pubic')">🦴 PUBIC SYMPHYSIS</button>
+    <button class="mode-btn amber-tab" id="tab-hipxray" onclick="setMode('hipxray')">🩻 HIP X-RAY</button>
+  </div>
+
+  <div class="status-group">
+    <span class="case-tag" id="caseTag">Case: OPG #1024 · Adult Dentition</span>
+    <div class="score-badge" id="scoreBadge">6-FDI Test Ready</div>
+  </div>
+</header>
+
+<!-- ===== VIEW 1: OPG RADIOGRAPH (LEARN / TEST / DVI) ===== -->
+<section class="view-shell active" id="view-opg">
+  <div class="workspace">
+    <div class="stage-col">
+      <div class="opg-frame" id="opgFrame">
+        <img id="opgImg" src="assets/img/opg.jpg" alt="Panoramic Dental Radiograph (OPG)">
+
+        <div class="quad-banner quad-q1">Q1 — UPPER RIGHT (18–11)</div>
+        <div class="quad-banner quad-q2">Q2 — UPPER LEFT (21–28)</div>
+        <div class="quad-banner quad-q4">Q4 — LOWER RIGHT (48–41)</div>
+        <div class="quad-banner quad-q3">Q3 — LOWER LEFT (31–38)</div>
+
+        <svg class="opg-svg" id="opgSvg" viewBox="0 0 1000 646" preserveAspectRatio="none"></svg>
+      </div>
+
+      <!-- Questions / Selected Tooth Readout Below X-Ray -->
+      <div class="question-deck">
+        <div class="deck-header">
+          <span class="deck-title" id="deckTitle">LEARN MODE · SELECTED TOOTH</span>
+          <span class="q-progress" id="qProgress" style="display:none">Question 1 of 6</span>
+        </div>
+        <div class="prompt-main" id="promptText">Tooth 46 — Mandibular Right First Molar (FDI Quadrant 4)</div>
+        <div class="feedback-line info" id="feedbackText">● Multi-rooted molar, unrestored — tap any tooth on the X-ray to explore</div>
+        <div id="extraModeHost"></div>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="panel-card" id="refGuideCard">
+        <div class="panel-title"><span>FDI REFERENCE GUIDE</span><span style="color:#93c5fd;font-size:10.5px">R | L</span></div>
+        <div class="fdi-mini-grid" id="miniGrid"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title"><span>ZOOM &amp; LOUPE</span><span style="color:var(--text-muted);font-size:10.5px">2.8×</span></div>
+        <div class="loupe-wrap">
+          <div class="loupe-circle">
+            <canvas id="loupeCanvas" width="220" height="220"></canvas>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ===== VIEW 2: 3D TOOTH 36 SPATIAL SURFACES ===== -->
+<section class="view-shell" id="view-surf3d">
+  <div class="workspace">
+    <div class="stage-col">
+      <div class="viewer-3d-box" id="tooth3dHost">
+        <div style="padding:24px;color:var(--text-muted)">Loading real 3D Tooth 36 scan…</div>
+      </div>
+
+      <!-- Surface Questions & Controls Directly Below 3D Model -->
+      <div class="question-deck">
+        <div class="deck-header">
+          <span class="deck-title" id="surfDeckTitle">3D SPATIAL SURFACE PRACTICE · TOOTH 36 (LOWER LEFT FIRST MOLAR)</span>
+          <span class="q-progress" id="surfProgress" style="display:none">Surface 1 of 5</span>
+        </div>
+        <div class="prompt-main" id="surfPromptText">Drag to rotate the 3D molar (crown up, roots down). Colour surfaces to learn, or switch to Plain and start the 5-surface quiz.</div>
+        <div class="feedback-line info" id="surfFeedbackText">● Spatial labels stay fixed in space: FRONT·Mesial · BACK·Distal · LATERAL·Vestibular · MEDIAL·Lingual · OCCLUSAL</div>
+        <div class="btn-row">
+          <button class="action-btn" onclick="surfStart()">▶ Start 5-Surface Quiz</button>
+          <button class="action-btn ghost" onclick="t3Paint(true)">🎨 Colour Surfaces (Learn)</button>
+          <button class="action-btn ghost" onclick="t3Paint(false)">⬜ Plain Tooth (Test)</button>
+          <button class="action-btn ghost" onclick="t3Reset()">↻ Reset Angle</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="panel-card">
+        <div class="panel-title"><span>3D SPATIAL ORIENTATION</span><span>M-O-D-V-L</span></div>
+        <div class="surface-legend-list">
+          <div class="surf-pill"><span class="surf-dot" style="background:#d97706"></span><div><b>O · Occlusal</b><br><span style="color:var(--text-muted);font-size:11.5px">Chewing/biting top surface</span></div></div>
+          <div class="surf-pill"><span class="surf-dot" style="background:#2563eb"></span><div><b>M · Mesial (FRONT)</b><br><span style="color:var(--text-muted);font-size:11.5px">Toward the midline / front</span></div></div>
+          <div class="surf-pill"><span class="surf-dot" style="background:#16a34a"></span><div><b>D · Distal (BACK)</b><br><span style="color:var(--text-muted);font-size:11.5px">Away from midline / back</span></div></div>
+          <div class="surf-pill"><span class="surf-dot" style="background:#db2777"></span><div><b>V · Vestibular (LATERAL)</b><br><span style="color:var(--text-muted);font-size:11.5px">Cheek / buccal side</span></div></div>
+          <div class="surf-pill"><span class="surf-dot" style="background:#7c3aed"></span><div><b>L · Lingual (MEDIAL)</b><br><span style="color:var(--text-muted);font-size:11.5px">Tongue side (rotate to view)</span></div></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ===== VIEW 3: GUIDED STEP-BY-STEP PINK FORM ===== -->
+<section class="view-shell" id="view-pink">
+  <div class="pink-container" id="pinkContainer"></div>
+</section>
+
+<!-- ===== VIEW 4: PUBIC SYMPHYSIS LEARNING LAB ===== -->
+<section class="view-shell embed-shell" id="view-pubic">
+  <iframe class="embed-frame" id="frame-pubic" title="Pubic Symphysis Learning Lab"></iframe>
+</section>
+
+<!-- ===== VIEW 5: HIP X-RAY OSSIFICATION POINTER ===== -->
+<section class="view-shell embed-shell" id="view-hipxray">
+  <iframe class="embed-frame" id="frame-hipxray" title="Hip X-Ray Ossification Centres"></iframe>
+</section>
+
+<script>
+
+function ensureFrameSrc(id, url) {
+  const f = document.getElementById(id);
+  if (f && !f.getAttribute('src')) f.setAttribute('src', url);
+}
+
+const TOOTH36_URL="assets/models/tooth36.glb";
+
+function b64Buf(b64) {
+  const bin = atob(b64), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out.buffer;
+}
+
+/* =========================================================
+   PART 1: OPG RADIOGRAPH (LEARN / 6-FDI TEST / DVI)
+   ========================================================= */
+const TEETH = [{"fdi": 18, "q": 1, "side": "right", "short": "M3", "name": "Maxillary Right Third Molar", "note": "Occlusal radiopaque restoration (amf/tcf)", "cx": 170, "cy": 312, "rx": 186, "ry": 232, "lx": 170, "ly": 215, "w": 34, "restored": true}, {"fdi": 17, "q": 1, "side": "right", "short": "M2", "name": "Maxillary Right Second Molar", "note": "Three-rooted molar, intact crown", "cx": 222, "cy": 322, "rx": 228, "ry": 230, "lx": 222, "ly": 215, "w": 42, "restored": false}, {"fdi": 16, "q": 1, "side": "right", "short": "M1", "name": "Maxillary Right First Molar", "note": "Three-rooted molar, intact crown", "cx": 276, "cy": 326, "rx": 278, "ry": 230, "lx": 276, "ly": 215, "w": 42, "restored": false}, {"fdi": 15, "q": 1, "side": "right", "short": "P2", "name": "Maxillary Right Second Premolar", "note": "Single root, intact crown", "cx": 322, "cy": 328, "rx": 324, "ry": 236, "lx": 322, "ly": 215, "w": 30, "restored": false}, {"fdi": 14, "q": 1, "side": "right", "short": "P1", "name": "Maxillary Right First Premolar", "note": "Slender root, intact crown", "cx": 360, "cy": 330, "rx": 362, "ry": 236, "lx": 360, "ly": 215, "w": 30, "restored": false}, {"fdi": 13, "q": 1, "side": "right", "short": "C", "name": "Maxillary Right Canine", "note": "Long prominent root apex", "cx": 398, "cy": 332, "rx": 400, "ry": 222, "lx": 398, "ly": 215, "w": 30, "restored": false}, {"fdi": 12, "q": 1, "side": "right", "short": "I2", "name": "Maxillary Right Lateral Incisor", "note": "Slender single root, intact", "cx": 436, "cy": 334, "rx": 437, "ry": 236, "lx": 436, "ly": 215, "w": 28, "restored": false}, {"fdi": 11, "q": 1, "side": "right", "short": "I1", "name": "Maxillary Right Central Incisor", "note": "Broad crown adjacent to midline", "cx": 476, "cy": 334, "rx": 476, "ry": 234, "lx": 476, "ly": 215, "w": 32, "restored": false}, {"fdi": 21, "q": 2, "side": "left", "short": "I1", "name": "Maxillary Left Central Incisor", "note": "Broad crown adjacent to midline", "cx": 514, "cy": 334, "rx": 514, "ry": 234, "lx": 514, "ly": 215, "w": 32, "restored": false}, {"fdi": 22, "q": 2, "side": "left", "short": "I2", "name": "Maxillary Left Lateral Incisor", "note": "Slender single root, intact", "cx": 554, "cy": 334, "rx": 553, "ry": 236, "lx": 554, "ly": 215, "w": 28, "restored": false}, {"fdi": 23, "q": 2, "side": "left", "short": "C", "name": "Maxillary Left Canine", "note": "Long prominent root apex", "cx": 592, "cy": 332, "rx": 590, "ry": 222, "lx": 592, "ly": 215, "w": 30, "restored": false}, {"fdi": 24, "q": 2, "side": "left", "short": "P1", "name": "Maxillary Left First Premolar", "note": "Slender root, intact crown", "cx": 630, "cy": 330, "rx": 628, "ry": 236, "lx": 630, "ly": 215, "w": 30, "restored": false}, {"fdi": 25, "q": 2, "side": "left", "short": "P2", "name": "Maxillary Left Second Premolar", "note": "Single root, intact crown", "cx": 668, "cy": 328, "rx": 666, "ry": 236, "lx": 668, "ly": 215, "w": 30, "restored": false}, {"fdi": 26, "q": 2, "side": "left", "short": "M1", "name": "Maxillary Left First Molar", "note": "Three-rooted molar, intact crown", "cx": 714, "cy": 326, "rx": 710, "ry": 230, "lx": 714, "ly": 215, "w": 42, "restored": false}, {"fdi": 27, "q": 2, "side": "left", "short": "M2", "name": "Maxillary Left Second Molar", "note": "Three-rooted molar, intact crown", "cx": 768, "cy": 322, "rx": 760, "ry": 230, "lx": 768, "ly": 215, "w": 42, "restored": false}, {"fdi": 28, "q": 2, "side": "left", "short": "M3", "name": "Maxillary Left Third Molar", "note": "Occlusal radiopaque restoration (amf/tcf)", "cx": 816, "cy": 312, "rx": 800, "ry": 232, "lx": 816, "ly": 215, "w": 34, "restored": true}, {"fdi": 48, "q": 4, "side": "right", "short": "M3", "name": "Mandibular Right Third Molar", "note": "Mesioangularly inclined lower right wisdom tooth", "cx": 166, "cy": 366, "rx": 142, "ry": 448, "lx": 158, "ly": 478, "w": 42, "restored": false}, {"fdi": 47, "q": 4, "side": "right", "short": "M2", "name": "Mandibular Right Second Molar", "note": "Two-rooted molar, intact", "cx": 226, "cy": 376, "rx": 214, "ry": 472, "lx": 220, "ly": 496, "w": 44, "restored": false}, {"fdi": 46, "q": 4, "side": "right", "short": "M1", "name": "Mandibular Right First Molar", "note": "Multi-rooted molar, unrestored", "cx": 288, "cy": 382, "rx": 278, "ry": 478, "lx": 282, "ly": 502, "w": 46, "restored": false}, {"fdi": 45, "q": 4, "side": "right", "short": "P2", "name": "Mandibular Right Second Premolar", "note": "Single conical root near mental foramen", "cx": 338, "cy": 386, "rx": 332, "ry": 484, "lx": 334, "ly": 508, "w": 32, "restored": false}, {"fdi": 44, "q": 4, "side": "right", "short": "P1", "name": "Mandibular Right First Premolar", "note": "Single slender root, intact", "cx": 378, "cy": 388, "rx": 374, "ry": 486, "lx": 376, "ly": 512, "w": 28, "restored": false}, {"fdi": 43, "q": 4, "side": "right", "short": "C", "name": "Mandibular Right Canine", "note": "Long heavy root extending near inferior border", "cx": 414, "cy": 390, "rx": 412, "ry": 494, "lx": 414, "ly": 518, "w": 28, "restored": false}, {"fdi": 42, "q": 4, "side": "right", "short": "I2", "name": "Mandibular Right Lateral Incisor", "note": "Narrow crown & root", "cx": 448, "cy": 392, "rx": 447, "ry": 486, "lx": 448, "ly": 518, "w": 24, "restored": false}, {"fdi": 41, "q": 4, "side": "right", "short": "I1", "name": "Mandibular Right Central Incisor", "note": "Smallest permanent tooth, adjacent to midline", "cx": 478, "cy": 392, "rx": 478, "ry": 484, "lx": 478, "ly": 518, "w": 24, "restored": false}, {"fdi": 31, "q": 3, "side": "left", "short": "I1", "name": "Mandibular Left Central Incisor", "note": "Smallest permanent tooth, adjacent to midline", "cx": 512, "cy": 392, "rx": 512, "ry": 484, "lx": 512, "ly": 518, "w": 24, "restored": false}, {"fdi": 32, "q": 3, "side": "left", "short": "I2", "name": "Mandibular Left Lateral Incisor", "note": "Narrow crown & root", "cx": 542, "cy": 392, "rx": 543, "ry": 486, "lx": 542, "ly": 518, "w": 24, "restored": false}, {"fdi": 33, "q": 3, "side": "left", "short": "C", "name": "Mandibular Left Canine", "note": "Long heavy root extending near inferior border", "cx": 576, "cy": 390, "rx": 578, "ry": 494, "lx": 576, "ly": 518, "w": 28, "restored": false}, {"fdi": 34, "q": 3, "side": "left", "short": "P1", "name": "Mandibular Left First Premolar", "note": "Single slender root, intact", "cx": 612, "cy": 388, "rx": 616, "ry": 486, "lx": 614, "ly": 512, "w": 28, "restored": false}, {"fdi": 35, "q": 3, "side": "left", "short": "P2", "name": "Mandibular Left Second Premolar", "note": "Single conical root near mental foramen", "cx": 652, "cy": 386, "rx": 658, "ry": 484, "lx": 654, "ly": 508, "w": 32, "restored": false}, {"fdi": 36, "q": 3, "side": "left", "short": "M1", "name": "Mandibular Left First Molar", "note": "Two distinct mesial & distal roots, unrestored", "cx": 702, "cy": 382, "rx": 712, "ry": 478, "lx": 706, "ly": 502, "w": 46, "restored": false}, {"fdi": 37, "q": 3, "side": "left", "short": "M2", "name": "Mandibular Left Second Molar", "note": "Two-rooted molar, intact", "cx": 762, "cy": 376, "rx": 774, "ry": 472, "lx": 766, "ly": 496, "w": 44, "restored": false}, {"fdi": 38, "q": 3, "side": "left", "short": "M3", "name": "Mandibular Left Third Molar", "note": "Mesioangularly inclined lower left wisdom tooth", "cx": 816, "cy": 366, "rx": 840, "ry": 448, "lx": 822, "ly": 478, "w": 42, "restored": false}];
+const TOTAL_TEST_QUESTIONS = 6;
+
+const STATE = {
+  mode: 'learn',
+  selectedFdi: 46,
+  targetFdi: null,
+  testQueue: [],
+  qIndex: 0,
+  score: 0,
+  testFinished: false,
+  showNumbers: true,
+  showRestorations: false
+};
+
+const svg = document.getElementById('opgSvg');
+const imgEl = document.getElementById('opgImg');
+const loupeCanvas = document.getElementById('loupeCanvas');
+const loupeCtx = loupeCanvas.getContext('2d');
+
+function renderSVG() {
+  let html = '';
+  TEETH.forEach(t => {
+    const isSel = STATE.selectedFdi === t.fdi;
+    const isUpper = t.q === 1 || t.q === 2;
+    const cls = [
+      'tooth-group',
+      t.side === 'right' ? 'right-side' : 'left-side',
+      isSel ? 'selected' : '',
+      (STATE.showRestorations && t.restored) ? 'restored-highlight' : ''
+    ].filter(Boolean).join(' ');
+
+    const pillW = 26, pillH = 18;
+    const lineY1 = isUpper ? (t.ly + pillH / 2) : (t.ly - pillH / 2);
+    const lineY2 = isUpper ? Math.min(t.ry, t.cy - 14) : Math.max(t.ry, t.cy + 14);
+    const hw = t.w * 0.54;
+    const yMin = Math.min(t.cy, t.ry) - 16;
+    const yMax = Math.max(t.cy, t.ry) + 16;
+
+    html += `<g class="${cls}" data-fdi="${t.fdi}" onclick="onToothClick(${t.fdi})">`;
+    html += `<rect x="${t.cx - hw}" y="${yMin}" width="${hw * 2}" height="${yMax - yMin}" fill="transparent"/>`;
+    html += `<circle class="crown-node" cx="${t.cx}" cy="${t.cy}" r="${isSel ? 7.5 : 4.8}"/>`;
+    if (isSel) {
+      html += `<circle cx="${t.cx}" cy="${t.cy}" r="12.5" fill="none" stroke="#ffffff" stroke-width="1.3" opacity="0.85"/>`;
+    }
+    if (STATE.showNumbers) {
+      html += `<line class="call-line" x1="${t.lx}" y1="${lineY1}" x2="${t.cx}" y2="${lineY2}"/>`;
+      html += `<rect class="fdi-pill-bg" x="${t.lx - pillW/2}" y="${t.ly - pillH/2}" width="${pillW}" height="${pillH}" rx="9"/>`;
+      html += `<text class="fdi-pill-text" x="${t.lx}" y="${t.ly}">${t.fdi}</text>`;
+    }
+    html += `</g>`;
+  });
+  svg.innerHTML = html;
+}
+
+function renderMiniGrid() {
+  const upper = [18,17,16,15,14,13,12,11, 21,22,23,24,25,26,27,28];
+  const lower = [48,47,46,45,44,43,42,41, 31,32,33,34,35,36,37,38];
+  const cell = fdi => {
+    const sideCls = (String(fdi)[0] === '1' || String(fdi)[0] === '4') ? 'q-right' : 'q-left';
+    const actCls = STATE.selectedFdi === fdi ? 'active' : '';
+    return `<div class="mini-cell ${sideCls} ${actCls}" onclick="onToothClick(${fdi})">${fdi}</div>`;
+  };
+  document.getElementById('miniGrid').innerHTML =
+    upper.map(cell).join('') + '<div class="arch-divider"></div>' + lower.map(cell).join('');
+}
+
+function drawLoupe(t) {
+  if (!t) return;
+  const draw = () => {
+    const cw = loupeCanvas.width, ch = loupeCanvas.height;
+    loupeCtx.clearRect(0, 0, cw, ch);
+    const cropW = 125, cropH = 125;
+    const midY = (t.cy + t.ry) * 0.5;
+    const sx = Math.max(0, Math.min(1000 - cropW, t.cx - cropW / 2));
+    const sy = Math.max(0, Math.min(646 - cropH, midY - cropH / 2));
+    loupeCtx.drawImage(imgEl, sx, sy, cropW, cropH, 0, 0, cw, ch);
+  };
+  if (imgEl.complete && imgEl.naturalWidth > 0) draw();
+  else imgEl.onload = draw;
+}
+
+function updateTopBadge() {
+  const badge = document.getElementById('scoreBadge');
+  const tag = document.getElementById('caseTag');
+  if (STATE.mode === 'test') {
+    tag.textContent = 'Case: Panoramic OPG #1024 · FDI Test';
+    badge.textContent = `Score: ${STATE.score} / ${TOTAL_TEST_QUESTIONS}`;
+  } else if (STATE.mode === 'surf3d') {
+    tag.textContent = 'Specimen: Real Tooth 36 (3D Scan)';
+    badge.textContent = SQ.on || SQ.done ? `Surfaces: ${SQ.correct} / ${SQ.order.length}` : '5-Surface Practice';
+  } else if (STATE.mode === 'pink') {
+    tag.textContent = 'INTERPOL Section 600 · Case P-01';
+    badge.textContent = GUIDE.done ? 'Pink Form: 16/16' : `Step ${Math.min(GUIDE.step + 1, GSTEPS.length)} / ${GSTEPS.length}`;
+  } else {
+    tag.textContent = 'Case: Panoramic OPG #1024 · Adult Dentition';
+    badge.textContent = `Test: ${TOTAL_TEST_QUESTIONS} FDI`;
+  }
+}
+
+function startTestRound() {
+  const q1 = TEETH.filter(t => t.q === 1).sort(() => Math.random() - 0.5);
+  const q2 = TEETH.filter(t => t.q === 2).sort(() => Math.random() - 0.5);
+  const q3 = TEETH.filter(t => t.q === 3).sort(() => Math.random() - 0.5);
+  const q4 = TEETH.filter(t => t.q === 4).sort(() => Math.random() - 0.5);
+  const pool = [q1[0], q2[0], q3[0], q4[0], q1[1], q3[1]].sort(() => Math.random() - 0.5);
+
+  STATE.testQueue = pool.map(t => t.fdi);
+  STATE.qIndex = 0;
+  STATE.score = 0;
+  STATE.testFinished = false;
+  updateTopBadge();
+  nextTestQuestion();
+}
+
+function nextTestQuestion() {
+  const prog = document.getElementById('qProgress');
+  const promptEl = document.getElementById('promptText');
+  const fb = document.getElementById('feedbackText');
+  const host = document.getElementById('extraModeHost');
+
+  if (STATE.qIndex >= TOTAL_TEST_QUESTIONS) {
+    STATE.testFinished = true;
+    prog.textContent = `Completed (${TOTAL_TEST_QUESTIONS} / ${TOTAL_TEST_QUESTIONS})`;
+    const pct = Math.round((STATE.score / TOTAL_TEST_QUESTIONS) * 100);
+    promptEl.textContent = `6-Tooth FDI Assessment Complete — You scored ${STATE.score} out of ${TOTAL_TEST_QUESTIONS} (${pct}%)`;
+    fb.className = 'feedback-line ok';
+    fb.textContent = '● Tap "Try Another 6 FDI" below for a new randomized set.';
+    host.innerHTML = `<div class="btn-row"><button class="action-btn" onclick="startTestRound()">▶ Try Another 6 FDI</button></div>`;
+    STATE.showNumbers = true;
+    renderSVG();
+    return;
+  }
+
+  STATE.targetFdi = STATE.testQueue[STATE.qIndex];
+  const targetObj = TEETH.find(x => x.fdi === STATE.targetFdi);
+  prog.style.display = 'inline-block';
+  prog.textContent = `Question ${STATE.qIndex + 1} of ${TOTAL_TEST_QUESTIONS}`;
+  promptEl.textContent = `Q${STATE.qIndex + 1}: Tap the ${targetObj.name} (FDI: ${targetObj.fdi})`;
+  fb.className = 'feedback-line info';
+  fb.textContent = `● Locate Quadrant ${targetObj.q} on the radiograph and tap the tooth`;
+  host.innerHTML = '';
+}
+
+function onToothClick(fdi) {
+  const t = TEETH.find(x => x.fdi === fdi);
+  if (!t) return;
+
+  STATE.selectedFdi = fdi;
+  renderSVG();
+  renderMiniGrid();
+  drawLoupe(t);
+
+  if (STATE.mode === 'test') {
+    if (STATE.testFinished) return;
+    const fb = document.getElementById('feedbackText');
+    const g = svg.querySelector(`[data-fdi="${fdi}"]`);
+
+    if (fdi === STATE.targetFdi) {
+      STATE.score++;
+      fb.className = 'feedback-line ok';
+      fb.textContent = `✔ Correct! That is Tooth ${t.fdi} (${t.name}).`;
+      if (g) g.classList.add('correct-flash');
+    } else {
+      const targetObj = TEETH.find(x => x.fdi === STATE.targetFdi);
+      fb.className = 'feedback-line err';
+      fb.textContent = `✖ You tapped ${t.fdi} (${t.name}). Target ${targetObj.fdi} is in Quadrant ${targetObj.q}.`;
+      if (g) g.classList.add('wrong-flash');
+    }
+
+    STATE.qIndex++;
+    updateTopBadge();
+    setTimeout(nextTestQuestion, 950);
+    return;
+  }
+
+  document.getElementById('promptText').textContent = `Tooth ${t.fdi} — ${t.name} (FDI Quadrant ${t.q})`;
+  const fb = document.getElementById('feedbackText');
+  fb.className = 'feedback-line info';
+  fb.textContent = `● ${t.note}`;
+}
+
+/* =========================================================
+   PART 2: 3D TOOTH 36 SPATIAL SURFACE PRACTICE
+   ========================================================= */
+const SC = {O:'#d97706', M:'#2563eb', D:'#16a34a', V:'#db2777', L:'#7c3aed'};
+const SURF = {
+  M: 'Mesial — toward the midline (front)',
+  O: 'Occlusal / incisal — biting top surface',
+  D: 'Distal — away from the midline (back)',
+  V: 'Vestibular — cheek side (lateral)',
+  L: 'Lingual — tongue side (medial)'
+};
+const SURF_NAME = {O:'Occlusal', M:'Mesial', D:'Distal', V:'Vestibular', L:'Lingual'};
+const SURF_HINT = {
+  O: 'the chewing top of the crown (labelled OCCLUSAL)',
+  M: 'the FRONT side toward the midline (labelled FRONT · Mesial)',
+  D: 'the BACK side away from the midline (labelled BACK · Distal)',
+  V: 'the LATERAL cheek side facing you at start (labelled LATERAL · Vestibular)',
+  L: 'the MEDIAL tongue side on the far side — drag to rotate (labelled MEDIAL · Lingual)'
+};
+
+let SQ = {on:false, order:['O','M','D','V','L'], idx:0, correct:0, tries:0, msg:'', done:false};
+const T3 = {r:null, sc:null, cam:null, canvas:null, hold:null, yawG:null, model:null, ready:false, failed:false, yaw:.55, pitch:.48, raf:0, drag:null};
+const SURF_YAW = -1.05, MD_DIR = {x:-0.497, z:0.868}, BL_DIR = {x:0.868, z:0.497};
+
+function t3Label(text, bg, x, y, z, sc) {
+  try {
+    const cv = document.createElement('canvas'); cv.width = 384; cv.height = 96;
+    const c = cv.getContext('2d'); c.fillStyle = bg;
+    c.beginPath(); if (c.roundRect) c.roundRect(4,4,376,88,22); else c.rect(4,4,376,88); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 5; c.stroke();
+    c.fillStyle = '#fff'; c.font = 'bold 38px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(text, 192, 50);
+    const t = new THREE.CanvasTexture(cv);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t, transparent:true, depthTest:false}));
+    sp.position.set(x, y, z); const s2 = sc || 1; sp.scale.set(1.9*s2, .48*s2, 1);
+    T3.hold.add(sp);
+  } catch(e) {}
+}
+
+function t3Ensure() {
+  if (T3.r) return true;
+  if (typeof THREE === 'undefined' || !THREE.GLTFLoader) { T3.failed = true; return false; }
+  try {
+    const cv = document.createElement('canvas');
+    cv.style.cssText = 'width:100%;height:100%;display:block;touch-action:none;cursor:grab;background:#0b111c';
+    const ren = new THREE.WebGLRenderer({canvas:cv, antialias:true});
+    ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    try { ren.outputEncoding = THREE.sRGBEncoding; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.12; } catch(e) {}
+    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0b111c);
+    const cam = new THREE.PerspectiveCamera(40, 1, .1, 100);
+    sc.add(new THREE.HemisphereLight(0xffffff, 0x555566, 1.15));
+    const dl = new THREE.DirectionalLight(0xffffff, .85); dl.position.set(3, 5, 4); sc.add(dl);
+    Object.assign(T3, {r:ren, sc, cam, canvas:cv});
+    cv.addEventListener('pointerdown', e => { T3.drag = {x:e.clientX, y:e.clientY, moved:0}; try { cv.setPointerCapture(e.pointerId); } catch(err) {} });
+    cv.addEventListener('pointermove', e => {
+      const d = T3.drag; if (!d) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      d.moved += Math.abs(dx) + Math.abs(dy);
+      T3.yaw -= dx * .01;
+      T3.pitch = Math.max(-.2, Math.min(1.35, T3.pitch + dy * .008));
+      d.x = e.clientX; d.y = e.clientY;
+    });
+    cv.addEventListener('pointerup', e => { const d = T3.drag; T3.drag = null; if (d && d.moved < 6) t3Pinpoint(e); });
+    cv.addEventListener('pointercancel', () => { T3.drag = null; });
+    return true;
+  } catch(e) { T3.failed = true; return false; }
+}
+
+function t3Load() {
+  try {
+    new THREE.GLTFLoader().load(TOOTH36_URL, function(gltf) {
+      try {
+        const model = gltf.scene;
+        model.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = false; });
+        model.updateMatrixWorld(true);
+        const bb = new THREE.Box3().setFromObject(model), sz = bb.getSize(new THREE.Vector3()), ct = bb.getCenter(new THREE.Vector3());
+        const fit = 2.3 / Math.max(sz.x, sz.y, sz.z);
+        model.scale.setScalar(fit); model.position.set(-ct.x*fit, -ct.y*fit, -ct.z*fit);
+        const yawG = new THREE.Group(); yawG.rotation.y = SURF_YAW; yawG.add(model);
+        const hold = new THREE.Group(); hold.add(yawG); T3.sc.add(hold);
+        Object.assign(T3, {model, yawG, hold, ready:true});
+        t3Label('FRONT · Mesial', '#2563eb', -2.1, .15, 0);
+        t3Label('BACK · Distal', '#16a34a', 2.1, .15, 0);
+        t3Label('LATERAL · Vestibular', '#db2777', 0, .15, 2.1);
+        t3Label('MEDIAL · Lingual', '#7c3aed', 0, .15, -2.1);
+        t3Label('OCCLUSAL · top', '#b45309', 0, 2.05, 0);
+        updateSurfUI();
+      } catch(e) { T3.failed = true; }
+    }, undefined, function() { T3.failed = true; });
+  } catch(e) { T3.failed = true; }
+}
+
+function t3Tick() {
+  T3.raf = 0;
+  try {
+    if (!T3.r || !T3.canvas) return;
+    const w = T3.canvas.clientWidth || 600, h = T3.canvas.clientHeight || 360;
+    T3.r.setSize(w, h, false);
+    T3.cam.aspect = w / h;
+    T3.cam.updateProjectionMatrix();
+    const cp = Math.cos(T3.pitch);
+    T3.cam.position.set(Math.sin(T3.yaw)*cp*6.2, Math.sin(T3.pitch)*6.2, Math.cos(T3.yaw)*cp*6.2);
+    T3.cam.lookAt(0, 0, 0);
+    T3.r.render(T3.sc, T3.cam);
+    T3.raf = requestAnimationFrame(t3Tick);
+  } catch(e) {}
+}
+
+let T3_SCRIPTS_PROMISE = null;
+function loadScriptOnce(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = res;
+    s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+function ensureThreeScripts() {
+  if (typeof THREE !== 'undefined' && THREE.GLTFLoader) return Promise.resolve();
+  if (!T3_SCRIPTS_PROMISE) {
+    T3_SCRIPTS_PROMISE = loadScriptOnce('assets/js/three.min.js')
+      .then(() => loadScriptOnce('assets/js/GLTFLoader.js'));
+  }
+  return T3_SCRIPTS_PROMISE;
+}
+
+function t3Mount() {
+  const host = document.getElementById('tooth3dHost');
+  if (!host) return;
+  if (typeof THREE === 'undefined' || !THREE.GLTFLoader) {
+    host.innerHTML = '<div style="padding:24px;color:var(--text-muted)">Loading 3D Tooth 36 viewer…</div>';
+    ensureThreeScripts().then(() => t3Mount()).catch(() => {
+      host.innerHTML = '<div style="padding:20px;color:#f87171">Could not load 3D scripts. Check network connection and retry.</div>';
+    });
+    return;
+  }
+  if (!t3Ensure()) {
+    host.innerHTML = '<div style="padding:20px;color:#f87171">3D WebGL / GLTFLoader unavailable in this browser view. Try opening in Chrome/Safari or enabling hardware acceleration.</div>';
+    return;
+  }
+  if (T3.canvas.parentNode !== host) {
+    host.innerHTML = '';
+    host.appendChild(T3.canvas);
+  }
+  if (!T3.model && !T3.failed) t3Load();
+  if (!T3.raf) t3Tick();
+}
+
+function t3Classify(hit) {
+  try {
+    let nx, ny, nz;
+    if (hit.face && hit.face.normal && hit.object) {
+      const n = hit.face.normal.clone();
+      const q = hit.object.getWorldQuaternion(new THREE.Quaternion());
+      n.applyQuaternion(q);
+      const c = Math.cos(SURF_YAW), sn = Math.sin(SURF_YAW);
+      nx = n.x * c - n.z * sn; nz = n.x * sn + n.z * c; ny = n.y;
+    } else {
+      const p = T3.yawG.worldToLocal(hit.point.clone());
+      nx = p.x; ny = p.y; nz = p.z;
+      const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    }
+    if (ny > 0.45) return 'O';
+    const dm = nx * MD_DIR.x + nz * MD_DIR.z, dv = nx * BL_DIR.x + nz * BL_DIR.z;
+    if (Math.abs(dm) >= Math.abs(dv)) return dm >= 0 ? 'M' : 'D';
+    return dv >= 0 ? 'V' : 'L';
+  } catch(e) { return 'O'; }
+}
+
+function t3Pinpoint(e) {
+  if (!T3.ready) return;
+  const rect = T3.canvas.getBoundingClientRect();
+  const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  const y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2(x, y), T3.cam);
+  const hits = ray.intersectObject(T3.yawG, true);
+
+  if (!hits.length) {
+    SQ.msg = '<span style="color:#f87171">You tapped empty space</span> — tap directly on the 3D tooth surface.';
+    updateSurfUI();
+    return;
+  }
+  const sf = t3Classify(hits[0]);
+  if (!SQ.on) {
+    SQ.msg = `Tapped: <b>${SURF_NAME[sf]} (${sf})</b> — ${SURF[sf]}. Press <b>▶ Start 5-Surface Quiz</b> to test yourself.`;
+    updateSurfUI();
+    return;
+  }
+  surfAnswer(sf);
+}
+
+function surfStart() {
+  const o = ['O','M','D','V','L'];
+  for (let i = o.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [o[i], o[j]] = [o[j], o[i]];
+  }
+  t3Paint(false);
+  SQ = {on:true, order:o, idx:0, correct:0, tries:0, msg:'', done:false};
+  updateSurfUI();
+  updateTopBadge();
+}
+
+function surfAnswer(surf) {
+  if (!SQ.on) return;
+  const target = SQ.order[SQ.idx];
+  SQ.tries++;
+  if (surf === target) {
+    if (SQ.tries === 1) SQ.correct++;
+    SQ.msg = `<span style="color:#4ade80">✔ Correct — that is the <b>${SURF_NAME[surf]} (${surf})</b> surface.</span>`;
+    SQ.idx++;
+    SQ.tries = 0;
+    if (SQ.idx >= SQ.order.length) {
+      SQ.done = true;
+      SQ.on = false;
+      SQ.msg += ` <b>Round complete: ${SQ.correct}/${SQ.order.length} first-try!</b>`;
+    }
+  } else {
+    SQ.msg = `<span style="color:#f87171">✖ That is the <b>${SURF_NAME[surf]}</b> surface.</span> Find <b>${SURF_NAME[target]}</b>: ${SURF_HINT[target]}.`;
+  }
+  updateSurfUI();
+  updateTopBadge();
+}
+
+function updateSurfUI() {
+  const prog = document.getElementById('surfProgress');
+  const prompt = document.getElementById('surfPromptText');
+  const fb = document.getElementById('surfFeedbackText');
+  if (SQ.on) {
+    const target = SQ.order[SQ.idx];
+    prog.style.display = 'inline-block';
+    prog.textContent = `Surface ${SQ.idx + 1} of ${SQ.order.length}`;
+    prompt.innerHTML = `🎯 Rotate Tooth 36 and tap the <span style="color:#7dd3fc">${SURF_NAME[target]} (${target})</span> surface`;
+    fb.innerHTML = SQ.msg || `● Hint: ${SURF_HINT[target]}`;
+  } else if (SQ.done) {
+    prog.style.display = 'inline-block';
+    prog.textContent = `Completed (${SQ.correct}/${SQ.order.length})`;
+    prompt.textContent = `3D Surface Quiz Complete — ${SQ.correct} out of ${SQ.order.length} first-try`;
+    fb.innerHTML = SQ.msg;
+  } else {
+    prog.style.display = 'none';
+    prompt.textContent = 'Drag to rotate the 3D molar (crown up, roots down). Colour surfaces to learn, or switch to Plain and start the 5-surface quiz.';
+    fb.innerHTML = SQ.msg || '● Spatial labels stay fixed in space: FRONT·Mesial · BACK·Distal · LATERAL·Vestibular · MEDIAL·Lingual · OCCLUSAL';
+  }
+}
+
+function t3Paint(on) {
+  try {
+    if (!T3.ready) return;
+    const c0 = Math.cos(SURF_YAW), s0 = Math.sin(SURF_YAW);
+    T3.model.updateMatrixWorld(true);
+    T3.model.traverse(o => {
+      if (!o.isMesh || !o.geometry.attributes.normal) return;
+      const g = o.geometry, m = o.material;
+      if (!m || Array.isArray(m)) return;
+      if (on) {
+        if (!g.attributes.color) {
+          const n = g.attributes.normal, q = o.getWorldQuaternion(new THREE.Quaternion());
+          const col = new Float32Array(n.count * 3), v = new THREE.Vector3(), k = new THREE.Color();
+          for (let i = 0; i < n.count; i++) {
+            v.fromBufferAttribute(n, i).applyQuaternion(q);
+            const nx = v.x * c0 - v.z * s0, nz = v.x * s0 + v.z * c0;
+            let s;
+            if (v.y > .45) s = 'O';
+            else {
+              const dm = nx * MD_DIR.x + nz * MD_DIR.z, dv = nx * BL_DIR.x + nz * BL_DIR.z;
+              s = Math.abs(dm) >= Math.abs(dv) ? (dm >= 0 ? 'M' : 'D') : (dv >= 0 ? 'V' : 'L');
+            }
+            k.set(SC[s]); col[i*3] = k.r; col[i*3+1] = k.g; col[i*3+2] = k.b;
+          }
+          g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        }
+        if (m.userData.m0 === undefined) m.userData.m0 = m.map || null;
+        m.map = null; m.vertexColors = true;
+      } else {
+        m.vertexColors = false;
+        if (m.userData.m0) m.map = m.userData.m0;
+      }
+      m.needsUpdate = true;
+    });
+  } catch(e) {}
+}
+
+function t3Reset() { T3.yaw = .55; T3.pitch = .48; }
+
+/* =========================================================
+   PART 3: GUIDED STEP-BY-STEP PINK FORM (INTERPOL SEC 600)
+   ========================================================= */
+const LOW = [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+const CODES = {
+  mis: ['Missing ante-mortem (healed socket)', 0],
+  pmo: ['Missing post-mortem (open socket)', 0],
+  pex: ['Post-mortem extraction (DNA)', 0],
+  tcf: ['Tooth-coloured filling', 1],
+  crp: ['Porcelain/ceramic/zirconia crown', 1],
+  ven: ['Veneer', 1],
+  amf: ['Amalgam filling', 2],
+  crm: ['Metallic/gold crown', 2],
+  rct: ['Root canal treatment', 2],
+  imp: ['Implant', 2],
+  car: ['Caries', 3],
+  frx: ['Crown/root fracture', 3],
+  ano: ['Anomaly/impaction', 3],
+  vig: ['Virgin, intact (leave blank)', 4]
+};
+const COL = ['#cbd5e1', '#60a5fa', '#f87171', '#4ade80', '#94a3b8'];
+const GR = [
+  [0, 'Black · Missing'],
+  [1, 'Blue · Tooth-coloured'],
+  [2, 'Red · Metallic / Endo'],
+  [3, 'Green · Pathology'],
+  [4, 'Unmarked · Sound']
+];
+const TOOTHN = {1:'Central Incisor',2:'Lateral Incisor',3:'Canine',4:'First Premolar',5:'Second Premolar',6:'First Molar',7:'Second Molar',8:'Third Molar'};
+const FDIQ = {1:'Upper Right',2:'Upper Left',3:'Lower Left',4:'Lower Right'};
+const fdiName = t => FDIQ[String(t)[0]] + ' ' + TOOTHN[String(t)[1]];
+const sameChart = (a, b) => [...a.c].sort().join() == [...b.c].sort().join() && (!b.s.length || [...a.s].sort().join() == [...b.s].sort().join());
+
+let PRC = {chart:{}, cur:null, result:'', showAns:false};
+const PRAC_TRUTH = {48:{c:['mis'],s:[]}, 47:{c:['tcf'],s:['O']}, 38:{c:['mis'],s:[]}, 36:{c:['rct','crp'],s:[]}};
+let GUIDE = {on:true, step:0, phase:0, done:false, msg:''};
+const GSTEPS = [
+  {t:48, codes:['mis'], surfs:[], tip:'Tooth 48 was extracted years ago — the socket has healed (remodelled alveolar bone, no open hole).'},
+  {t:38, codes:['mis'], surfs:[], tip:'Same on the opposite side: 38 was also extracted years ago — healed socket.'},
+  {t:47, codes:['tcf'], surfs:['O'], tip:'Tooth 47 carries a tooth-coloured filling on its biting (Occlusal) surface.'},
+  {t:36, codes:['rct'], surfs:[], tip:'Tooth 36 had root-canal treatment — chart the endodontic code first.'},
+  {t:36, codes:['crp'], surfs:[], tip:'Tooth 36 is also covered by a porcelain crown. Restorations combine — add crp while keeping rct.'}
+].concat(LOW.filter(k => ![48,47,38,36].includes(k)).map(t => ({
+  t, codes:['vig'], surfs:[], tip:`Tooth ${t} (${fdiName(t)}) is present, sound and unrestored — mark it vig (virgin intact).`
+})));
+
+function guideStart() {
+  PRC = {chart:{}, cur:null, result:'', showAns:PRC.showAns};
+  GUIDE = {on:true, step:0, phase:0, done:false, msg:''};
+  renderPink();
+  updateTopBadge();
+}
+
+function guideStop() {
+  GUIDE.on = false;
+  renderPink();
+}
+
+function guideCompleteStep() {
+  const prev = GSTEPS[GUIDE.step];
+  GUIDE.step++;
+  GUIDE.phase = 0;
+  GUIDE.msg = '';
+  const nx = GSTEPS[GUIDE.step];
+  if (nx && prev && nx.t === prev.t) {
+    GUIDE.phase = 1;
+    GUIDE.msg = 'Same tooth — stay on ' + prev.t + ' and add the next code.';
+  }
+  if (GUIDE.step >= GSTEPS.length) {
+    GUIDE.done = true;
+    pracCheck();
+  }
+}
+
+function guideSkip() {
+  if (!GUIDE.on || GUIDE.done) return;
+  const st = GSTEPS[GUIDE.step], k = st.codes[0];
+  let d = PRC.chart[st.t] || {c:[], s:[]};
+  const g = CODES[k][1];
+  if (g === 0 || g === 4) d = {c:[k], s:[]};
+  else {
+    d.c = d.c.filter(x => ![0,4].includes(CODES[x][1]));
+    if (!d.c.includes(k)) d.c.push(k);
+    d.s = [...st.surfs];
+  }
+  PRC.chart[st.t] = d;
+  PRC.cur = st.t;
+  guideCompleteStep();
+  renderPink();
+  updateTopBadge();
+}
+
+function guideAdvance(kind, val) {
+  if (!GUIDE.on || GUIDE.done) return;
+  const st = GSTEPS[GUIDE.step];
+  if (!st) return;
+  if (kind === 'pick') {
+    if (val === st.t) { GUIDE.phase = 1; GUIDE.msg = ''; }
+    else GUIDE.msg = `Not that tooth — click <b>${st.t}</b> (${fdiName(st.t)}). ${st.tip}`;
+    return;
+  }
+  if (kind === 'code') {
+    if (GUIDE.phase !== 1) { GUIDE.msg = `Click tooth <b>${st.t}</b> first, then choose the code.`; return; }
+    if (val === st.codes[0]) {
+      if (st.surfs.length) { GUIDE.phase = 2; GUIDE.msg = ''; }
+      else guideCompleteStep();
+    } else {
+      GUIDE.msg = `Not quite — <b>${val}</b> (${CODES[val][0]}) is not the target here. Select <b>${st.codes[0]}</b> (${CODES[st.codes[0]][0]}).`;
+    }
+  }
+  if (kind === 'surf') {
+    if (GUIDE.phase !== 2) return;
+    if (val === st.surfs[0]) guideCompleteStep();
+    else GUIDE.msg = `Tick surface <b>${st.surfs[0]}</b> (${SURF[st.surfs[0]]}).`;
+  }
+}
+
+function pracPick(t) { PRC.cur = t; guideAdvance('pick', t); renderPink(); updateTopBadge(); }
+function pracSetC(k) {
+  if (!PRC.cur) return;
+  let d = PRC.chart[PRC.cur] || {c:[], s:[]};
+  const g = CODES[k][1];
+  if (g === 0 || g === 4) { d.c = [k]; d.s = []; }
+  else {
+    d.c = d.c.filter(x => ![0,4].includes(CODES[x][1]));
+    d.c = d.c.includes(k) ? d.c.filter(x => x !== k) : [...d.c, k];
+  }
+  PRC.chart[PRC.cur] = d.c.length ? d : undefined;
+  if (!d.c.length) delete PRC.chart[PRC.cur];
+  PRC.result = '';
+  guideAdvance('code', k);
+  renderPink();
+  updateTopBadge();
+}
+function pracSetS(sv) {
+  const d = PRC.chart[PRC.cur];
+  if (!d) return;
+  d.s = d.s.includes(sv) ? d.s.filter(x => x !== sv) : [...d.s, sv];
+  guideAdvance('surf', sv);
+  renderPink();
+  updateTopBadge();
+}
+function pracCheck() {
+  let ok = 0; const wrong = [];
+  LOW.forEach(k => {
+    const exp = PRAC_TRUTH[k] || {c:['vig'], s:[]}, got = PRC.chart[k];
+    if (got && sameChart(got, exp)) ok++;
+    else wrong.push(`Tooth ${k}: expected <b>${exp.c.join('+')}${exp.s.length ? ' ' + exp.s.join('') : ''}</b>, got ${got ? got.c.join('+') + (got.s.length ? ' ' + got.s.join('') : '') : 'blank'}`);
+  });
+  PRC.result = ok === 16
+    ? `<span style="color:#4ade80">✔ <b>Pink Form Complete: 16/16!</b> Every tooth on the lower arch is accurately charted.</span>`
+    : `<span style="color:#f87171"><b>Score: ${ok}/16</b></span> — review:<br>${wrong.join('<br>')}`;
+  renderPink();
+}
+function pracClear() {
+  PRC = {chart:{}, cur:null, result:'', showAns:false};
+  GUIDE = {on:true, step:0, phase:0, done:false, msg:''};
+  renderPink();
+  updateTopBadge();
+}
+
+function renderPink() {
+  const host = document.getElementById('pinkContainer');
+  if (!host) return;
+
+  let guideHTML = '';
+  if (GUIDE.done) {
+    guideHTML = `<div class="guide-banner" style="border-color:#4ade80">
+      <div class="deck-title" style="color:#4ade80">🎓 GUIDED PINK FORM COMPLETE · 16 / 16</div>
+      <div class="prompt-main" style="margin-top:4px">All 16 lower-arch teeth charted according to INTERPOL Section 600 protocol.</div>
+      <div class="btn-row"><button class="action-btn pink" onclick="guideStart()">↻ Restart Step-by-Step Guide</button></div>
+    </div>`;
+  } else if (GUIDE.on) {
+    const st = GSTEPS[GUIDE.step];
+    let ask = '';
+    if (GUIDE.phase === 0) ask = `Step A: Tap tooth <span style="color:#f472b6">${st.t} (${fdiName(st.t)})</span> in the lower arch below.`;
+    else if (GUIDE.phase === 1) ask = `Step B: Tap code <span style="color:#f472b6">${st.codes[0]}</span> (${CODES[st.codes[0]][0]}).`;
+    else ask = `Step C: Tick surface <span style="color:#f472b6">${st.surfs[0]}</span> (${SURF[st.surfs[0]]}).`;
+
+    guideHTML = `<div class="guide-banner">
+      <div class="deck-header">
+        <span class="deck-title pink">🎓 STEP-BY-STEP PINK FORM GUIDE · STEP ${GUIDE.step + 1} OF ${GSTEPS.length}</span>
+        <span class="q-progress">${Math.round((GUIDE.step / GSTEPS.length) * 100)}% Done</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${Math.round((GUIDE.step / GSTEPS.length) * 100)}%"></div></div>
+      <div style="color:var(--text-muted);font-size:13px;margin-bottom:6px"><b>Case P-01 Finding:</b> ${st.tip}</div>
+      <div class="prompt-main">${ask}</div>
+      ${GUIDE.msg ? `<div class="feedback-line err" style="margin-top:6px">${GUIDE.msg}</div>` : ''}
+      <div class="btn-row">
+        <button class="action-btn ghost" onclick="guideSkip()">Skip Step ▶</button>
+        <button class="action-btn ghost" onclick="guideStop()">Freehand Mode</button>
+      </div>
+    </div>`;
+  } else {
+    guideHTML = `<div class="guide-banner">
+      <div class="deck-header"><span class="deck-title pink">FREEHAND PINK FORM PRACTICE · CASE P-01</span></div>
+      <div style="color:var(--text-muted);font-size:13px">48 &amp; 38 extracted years ago (healed) · 47 tooth-coloured filling occlusal · 36 root-canal + porcelain crown · all others virgin intact (vig).</div>
+      <div class="btn-row">
+        <button class="action-btn pink" onclick="guideStart()">🎓 Resume Step-by-Step Guide</button>
+        <button class="action-btn" onclick="pracCheck()">✔ Check Pink Form</button>
+        <button class="action-btn ghost" onclick="pracClear()">↻ Clear</button>
+      </div>
+    </div>`;
+  }
+
+  const cells = LOW.map(t => {
+    const e = PRC.chart[t];
+    const lbl = e ? e.c.join('+') + (e.s.length ? ' ' + e.s.join('') : '') : '—';
+    return `<button class="t-btn ${PRC.cur === t ? 'active' : ''} ${e ? 'charted' : ''}" onclick="pracPick(${t})"><b>${t}</b><span class="t-code">${lbl}</span></button>`;
+  }).join('');
+
+  const cur = PRC.cur, d = (cur && PRC.chart[cur]) || {c:[], s:[]};
+  const editorHTML = cur ? `<div class="chart-editor">
+    <div style="font-size:14.5px;font-weight:750">Charting Tooth ${cur} — ${fdiName(cur)}</div>
+    <div class="code-groups">
+      ${GR.map(([g, l]) => `<div class="code-grp">
+        <div class="code-grp-title" style="color:${COL[g]}">● ${l}</div>
+        ${Object.entries(CODES).filter(([k,v]) => v[1] === g).map(([k,v]) => `<button class="c-chip ${d.c.includes(k) ? 'on' : ''}" onclick="pracSetC('${k}')"><b>${k}</b> · ${v[0].split(' (')[0]}</button>`).join('')}
+      </div>`).join('')}
+    </div>
+    <div class="surf-checks">
+      <span style="font-size:12.5px;font-weight:700;color:var(--text-muted)">Surfaces (M-O-D-V-L):</span>
+      ${Object.entries(SURF).map(([k, l]) => `<label class="surf-chk-lbl"><input type="checkbox" ${d.s.includes(k) ? 'checked' : ''} ${d.c.length ? '' : 'disabled'} onchange="pracSetS('${k}')"> <b>${k}</b> ${l.split(' —')[0]}</label>`).join('')}
+    </div>
+  </div>` : `<div class="chart-editor" style="color:var(--text-muted)">Tap a tooth button above to select it and apply INTERPOL Section 600 codes.</div>`;
+
+  const resHTML = PRC.result ? `<div class="chart-editor">${PRC.result}</div>` : '';
+
+  host.innerHTML = `${guideHTML}
+    <div class="arch-card">
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-muted)"><span>Lower Right (Q4: 48–41)</span><span>Lower Left (Q3: 31–38)</span></div>
+      <div class="tooth-grid-16">${cells}</div>
+    </div>
+    ${editorHTML}
+    ${resHTML}`;
+}
+
+/* =========================================================
+   MODE SWITCHING
+   ========================================================= */
+function setMode(mode) {
+  STATE.mode = mode;
+  ['learn', 'test', 'dvi', 'surf3d', 'pink', 'pubic', 'hipxray'].forEach(m => {
+    document.getElementById('tab-' + m).classList.toggle('active', m === mode);
+  });
+
+  document.getElementById('view-opg').classList.toggle('active', ['learn', 'test', 'dvi'].includes(mode));
+  document.getElementById('view-surf3d').classList.toggle('active', mode === 'surf3d');
+  document.getElementById('view-pink').classList.toggle('active', mode === 'pink');
+  document.getElementById('view-pubic').classList.toggle('active', mode === 'pubic');
+  document.getElementById('view-hipxray').classList.toggle('active', mode === 'hipxray');
+  if (mode === 'pubic') ensureFrameSrc('frame-pubic', 'pubic.html');
+  if (mode === 'hipxray') ensureFrameSrc('frame-hipxray', 'hip-xray.html');
+
+  const host = document.getElementById('extraModeHost');
+  const title = document.getElementById('deckTitle');
+  const prog = document.getElementById('qProgress');
+  const promptText = document.getElementById('promptText');
+  const fb = document.getElementById('feedbackText');
+  host.innerHTML = '';
+
+  // Hide FDI Reference Guide during Test Mode
+  document.getElementById('refGuideCard').style.display = (mode === 'test') ? 'none' : 'block';
+
+  if (mode === 'learn') {
+    title.textContent = 'LEARN MODE · SELECTED TOOTH';
+    prog.style.display = 'none';
+    STATE.showNumbers = true;
+    STATE.showRestorations = false;
+    const cur = TEETH.find(x => x.fdi === STATE.selectedFdi);
+    promptText.textContent = `Tooth ${cur.fdi} — ${cur.name} (FDI Quadrant ${cur.q})`;
+    fb.className = 'feedback-line info';
+    fb.textContent = `● ${cur.note} — tap any tooth on the X-ray to explore`;
+    renderSVG();
+  } else if (mode === 'test') {
+    title.textContent = 'TEST MODE · 6-TOOTH FDI CHALLENGE';
+    STATE.showNumbers = false;
+    STATE.showRestorations = false;
+    startTestRound();
+    renderSVG();
+  } else if (mode === 'dvi') {
+    title.textContent = 'DVI RADIOGRAPH RECONCILIATION';
+    prog.style.display = 'none';
+    STATE.showNumbers = true;
+    STATE.showRestorations = true;
+    promptText.textContent = 'Forensic Concordance Markers on Panoramic OPG:';
+    fb.className = 'feedback-line ok';
+    fb.textContent = '● Tap any finding below to focus the loupe on that tooth';
+    host.innerHTML = `
+      <div class="dvi-list">
+        <div class="dvi-item" onclick="onToothClick(18)"><b>18 &amp; 28 (Highlighted):</b> Dense radiopaque occlusal restorations (amf/tcf) on upper third molars.</div>
+        <div class="dvi-item" onclick="onToothClick(48)"><b>38 &amp; 48:</b> Bilateral mesioangularly impacted mandibular third molars with curved roots.</div>
+        <div class="dvi-item" onclick="onToothClick(46)"><b>36 &amp; 46:</b> Unrestored two-rooted mandibular first molars with clear pulp &amp; root morphology.</div>
+      </div>`;
+    renderSVG();
+  } else if (mode === 'surf3d') {
+    t3Mount();
+    updateSurfUI();
+  } else if (mode === 'pink') {
+    renderPink();
+  }
+
+  updateTopBadge();
+}
+
+// Initialize
+renderSVG();
+renderMiniGrid();
+onToothClick(46);
+renderPink();
+
+</script>
+</body>
+</html>
