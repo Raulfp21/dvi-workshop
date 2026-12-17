@@ -668,6 +668,84 @@ body {
   background: #f1f5f9;
 }
 
+
+.mode-btn.locked-tab {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.mode-btn.done-tab:not(.active) {
+  color: #86efac;
+  border: 1px solid rgba(74, 222, 128, 0.28);
+}
+.mode-btn.indigo-tab.active {
+  background: linear-gradient(180deg, #6366f1 0%, #4338ca 100%);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.45);
+}
+.fac-chip {
+  border: 1px solid rgba(94, 234, 212, 0.4);
+  background: rgba(13, 148, 136, 0.16);
+  color: #5eead4;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.fac-chip.on {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+.bridge-card {
+  max-width: 780px;
+  margin: 24px auto;
+  background: var(--bg-panel);
+  border: 1.5px solid rgba(99, 102, 241, 0.48);
+  border-radius: 16px;
+  padding: 26px 24px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+.bridge-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+}
+@media (max-width: 680px) { .bridge-grid { grid-template-columns: 1fr; } }
+.bridge-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+.done-banner {
+  display: none;
+  background: linear-gradient(135deg, #065f46, #0f766e);
+  color: #fff;
+  padding: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-bottom: 1px solid rgba(134, 239, 172, 0.4);
+}
+.done-banner.show { display: flex; }
+.tr-modal-bg {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(7, 13, 22, 0.82); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 18px;
+}
+.tr-modal-bg.open { display: flex; }
+.tr-modal-box {
+  max-width: 400px; width: 100%; background: #111c2d;
+  border: 1px solid rgba(148, 178, 214, 0.3); border-radius: 14px; padding: 20px;
+}
+.vig-bar {
+  margin-top: 10px; padding: 11px 14px; border-radius: 10px;
+  background: rgba(13, 148, 136, 0.14); border: 1px solid rgba(45, 212, 191, 0.42);
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+}
 </style>
 </head>
 <body>
@@ -686,20 +764,27 @@ body {
   </div>
 
   <div class="mode-bar" role="tablist">
-    <button class="mode-btn active" id="tab-learn" onclick="setMode('learn')">👆 LEARN OPG</button>
-    <button class="mode-btn" id="tab-test" onclick="setMode('test')">✏️ TEST FDI <span class="pill-count">6 FDI</span></button>
-    <button class="mode-btn" id="tab-dvi" onclick="setMode('dvi')">⚖️ DVI OPG</button>
-    <button class="mode-btn" id="tab-surf3d" onclick="setMode('surf3d')">🦷 3D SURFACES</button>
-    <button class="mode-btn pink-tab" id="tab-pink" onclick="setMode('pink')">📋 PINK FORM GUIDE</button>
-    <button class="mode-btn teal-tab" id="tab-pubic" onclick="setMode('pubic')">🦴 PUBIC SYMPHYSIS</button>
-    <button class="mode-btn amber-tab" id="tab-hipxray" onclick="setMode('hipxray')">🩻 HIP X-RAY</button>
+    <button class="mode-btn active" id="tab-learn" onclick="trySetMode('learn')">1. LEARN OPG</button>
+    <button class="mode-btn" id="tab-test" onclick="trySetMode('test')">2. TEST FDI</button>
+    <button class="mode-btn" id="tab-dvi" onclick="trySetMode('dvi')">3. DVI OPG</button>
+    <button class="mode-btn" id="tab-surf3d" onclick="trySetMode('surf3d')">4. 3D SURFACES</button>
+    <button class="mode-btn pink-tab" id="tab-pink" onclick="trySetMode('pink')">5. PINK FORM</button>
+    <button class="mode-btn amber-tab" id="tab-hipxray" onclick="trySetMode('hipxray')">6. HIP X-RAY</button>
+    <button class="mode-btn indigo-tab" id="tab-bridge" onclick="trySetMode('bridge')">7. &gt;20–22y BRIDGE</button>
+    <button class="mode-btn teal-tab" id="tab-pubic" onclick="trySetMode('pubic')">8. PUBIC SYMPHYSIS</button>
   </div>
 
   <div class="status-group">
-    <span class="case-tag" id="caseTag">Case: OPG #1024 · Adult Dentition</span>
-    <div class="score-badge" id="scoreBadge">6-FDI Test Ready</div>
+    <span class="case-tag" id="caseTag">Progress: 0 / 8</span>
+    <div class="score-badge" id="scoreBadge">Step 1 of 8</div>
+    <button class="fac-chip" id="facToggleBtn" onclick="openTrainerFacModal()">🔑 Faculty</button>
+    <button class="fac-chip" onclick="goPortal()">← Portal</button>
   </div>
 </header>
+<div class="done-banner" id="practiceDoneBanner">
+  <div><b>🎉 All 8 Practice Steps Complete!</b> You have unlocked the Live Workshop and standalone reference labs.</div>
+  <button class="action-btn" style="background:#fff;color:#065f46" onclick="goLiveWorkshop()">Open Live Workshop &rarr;</button>
+</div>
 
 <!-- ===== VIEW 1: OPG RADIOGRAPH (LEARN / TEST / DVI) ===== -->
 <section class="view-shell active" id="view-opg">
@@ -801,6 +886,52 @@ body {
   <iframe class="embed-frame" id="frame-hipxray" title="Hip X-Ray Ossification Centres"></iframe>
 </section>
 
+<!-- ===== VIEW 6: CONCEPT BRIDGE (> 20-22 YEARS) ===== -->
+<section class="view-shell" id="view-bridge">
+  <div class="bridge-card">
+    <div class="deck-title" style="color:#a5b4fc;margin-bottom:6px">STEP 7 OF 8 · CONCEPT BRIDGE</div>
+    <h2 style="margin:0 0 8px;font-size:22px;color:#fff">Age Estimation Beyond 20–22 Years</h2>
+    <p style="margin:0;color:#cbd5e1;font-size:14.5px;line-height:1.55">
+      Once the pelvic and long-bone epiphyses (iliac crest, ischial tuberosity, pubis) finish fusing around <b>20–22 years</b>, radiographic epiphyseal union can no longer narrow chronological age. Forensic age estimation then shifts to <b>degenerative skeletal and adult dental indicators</b>.
+    </p>
+    <div class="bridge-grid">
+      <div class="bridge-box" style="border-color:rgba(45,212,191,.4)">
+        <div style="font-size:12px;font-weight:800;color:#5eead4;text-transform:uppercase;margin-bottom:4px">Skeletal Indicator · Today's Lab</div>
+        <div style="font-size:15.5px;font-weight:750;margin-bottom:4px">🦴 Pubic Symphysis Morphology</div>
+        <div style="font-size:13px;color:var(--text-muted)">Evaluates progressive remodeling across the <b>Articular Face</b> and its <b>4 surrounding margins</b> (Upper, Lower, Dorsal, Ventral) using the Suchey–Brooks 6-phase system.</div>
+      </div>
+      <div class="bridge-box" style="border-color:rgba(96,165,250,.4)">
+        <div style="font-size:12px;font-weight:800;color:#93c5fd;text-transform:uppercase;margin-bottom:4px">Adult Dental Indicators · Live Workshop</div>
+        <div style="font-size:15.5px;font-weight:750;margin-bottom:4px">🦷 Gustafson's Criteria, RDT &amp; PTR</div>
+        <div style="font-size:13px;color:var(--text-muted)">Secondary dentin deposition narrows the pulp chamber with age. In today's Live Workshop, you will measure <b>Pulp-to-Tooth Area Ratio (PTR)</b> directly on adult radiographs alongside <b>Root Dentin Translucency (RDT)</b>.</div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:16px">
+      <button class="action-btn" style="background:linear-gradient(180deg,#14b8a6,#0f766e);padding:11px 18px;font-size:14px" onclick="completeBridgeAndStartPubic()">
+        Start Step 8: Pubic Symphysis Practice &rarr;
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Faculty Override Modal -->
+<div class="tr-modal-bg" id="trFacModal" onclick="if(event.target===this)closeTrainerFacModal()">
+  <div class="tr-modal-box">
+    <h3 style="margin:0 0 6px;font-size:16.5px;color:#fff">🔑 Faculty Override</h3>
+    <p style="margin:0 0 12px;font-size:13px;color:var(--text-muted)">Enter Table PIN (<b>F101–F110</b>) or Coordinator PIN (<b>2026</b>) to unlock all 8 Practice tabs immediately for demo/projector use.</p>
+    <div style="display:flex;gap:8px">
+      <input id="trFacPin" type="password" placeholder="e.g. F101 or 2026" style="flex:1;padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:#0b131e;color:#fff;font:inherit" onkeydown="if(event.key==='Enter')submitTrainerFacPin()">
+      <button class="action-btn" onclick="submitTrainerFacPin()">Unlock</button>
+    </div>
+    <div id="trFacErr" style="color:#f87171;font-size:12px;margin-top:6px;min-height:16px"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:10px">
+      <button class="action-btn ghost" id="trFacExitBtn" style="display:none" onclick="exitTrainerFac()">Exit Faculty Mode</button>
+      <button class="action-btn ghost" onclick="closeTrainerFacModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/dvi-guard.js"></script>
 <script>
 
 function ensureFrameSrc(id, url) {
@@ -822,6 +953,7 @@ function b64Buf(b64) {
 const TEETH = [{"fdi": 18, "q": 1, "side": "right", "short": "M3", "name": "Maxillary Right Third Molar", "note": "Occlusal radiopaque restoration (amf/tcf)", "cx": 170, "cy": 312, "rx": 186, "ry": 232, "lx": 170, "ly": 215, "w": 34, "restored": true}, {"fdi": 17, "q": 1, "side": "right", "short": "M2", "name": "Maxillary Right Second Molar", "note": "Three-rooted molar, intact crown", "cx": 222, "cy": 322, "rx": 228, "ry": 230, "lx": 222, "ly": 215, "w": 42, "restored": false}, {"fdi": 16, "q": 1, "side": "right", "short": "M1", "name": "Maxillary Right First Molar", "note": "Three-rooted molar, intact crown", "cx": 276, "cy": 326, "rx": 278, "ry": 230, "lx": 276, "ly": 215, "w": 42, "restored": false}, {"fdi": 15, "q": 1, "side": "right", "short": "P2", "name": "Maxillary Right Second Premolar", "note": "Single root, intact crown", "cx": 322, "cy": 328, "rx": 324, "ry": 236, "lx": 322, "ly": 215, "w": 30, "restored": false}, {"fdi": 14, "q": 1, "side": "right", "short": "P1", "name": "Maxillary Right First Premolar", "note": "Slender root, intact crown", "cx": 360, "cy": 330, "rx": 362, "ry": 236, "lx": 360, "ly": 215, "w": 30, "restored": false}, {"fdi": 13, "q": 1, "side": "right", "short": "C", "name": "Maxillary Right Canine", "note": "Long prominent root apex", "cx": 398, "cy": 332, "rx": 400, "ry": 222, "lx": 398, "ly": 215, "w": 30, "restored": false}, {"fdi": 12, "q": 1, "side": "right", "short": "I2", "name": "Maxillary Right Lateral Incisor", "note": "Slender single root, intact", "cx": 436, "cy": 334, "rx": 437, "ry": 236, "lx": 436, "ly": 215, "w": 28, "restored": false}, {"fdi": 11, "q": 1, "side": "right", "short": "I1", "name": "Maxillary Right Central Incisor", "note": "Broad crown adjacent to midline", "cx": 476, "cy": 334, "rx": 476, "ry": 234, "lx": 476, "ly": 215, "w": 32, "restored": false}, {"fdi": 21, "q": 2, "side": "left", "short": "I1", "name": "Maxillary Left Central Incisor", "note": "Broad crown adjacent to midline", "cx": 514, "cy": 334, "rx": 514, "ry": 234, "lx": 514, "ly": 215, "w": 32, "restored": false}, {"fdi": 22, "q": 2, "side": "left", "short": "I2", "name": "Maxillary Left Lateral Incisor", "note": "Slender single root, intact", "cx": 554, "cy": 334, "rx": 553, "ry": 236, "lx": 554, "ly": 215, "w": 28, "restored": false}, {"fdi": 23, "q": 2, "side": "left", "short": "C", "name": "Maxillary Left Canine", "note": "Long prominent root apex", "cx": 592, "cy": 332, "rx": 590, "ry": 222, "lx": 592, "ly": 215, "w": 30, "restored": false}, {"fdi": 24, "q": 2, "side": "left", "short": "P1", "name": "Maxillary Left First Premolar", "note": "Slender root, intact crown", "cx": 630, "cy": 330, "rx": 628, "ry": 236, "lx": 630, "ly": 215, "w": 30, "restored": false}, {"fdi": 25, "q": 2, "side": "left", "short": "P2", "name": "Maxillary Left Second Premolar", "note": "Single root, intact crown", "cx": 668, "cy": 328, "rx": 666, "ry": 236, "lx": 668, "ly": 215, "w": 30, "restored": false}, {"fdi": 26, "q": 2, "side": "left", "short": "M1", "name": "Maxillary Left First Molar", "note": "Three-rooted molar, intact crown", "cx": 714, "cy": 326, "rx": 710, "ry": 230, "lx": 714, "ly": 215, "w": 42, "restored": false}, {"fdi": 27, "q": 2, "side": "left", "short": "M2", "name": "Maxillary Left Second Molar", "note": "Three-rooted molar, intact crown", "cx": 768, "cy": 322, "rx": 760, "ry": 230, "lx": 768, "ly": 215, "w": 42, "restored": false}, {"fdi": 28, "q": 2, "side": "left", "short": "M3", "name": "Maxillary Left Third Molar", "note": "Occlusal radiopaque restoration (amf/tcf)", "cx": 816, "cy": 312, "rx": 800, "ry": 232, "lx": 816, "ly": 215, "w": 34, "restored": true}, {"fdi": 48, "q": 4, "side": "right", "short": "M3", "name": "Mandibular Right Third Molar", "note": "Mesioangularly inclined lower right wisdom tooth", "cx": 166, "cy": 366, "rx": 142, "ry": 448, "lx": 158, "ly": 478, "w": 42, "restored": false}, {"fdi": 47, "q": 4, "side": "right", "short": "M2", "name": "Mandibular Right Second Molar", "note": "Two-rooted molar, intact", "cx": 226, "cy": 376, "rx": 214, "ry": 472, "lx": 220, "ly": 496, "w": 44, "restored": false}, {"fdi": 46, "q": 4, "side": "right", "short": "M1", "name": "Mandibular Right First Molar", "note": "Multi-rooted molar, unrestored", "cx": 288, "cy": 382, "rx": 278, "ry": 478, "lx": 282, "ly": 502, "w": 46, "restored": false}, {"fdi": 45, "q": 4, "side": "right", "short": "P2", "name": "Mandibular Right Second Premolar", "note": "Single conical root near mental foramen", "cx": 338, "cy": 386, "rx": 332, "ry": 484, "lx": 334, "ly": 508, "w": 32, "restored": false}, {"fdi": 44, "q": 4, "side": "right", "short": "P1", "name": "Mandibular Right First Premolar", "note": "Single slender root, intact", "cx": 378, "cy": 388, "rx": 374, "ry": 486, "lx": 376, "ly": 512, "w": 28, "restored": false}, {"fdi": 43, "q": 4, "side": "right", "short": "C", "name": "Mandibular Right Canine", "note": "Long heavy root extending near inferior border", "cx": 414, "cy": 390, "rx": 412, "ry": 494, "lx": 414, "ly": 518, "w": 28, "restored": false}, {"fdi": 42, "q": 4, "side": "right", "short": "I2", "name": "Mandibular Right Lateral Incisor", "note": "Narrow crown & root", "cx": 448, "cy": 392, "rx": 447, "ry": 486, "lx": 448, "ly": 518, "w": 24, "restored": false}, {"fdi": 41, "q": 4, "side": "right", "short": "I1", "name": "Mandibular Right Central Incisor", "note": "Smallest permanent tooth, adjacent to midline", "cx": 478, "cy": 392, "rx": 478, "ry": 484, "lx": 478, "ly": 518, "w": 24, "restored": false}, {"fdi": 31, "q": 3, "side": "left", "short": "I1", "name": "Mandibular Left Central Incisor", "note": "Smallest permanent tooth, adjacent to midline", "cx": 512, "cy": 392, "rx": 512, "ry": 484, "lx": 512, "ly": 518, "w": 24, "restored": false}, {"fdi": 32, "q": 3, "side": "left", "short": "I2", "name": "Mandibular Left Lateral Incisor", "note": "Narrow crown & root", "cx": 542, "cy": 392, "rx": 543, "ry": 486, "lx": 542, "ly": 518, "w": 24, "restored": false}, {"fdi": 33, "q": 3, "side": "left", "short": "C", "name": "Mandibular Left Canine", "note": "Long heavy root extending near inferior border", "cx": 576, "cy": 390, "rx": 578, "ry": 494, "lx": 576, "ly": 518, "w": 28, "restored": false}, {"fdi": 34, "q": 3, "side": "left", "short": "P1", "name": "Mandibular Left First Premolar", "note": "Single slender root, intact", "cx": 612, "cy": 388, "rx": 616, "ry": 486, "lx": 614, "ly": 512, "w": 28, "restored": false}, {"fdi": 35, "q": 3, "side": "left", "short": "P2", "name": "Mandibular Left Second Premolar", "note": "Single conical root near mental foramen", "cx": 652, "cy": 386, "rx": 658, "ry": 484, "lx": 654, "ly": 508, "w": 32, "restored": false}, {"fdi": 36, "q": 3, "side": "left", "short": "M1", "name": "Mandibular Left First Molar", "note": "Two distinct mesial & distal roots, unrestored", "cx": 702, "cy": 382, "rx": 712, "ry": 478, "lx": 706, "ly": 502, "w": 46, "restored": false}, {"fdi": 37, "q": 3, "side": "left", "short": "M2", "name": "Mandibular Left Second Molar", "note": "Two-rooted molar, intact", "cx": 762, "cy": 376, "rx": 774, "ry": 472, "lx": 766, "ly": 496, "w": 44, "restored": false}, {"fdi": 38, "q": 3, "side": "left", "short": "M3", "name": "Mandibular Left Third Molar", "note": "Mesioangularly inclined lower left wisdom tooth", "cx": 816, "cy": 366, "rx": 840, "ry": 448, "lx": 822, "ly": 478, "w": 42, "restored": false}];
 const TOTAL_TEST_QUESTIONS = 6;
 
+const LEARN_QUADS = new Set();
 const STATE = {
   mode: 'learn',
   selectedFdi: 46,
@@ -944,10 +1076,22 @@ function nextTestQuestion() {
     STATE.testFinished = true;
     prog.textContent = `Completed (${TOTAL_TEST_QUESTIONS} / ${TOTAL_TEST_QUESTIONS})`;
     const pct = Math.round((STATE.score / TOTAL_TEST_QUESTIONS) * 100);
+    const passed = STATE.score >= 4;
     promptEl.textContent = `6-Tooth FDI Assessment Complete — You scored ${STATE.score} out of ${TOTAL_TEST_QUESTIONS} (${pct}%)`;
-    fb.className = 'feedback-line ok';
-    fb.textContent = '● Tap "Try Another 6 FDI" below for a new randomized set.';
-    host.innerHTML = `<div class="btn-row"><button class="action-btn" onclick="startTestRound()">▶ Try Another 6 FDI</button></div>`;
+    if (passed) {
+      DVI_GUARD.markStepComplete('test', `${STATE.score}/6`);
+      syncTabLocks();
+      fb.className = 'feedback-line ok';
+      fb.textContent = '✔ Passed (cutoff ≥ 4/6)! Step 3 (DVI OPG) is now unlocked.';
+      host.innerHTML = `<div class="btn-row">
+        <button class="action-btn" onclick="trySetMode('dvi')">Continue to Step 3: DVI OPG &rarr;</button>
+        <button class="action-btn ghost" onclick="startTestRound()">↻ Try Another 6 FDI</button>
+      </div>`;
+    } else {
+      fb.className = 'feedback-line err';
+      fb.textContent = '✖ Score below 4/6 — Retry required to unlock Step 3 (DVI OPG).';
+      host.innerHTML = `<div class="btn-row"><button class="action-btn" onclick="startTestRound()">↻ Retry 6-Tooth FDI Test</button></div>`;
+    }
     STATE.showNumbers = true;
     renderSVG();
     return;
@@ -997,6 +1141,21 @@ function onToothClick(fdi) {
 
   document.getElementById('promptText').textContent = `Tooth ${t.fdi} — ${t.name} (FDI Quadrant ${t.q})`;
   const fb = document.getElementById('feedbackText');
+  if (STATE.mode === 'learn') {
+    LEARN_QUADS.add(t.q);
+    const host = document.getElementById('extraModeHost');
+    if (LEARN_QUADS.size >= 4) {
+      DVI_GUARD.markStepComplete('learn', 'Q1-Q4');
+      syncTabLocks();
+      fb.className = 'feedback-line ok';
+      fb.textContent = `✔ All 4 quadrants explored (${t.note})`;
+      host.innerHTML = `<div class="btn-row"><button class="action-btn" onclick="trySetMode('test')">Continue to Step 2: Test FDI &rarr;</button></div>`;
+    } else {
+      fb.className = 'feedback-line info';
+      fb.textContent = `● ${t.note} — Quadrants explored: ${[...LEARN_QUADS].sort().map(q=>'Q'+q).join(', ')} (${LEARN_QUADS.size}/4 required to unlock Step 2)`;
+    }
+    return;
+  }
   fb.className = 'feedback-line info';
   fb.textContent = `● ${t.note}`;
 }
@@ -1218,7 +1377,14 @@ function surfAnswer(surf) {
     if (SQ.idx >= SQ.order.length) {
       SQ.done = true;
       SQ.on = false;
-      SQ.msg += ` <b>Round complete: ${SQ.correct}/${SQ.order.length} first-try!</b>`;
+      const passed = SQ.correct >= 4;
+      if (passed) {
+        DVI_GUARD.markStepComplete('surf3d', `${SQ.correct}/5`);
+        syncTabLocks();
+        SQ.msg += ` <b style="color:#4ade80">✔ Passed (${SQ.correct}/5 first-try, cutoff ≥ 4/5)! Step 5 (Pink Form) unlocked.</b> <button class="action-btn pink" style="margin-left:8px;padding:4px 10px" onclick="trySetMode('pink')">Continue to Step 5 &rarr;</button>`;
+      } else {
+        SQ.msg += ` <b style="color:#f87171">✖ Scored ${SQ.correct}/5 (need ≥ 4/5 first-try). Tap "▶ Start 5-Surface Quiz" to retry.</b>`;
+      }
     }
   } else {
     SQ.msg = `<span style="color:#f87171">✖ That is the <b>${SURF_NAME[surf]}</b> surface.</span> Find <b>${SURF_NAME[target]}</b>: ${SURF_HINT[target]}.`;
@@ -1330,9 +1496,21 @@ const GSTEPS = [
   {t:47, codes:['tcf'], surfs:['O'], tip:'Tooth 47 carries a tooth-coloured filling on its biting (Occlusal) surface.'},
   {t:36, codes:['rct'], surfs:[], tip:'Tooth 36 had root-canal treatment — chart the endodontic code first.'},
   {t:36, codes:['crp'], surfs:[], tip:'Tooth 36 is also covered by a porcelain crown. Restorations combine — add crp while keeping rct.'}
-].concat(LOW.filter(k => ![48,47,38,36].includes(k)).map(t => ({
-  t, codes:['vig'], surfs:[], tip:`Tooth ${t} (${fdiName(t)}) is present, sound and unrestored — mark it vig (virgin intact).`
-})));
+];
+function abnormal4Done() {
+  return [48, 38, 47, 36].every(k => PRC.chart[k] && sameChart(PRC.chart[k], PRAC_TRUTH[k]));
+}
+function pracMarkRemainingVig() {
+  if (!abnormal4Done()) {
+    PRC.result = '<span style="color:#f87171">Chart the 4 abnormal/missing teeth (48, 38, 47, 36) accurately first before marking remaining teeth as vig.</span>';
+    renderPink();
+    return;
+  }
+  LOW.forEach(k => { if (!PRC.chart[k]) PRC.chart[k] = {c:['vig'], s:[]}; });
+  GUIDE.done = true;
+  GUIDE.on = false;
+  pracCheck();
+}
 
 function guideStart() {
   PRC = {chart:{}, cur:null, result:'', showAns:PRC.showAns};
@@ -1357,8 +1535,8 @@ function guideCompleteStep() {
     GUIDE.msg = 'Same tooth — stay on ' + prev.t + ' and add the next code.';
   }
   if (GUIDE.step >= GSTEPS.length) {
-    GUIDE.done = true;
-    pracCheck();
+    GUIDE.on = false;
+    GUIDE.msg = '';
   }
 }
 
@@ -1437,9 +1615,15 @@ function pracCheck() {
     if (got && sameChart(got, exp)) ok++;
     else wrong.push(`Tooth ${k}: expected <b>${exp.c.join('+')}${exp.s.length ? ' ' + exp.s.join('') : ''}</b>, got ${got ? got.c.join('+') + (got.s.length ? ' ' + got.s.join('') : '') : 'blank'}`);
   });
-  PRC.result = ok === 16
-    ? `<span style="color:#4ade80">✔ <b>Pink Form Complete: 16/16!</b> Every tooth on the lower arch is accurately charted.</span>`
-    : `<span style="color:#f87171"><b>Score: ${ok}/16</b></span> — review:<br>${wrong.join('<br>')}`;
+  if (ok === 16) {
+    GUIDE.done = true;
+    DVI_GUARD.markStepComplete('pink', '16/16');
+    syncTabLocks();
+    PRC.result = `<span style="color:#4ade80">✔ <b>Pink Form Complete: 16/16!</b> Step 6 (Hip X-Ray) is now unlocked.</span>
+      <div class="btn-row"><button class="action-btn" style="background:linear-gradient(180deg,#f59e0b,#b45309)" onclick="trySetMode('hipxray')">Continue to Step 6: Hip X-Ray &rarr;</button></div>`;
+  } else {
+    PRC.result = `<span style="color:#f87171"><b>Score: ${ok}/16</b></span> — review:<br>${wrong.join('<br>')}`;
+  }
   renderPink();
 }
 function pracClear() {
@@ -1520,6 +1704,14 @@ function renderPink() {
     <div class="arch-card">
       <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-muted)"><span>Lower Right (Q4: 48–41)</span><span>Lower Left (Q3: 31–38)</span></div>
       <div class="tooth-grid-16">${cells}</div>
+      <div class="vig-bar">
+        <div style="font-size:12.5px;color:#ccfbf1">
+          <b>Workflow Rule:</b> Always chart missing, restored, or pathological teeth (<b>48, 38, 47, 36</b>) first, then mark remaining sound teeth as <b>vig</b>.
+        </div>
+        <button class="action-btn" style="background:linear-gradient(180deg,#14b8a6,#0f766e)" onclick="pracMarkRemainingVig()" ${abnormal4Done() && LOW.some(k=>!PRC.chart[k]) ? '' : 'disabled'}>
+          ✓ Mark remaining ${LOW.filter(k=>!PRC.chart[k]).length} intact teeth as vig
+        </button>
+      </div>
     </div>
     ${editorHTML}
     ${resHTML}`;
@@ -1528,19 +1720,99 @@ function renderPink() {
 /* =========================================================
    MODE SWITCHING
    ========================================================= */
+function trySetMode(mode) {
+  if (!DVI_GUARD.isStepUnlocked(mode)) {
+    alert('Complete the current Practice step first to unlock this tab (or use Faculty Override PIN).');
+    return;
+  }
+  setMode(mode);
+}
+
+function syncTabLocks() {
+  const st = DVI_GUARD.loadProgress();
+  const doneCnt = DVI_GUARD.getCompletedCount();
+  const total = DVI_GUARD.STEPS.length;
+  DVI_GUARD.STEPS.forEach((m, i) => {
+    const btn = document.getElementById('tab-' + m);
+    if (!btn) return;
+    const unlocked = DVI_GUARD.isStepUnlocked(m);
+    const done = !!st.completed[m];
+    btn.classList.toggle('locked-tab', !unlocked);
+    btn.classList.toggle('done-tab', done);
+    const baseLabels = {
+      learn:'1. LEARN OPG', test:'2. TEST FDI', dvi:'3. DVI OPG',
+      surf3d:'4. 3D SURFACES', pink:'5. PINK FORM', hipxray:'6. HIP X-RAY',
+      bridge:'7. >20–22y BRIDGE', pubic:'8. PUBIC SYMPHYSIS'
+    };
+    btn.textContent = (done ? '✓ ' : (!unlocked ? '🔒 ' : '')) + baseLabels[m];
+  });
+  document.getElementById('caseTag').textContent = `Progress: ${doneCnt} / ${total}`;
+  const facBtn = document.getElementById('facToggleBtn');
+  if (st.facultyMode) {
+    facBtn.classList.add('on');
+    facBtn.textContent = `🔑 Faculty (${st.facultyPin})`;
+  } else {
+    facBtn.classList.remove('on');
+    facBtn.textContent = '🔑 Faculty';
+  }
+  document.getElementById('practiceDoneBanner').classList.toggle('show', DVI_GUARD.isPracticeComplete() && !st.facultyMode || doneCnt === total);
+}
+
+function completeBridgeAndStartPubic() {
+  DVI_GUARD.markStepComplete('bridge', 'viewed');
+  syncTabLocks();
+  setMode('pubic');
+}
+
+function openTrainerFacModal() {
+  const st = DVI_GUARD.loadProgress();
+  document.getElementById('trFacErr').textContent = '';
+  document.getElementById('trFacPin').value = '';
+  document.getElementById('trFacExitBtn').style.display = st.facultyMode ? 'inline-flex' : 'none';
+  document.getElementById('trFacModal').classList.add('open');
+  setTimeout(() => document.getElementById('trFacPin').focus(), 50);
+}
+function closeTrainerFacModal() { document.getElementById('trFacModal').classList.remove('open'); }
+function submitTrainerFacPin() {
+  const res = DVI_GUARD.verifyFacultyPin(document.getElementById('trFacPin').value);
+  if (res.ok) { closeTrainerFacModal(); syncTabLocks(); }
+  else document.getElementById('trFacErr').textContent = res.error;
+}
+function exitTrainerFac() {
+  DVI_GUARD.exitFacultyMode();
+  closeTrainerFacModal();
+  syncTabLocks();
+}
+function goPortal() { DVI_GUARD.allowExitOnce(); location.href = 'index.html'; }
+function goLiveWorkshop() { DVI_GUARD.allowExitOnce(); location.href = 'workshop.html'; }
+
+window.addEventListener('message', function(e) {
+  if (!e.data || e.data.type !== 'dvi_step_complete') return;
+  if (e.data.step === 'hipxray') {
+    DVI_GUARD.markStepComplete('hipxray', e.data.score || 'done');
+    syncTabLocks();
+    setMode('bridge');
+  } else if (e.data.step === 'pubic') {
+    DVI_GUARD.markStepComplete('pubic', e.data.score || 'passed');
+    syncTabLocks();
+  }
+});
+
 function setMode(mode) {
   STATE.mode = mode;
-  ['learn', 'test', 'dvi', 'surf3d', 'pink', 'pubic', 'hipxray'].forEach(m => {
-    document.getElementById('tab-' + m).classList.toggle('active', m === mode);
+  DVI_GUARD.STEPS.forEach(m => {
+    const el = document.getElementById('tab-' + m);
+    if (el) el.classList.toggle('active', m === mode);
   });
 
   document.getElementById('view-opg').classList.toggle('active', ['learn', 'test', 'dvi'].includes(mode));
   document.getElementById('view-surf3d').classList.toggle('active', mode === 'surf3d');
   document.getElementById('view-pink').classList.toggle('active', mode === 'pink');
-  document.getElementById('view-pubic').classList.toggle('active', mode === 'pubic');
   document.getElementById('view-hipxray').classList.toggle('active', mode === 'hipxray');
-  if (mode === 'pubic') ensureFrameSrc('frame-pubic', 'pubic.html');
-  if (mode === 'hipxray') ensureFrameSrc('frame-hipxray', 'hip-xray.html');
+  document.getElementById('view-bridge').classList.toggle('active', mode === 'bridge');
+  document.getElementById('view-pubic').classList.toggle('active', mode === 'pubic');
+  if (mode === 'pubic') ensureFrameSrc('frame-pubic', 'pubic.html?mode=express');
+  if (mode === 'hipxray') ensureFrameSrc('frame-hipxray', 'hip-xray.html?mode=express');
 
   const host = document.getElementById('extraModeHost');
   const title = document.getElementById('deckTitle');
@@ -1576,11 +1848,16 @@ function setMode(mode) {
     promptText.textContent = 'Forensic Concordance Markers on Panoramic OPG:';
     fb.className = 'feedback-line ok';
     fb.textContent = '● Tap any finding below to focus the loupe on that tooth';
+    DVI_GUARD.markStepComplete('dvi', 'inspected');
+    syncTabLocks();
     host.innerHTML = `
       <div class="dvi-list">
         <div class="dvi-item" onclick="onToothClick(18)"><b>18 &amp; 28 (Highlighted):</b> Dense radiopaque occlusal restorations (amf/tcf) on upper third molars.</div>
         <div class="dvi-item" onclick="onToothClick(48)"><b>38 &amp; 48:</b> Bilateral mesioangularly impacted mandibular third molars with curved roots.</div>
         <div class="dvi-item" onclick="onToothClick(46)"><b>36 &amp; 46:</b> Unrestored two-rooted mandibular first molars with clear pulp &amp; root morphology.</div>
+      </div>
+      <div class="btn-row">
+        <button class="action-btn" onclick="trySetMode('surf3d')">Continue to Step 4: 3D Surfaces &rarr;</button>
       </div>`;
     renderSVG();
   } else if (mode === 'surf3d') {
@@ -1598,6 +1875,14 @@ renderSVG();
 renderMiniGrid();
 onToothClick(46);
 renderPink();
+syncTabLocks();
+if (window.DVI_GUARD) {
+  DVI_GUARD.installExitGuard({ label: 'Practice Trainer' });
+  const saved = DVI_GUARD.loadProgress();
+  if (saved.lastStep && DVI_GUARD.STEPS.includes(saved.lastStep) && DVI_GUARD.isStepUnlocked(saved.lastStep)) {
+    setMode(saved.lastStep);
+  }
+}
 
 </script>
 </body>

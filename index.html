@@ -9,13 +9,21 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .wrap{max-width:860px;width:100%}
-header{text-align:center;margin-bottom:22px}
+header{text-align:center;margin-bottom:20px}
 .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#5eead4}
 h1{margin:6px 0 6px;font-size:clamp(22px,3.2vw,30px);line-height:1.2}
 p.sub{margin:0;color:var(--mu);font-size:14px}
+.status-strip{margin:14px auto 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.stat-pill{font-size:12px;font-weight:750;padding:5px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--bd);color:#cbd5e1}
+.stat-pill.ok{background:rgba(22,163,74,.18);border-color:rgba(74,222,128,.45);color:#86efac}
+.stat-pill.fac{background:rgba(245,158,11,.2);border-color:rgba(251,191,36,.5);color:#fde68a}
+.fac-btn{border:1px solid rgba(94,234,212,.4);background:rgba(13,148,136,.16);color:#5eead4;border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+.fac-btn:hover{background:rgba(13,148,136,.28)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
-a.tile{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--bd);border-radius:14px;padding:18px;transition:transform .15s,border-color .15s}
+a.tile{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--bd);border-radius:14px;padding:18px;transition:transform .15s,border-color .15s;position:relative}
 a.tile:hover{transform:translateY(-2px);border-color:#60a5fa}
+a.tile.locked{opacity:.62;border-style:dashed;cursor:not-allowed}
+a.tile.locked:hover{transform:none;border-color:rgba(245,158,11,.5)}
 .tag{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
 .tag.blue{background:rgba(37,99,235,.22);color:#93c5fd;border:1px solid rgba(96,165,250,.4)}
 .tag.pink{background:rgba(219,39,119,.22);color:#f9a8d4;border:1px solid rgba(244,114,182,.4)}
@@ -24,7 +32,19 @@ a.tile:hover{transform:translateY(-2px);border-color:#60a5fa}
 .tile h2{margin:0;font-size:17px}
 .tile p{margin:0;color:var(--mu);font-size:13.5px}
 .go{margin-top:auto;padding-top:8px;font-size:13px;font-weight:750;color:#93c5fd}
+.tile.locked .go{color:#fbbf24}
 .mini-row{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(7,13,22,.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal-bg.open{display:flex}
+.modal-box{max-width:400px;width:100%;background:#111c2d;border:1px solid rgba(148,178,214,.28);border-radius:14px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.55)}
+.modal-box h3{margin:0 0 6px;font-size:17px}
+.modal-box p{margin:0 0 12px;font-size:13px;color:var(--mu)}
+.modal-row{display:flex;gap:8px}
+.modal-row input{flex:1;padding:9px 11px;border-radius:8px;border:1px solid rgba(148,178,214,.3);background:#0b131e;color:#fff;font:inherit;font-size:13.5px}
+.mbtn{padding:9px 14px;border-radius:8px;border:0;background:#0d9488;color:#fff;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+.mbtn.ghost{background:rgba(148,163,184,.16);color:#cbd5e1}
+.err{color:#f87171;font-size:12px;margin-top:6px;min-height:16px}
 </style>
 </head>
 <body>
@@ -32,40 +52,127 @@ a.tile:hover{transform:translateY(-2px);border-color:#60a5fa}
   <header>
     <div class="eyebrow">Forensic Odontology &amp; Skeletal Age Assessment</div>
     <h1>Forensic DVI Workshop Portal</h1>
-    <p class="sub">Lightweight mobile-data edition &middot; All images and 3D models load on demand.</p>
+    <p class="sub">Lightweight mobile-data edition &middot; Complete Practice first to unlock the Live Workshop &amp; standalone labs.</p>
+    <div class="status-strip" id="statusStrip"></div>
   </header>
 
   <section class="grid">
-    <a class="tile" href="trainer.html">
-      <span class="tag blue">Practice &amp; Guide</span>
+    <a class="tile" href="trainer.html" id="tileTrainer">
+      <span class="tag blue">Step 1 · Required Practice</span>
       <h2>Forensic DVI Unified Trainer</h2>
-      <p>OPG FDI Learn &amp; 6-Tooth Test, DVI OPG, 3D Tooth 36 Surfaces, Guided Pink Form, Pubic Symphysis &amp; Hip X-Ray.</p>
-      <span class="go">Open Trainer &rarr;</span>
+      <p>8-step guided sequence: OPG FDI Learn &amp; Test, DVI OPG, 3D Tooth 36 Surfaces, Guided Pink Form, Hip X-Ray Ossification, Age &gt;20–22 Bridge &amp; Pubic Symphysis.</p>
+      <span class="go" id="goTrainer">Start Practice &rarr;</span>
     </a>
 
-    <a class="tile" href="workshop.html">
-      <span class="tag pink">Live Workshop</span>
+    <a class="tile locked" href="workshop.html" id="tileWorkshop" data-locked="1">
+      <span class="tag pink">Step 2 · Live Workshop</span>
       <h2>DVI &amp; Age Assessment (10 Tables)</h2>
       <p>Station login, INTERPOL Pink &amp; Yellow Forms (10 AM records), DNA sampling, Mixed Dentition &amp; Adult PTR Age Assessment.</p>
-      <span class="go">Open Workshop &rarr;</span>
+      <span class="go" id="goWorkshop">🔒 Complete Practice First</span>
     </a>
   </section>
 
   <section class="mini-row">
-    <a class="tile" href="pubic.html">
-      <span class="tag teal">Direct Module</span>
+    <a class="tile locked" href="pubic.html" id="tilePubic" data-locked="1">
+      <span class="tag teal">Standalone Reference</span>
       <h2>Pubic Symphysis Learning Lab</h2>
-      <p>Direct standalone link for quick mobile access.</p>
-      <span class="go">Open Pubic Symphysis &rarr;</span>
+      <p>Full 27-specimen atlas, 6-phase Suchey–Brooks slider, OSPE &amp; cases.</p>
+      <span class="go" id="goPubic">🔒 Complete Practice First</span>
     </a>
 
-    <a class="tile" href="hip-xray.html">
-      <span class="tag amber">Direct Module</span>
-      <h2>Hip X-Ray 3-Stage Pointer</h2>
-      <p>Direct standalone link for 3-stage pelvic ossification comparison.</p>
-      <span class="go">Open Hip X-Ray &rarr;</span>
+    <a class="tile locked" href="hip-xray.html" id="tileHip" data-locked="1">
+      <span class="tag amber">Standalone Reference</span>
+      <h2>Hip X-Ray Ossification Pointer</h2>
+      <p>Adult landmark locator, 3-stage comparison &amp; appearance/fusion age table.</p>
+      <span class="go" id="goHip">🔒 Complete Practice First</span>
     </a>
   </section>
 </main>
+
+<div class="modal-bg" id="facModal" onclick="if(event.target===this)closeFacModal()">
+  <div class="modal-box">
+    <h3>🔑 Faculty Override Unlock</h3>
+    <p>Enter Table Faculty PIN (<b>F101–F110</b>) or Coordinator PIN (<b>2026</b>) to unlock all Practice steps, standalone labs, and the Live Workshop on this device.</p>
+    <div class="modal-row">
+      <input id="facPinIn" type="password" placeholder="e.g. F101 or 2026" onkeydown="if(event.key==='Enter')submitFacPin()">
+      <button class="mbtn" onclick="submitFacPin()">Unlock</button>
+    </div>
+    <div class="err" id="facErr"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px">
+      <button class="mbtn ghost" onclick="closeFacModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/dvi-guard.js"></script>
+<script>
+function openFacModal(){
+  document.getElementById('facErr').textContent='';
+  document.getElementById('facPinIn').value='';
+  document.getElementById('facModal').classList.add('open');
+  setTimeout(()=>document.getElementById('facPinIn').focus(), 50);
+}
+function closeFacModal(){ document.getElementById('facModal').classList.remove('open'); }
+function submitFacPin(){
+  const res = DVI_GUARD.verifyFacultyPin(document.getElementById('facPinIn').value);
+  if(res.ok){ closeFacModal(); renderPortal(); }
+  else document.getElementById('facErr').textContent = res.error;
+}
+function exitFac(){
+  DVI_GUARD.exitFacultyMode();
+  renderPortal();
+}
+
+function renderPortal(){
+  const st = DVI_GUARD.loadProgress();
+  const done = DVI_GUARD.getCompletedCount();
+  const total = DVI_GUARD.STEPS.length;
+  const unlocked = DVI_GUARD.isPracticeComplete();
+
+  const strip = document.getElementById('statusStrip');
+  strip.innerHTML = `
+    <span class="stat-pill ${done===total?'ok':''}">Practice Progress: ${done} / ${total} Steps</span>
+    ${st.facultyMode
+      ? `<span class="stat-pill fac">🔑 Faculty Mode (${st.facultyPin})</span><button class="fac-btn" onclick="exitFac()">Exit Faculty Mode</button>`
+      : `<button class="fac-btn" onclick="openFacModal()">🔑 Faculty Unlock</button>`}
+  `;
+
+  document.getElementById('goTrainer').innerHTML = done > 0 && done < total
+    ? `Resume Practice (${done}/${total} Done) &rarr;`
+    : (done === total ? 'Review Practice (Completed ✓) &rarr;' : 'Start Practice &rarr;');
+
+  const targets = [
+    {id:'tileWorkshop', goId:'goWorkshop', openTxt:'Open Live Workshop &rarr;'},
+    {id:'tilePubic', goId:'goPubic', openTxt:'Open Pubic Symphysis &rarr;'},
+    {id:'tileHip', goId:'goHip', openTxt:'Open Hip X-Ray &rarr;'}
+  ];
+  targets.forEach(t => {
+    const el = document.getElementById(t.id);
+    const go = document.getElementById(t.goId);
+    if(unlocked){
+      el.classList.remove('locked');
+      el.dataset.locked = '0';
+      go.innerHTML = t.openTxt;
+    }else{
+      el.classList.add('locked');
+      el.dataset.locked = '1';
+      go.innerHTML = '🔒 Complete Practice First';
+    }
+  });
+}
+
+document.querySelectorAll('a.tile').forEach(a => {
+  a.addEventListener('click', function(e){
+    if(this.dataset.locked === '1'){
+      e.preventDefault();
+      if(confirm('This module is locked until all 8 Practice steps are completed (or unlocked via Faculty PIN).\n\nGo to Practice now?')){
+        location.href = 'trainer.html';
+      }
+    }
+  });
+});
+
+renderPortal();
+</script>
 </body>
 </html>

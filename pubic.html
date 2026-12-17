@@ -308,6 +308,15 @@ select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:
 @media(max-width:460px){
   .phase-stops{grid-template-columns:repeat(3,1fr)}
 }
+
+body.express [data-tab="case"],
+body.express #case,
+body.express .express-hide{display:none!important}
+body.express .steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+.express-banner{display:none;background:linear-gradient(135deg,#0f2942,#0f766e);color:#fff;border-radius:14px;padding:12px 16px;margin:10px 0;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+body.express .express-banner{display:flex}
+.exp-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+.exp-chip.ok{background:#16a34a;border-color:#86efac;color:#fff}
 </style>
 </head>
 <body>
@@ -323,6 +332,17 @@ select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:
       <button class="pill-btn" onclick="openSources()">ℹ Sources &amp; Rights</button>
     </div>
   </header>
+
+    <div class="express-banner" id="pubicExpressBanner">
+    <div>
+      <div style="font-weight:800;font-size:14.5px">⚡ Practice Express Mode — Articular Face &amp; 4 Margins</div>
+      <div style="font-size:12px;color:#ccfbf1">Explore Step 1 &amp; Step 2, then pass both checks in <b>Step 3 (Spot &amp; Match)</b> to unlock the Live Workshop.</div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+      <span class="exp-chip" id="expTapChip">🎯 Tap Region: 0/5 (need ≥4)</span>
+      <span class="exp-chip" id="expOspeChip">🔬 Spotters: 0/3 (need ≥2)</span>
+    </div>
+  </div>
 
   <div class="nav-wrap">
     <nav class="steps" aria-label="Learning steps">
@@ -467,7 +487,7 @@ select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:
       </details>
     </article>
 
-    <article class="card">
+    <article class="card express-hide">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
         <div>
           <h3 style="margin:0">Side-by-Side Specimen Comparer</h3>
@@ -591,7 +611,7 @@ select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:
 
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
       <button class="btn" onclick="go('age')">&larr; Back to Step 2</button>
-      <button class="btn primary" onclick="go('case')">Next: Step 4 — Case Challenge &rarr;</button>
+      <button class="btn primary express-hide" onclick="go('case')">Next: Step 4 — Case Challenge &rarr;</button>
     </div>
   </section>
 
@@ -700,7 +720,23 @@ select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:
   </div>
 </div>
 
+<script src="assets/js/dvi-guard.js"></script>
 <script>
+const IS_EXPRESS=new URLSearchParams(location.search).get('mode')==='express';
+if(IS_EXPRESS)document.body.classList.add('express');
+let expTapPassed=false, expOspePassed=false, expTapBest=0, expOspeBest=0, expSent=false;
+function updatePubicExpress(){
+  if(!IS_EXPRESS)return;
+  const tc=document.getElementById('expTapChip'), oc=document.getElementById('expOspeChip');
+  if(tc){tc.textContent=expTapPassed?`✓ Tap Region: ${expTapBest}/5 Passed`:`🎯 Tap Region: ${expTapBest}/5 (need ≥4)`;tc.classList.toggle('ok',expTapPassed);}
+  if(oc){oc.textContent=expOspePassed?`✓ Spotters: ${expOspeBest}/3 Passed`:`🔬 Spotters: ${expOspeBest}/3 (need ≥2)`;oc.classList.toggle('ok',expOspePassed);}
+  if(expTapPassed && expOspePassed && !expSent){
+    expSent=true;
+    if(window.parent && window.parent!==window){
+      window.parent.postMessage({type:'dvi_step_complete',step:'pubic',score:{tap:expTapBest,ospe:expOspeBest}},'*');
+    }
+  }
+}
 const atlasBoxes={"1.1.0":{"f":2,"c":[435,115,116,235],"h":[558,115,113,235]},"1.1.1":{"f":2,"c":[435,354,114,235],"h":[556,354,115,235]},"1.1.2":{"f":2,"c":[435,596,115,235],"h":[555,596,116,235]},"1.1.3":{"f":2,"c":[435,839,116,235],"h":[555,839,118,235]},"1.1.4":{"f":2,"c":[435,1081,115,238],"h":[556,1081,119,238]},"1.2.0":{"f":2,"c":[435,1325,115,234],"h":[556,1325,119,234]},"1.2.1":{"f":2,"c":[435,1567,113,235],"h":[557,1567,118,235]},"1.2.2":{"f":2,"c":[435,1810,114,227],"h":[557,1810,118,227]},"2.1.0":{"f":2,"c":[1125,122,134,258],"h":[1269,122,136,258]},"2.1.1":{"f":2,"c":[1125,406,137,225],"h":[1270,406,135,225]},"2.2.0":{"f":2,"c":[1125,650,137,242],"h":[1272,650,133,242]},"2.2.1":{"f":2,"c":[1130,909,130,234],"h":[1269,909,132,234]},"3.1.0":{"f":2,"c":[1125,1269,128,246],"h":[1270,1269,130,246]},"3.1.1":{"f":2,"c":[1125,1790,130,254],"h":[1268,1790,137,254]},"4.1.0":{"f":3,"c":[444,109,107,204],"h":[556,109,106,204]},"4.1.1":{"f":3,"c":[442,315,108,227],"h":[555,315,107,227]},"4.1.2":{"f":3,"c":[441,548,110,225],"h":[555,548,107,225]},"4.2.0":{"f":3,"c":[430,782,122,253],"h":[555,782,124,253]},"4.2.1":{"f":3,"c":[430,1042,121,250],"h":[555,1042,125,250]},"5.1.0":{"f":3,"c":[430,1294,125,308],"h":[555,1294,125,308]},"5.1.1":{"f":3,"c":[430,1607,120,207],"h":[555,1607,123,207]},"5.1.2":{"f":3,"c":[430,1823,120,223],"h":[555,1823,125,223]},"5.2.0":{"f":3,"c":[1110,129,149,279],"h":[1261,129,151,279]},"5.2.1":{"f":3,"c":[1110,416,149,280],"h":[1261,416,151,280]},"5.2.2":{"f":3,"c":[1110,713,149,279],"h":[1261,713,151,279]},"5.2.3":{"f":3,"c":[1110,1006,150,279],"h":[1262,1006,150,279]},"5.2.4":{"f":3,"c":[1110,1300,148,278],"h":[1261,1300,151,278]}};
 const figure2='assets/img/pubic_fig2.webp',figure3='assets/img/pubic_fig3.webp';
 document.getElementById('fig2').src=figure2;
@@ -1230,6 +1266,7 @@ let ospeOrder=[],ospeIdx=0,ospeSel=-1,ospeScore=0,ospeDone=false,ospeOpts=[];
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function startOspe(){
   ospeOrder=shuffle(ospeBank.map((_,i)=>i));
+  if(IS_EXPRESS)ospeOrder=ospeOrder.slice(0,3);
   ospeIdx=0;ospeScore=0;
   document.getElementById('ospeCleanWrap').style.display='block';
   document.getElementById('ospeRevealWrap').style.display='none';
@@ -1312,7 +1349,17 @@ function nextOspe(){
     document.getElementById('ospeRevealWrap').style.display='none';
     document.getElementById('ospeQuestion').textContent=`Practice Complete: ${ospeScore} / ${ospeOrder.length}`;
     document.getElementById('ospeChoices').innerHTML='';
-    document.getElementById('ospeFeedback').innerHTML='<div class="feedback"><b>Well done.</b> Revisit Step 1 or switch to Mode B (Tap-the-Region Drill) to reinforce anatomical orientation.</div>';
+    if(IS_EXPRESS){
+      expOspeBest=Math.max(expOspeBest,ospeScore);
+      const passed=ospeScore>=2;
+      if(passed)expOspePassed=true;
+      updatePubicExpress();
+      document.getElementById('ospeFeedback').innerHTML=passed
+        ? `<div class="feedback"><b>✓ Specimen Spotters Passed (${ospeScore}/${ospeOrder.length})!</b> ${expTapPassed?'All Pubic Symphysis Express checks complete — Live Workshop unlocked!':'Now switch to <b>Mode B: Tap-the-Region Drill</b> (score ≥ 4/5) to complete this step.'}</div>`
+        : `<div class="feedback wrong"><b>Score ${ospeScore}/${ospeOrder.length} is below the passing cutoff (≥ 2/3).</b> Tap <b>Restart Practice</b> to try again.</div>`;
+    }else{
+      document.getElementById('ospeFeedback').innerHTML='<div class="feedback"><b>Well done.</b> Revisit Step 1 or switch to Mode B (Tap-the-Region Drill) to reinforce anatomical orientation.</div>';
+    }
     document.getElementById('ospeSubmit').disabled=true;
     document.getElementById('ospeNext').disabled=false;
     document.getElementById('ospeNext').textContent='Restart Practice';
@@ -1368,7 +1415,17 @@ function nextTap(){
   if(tapIdx<4){tapIdx++;renderTap()}
   else{
     document.getElementById('tapPrompt').textContent=`Orientation Drill Complete: ${tapHits} / 5`;
-    document.getElementById('tapFeedback').innerHTML='<div class="feedback"><b>Great orientation practice.</b> Click Restart Drill to try another random order.</div>';
+    if(IS_EXPRESS){
+      expTapBest=Math.max(expTapBest,tapHits);
+      const passed=tapHits>=4;
+      if(passed)expTapPassed=true;
+      updatePubicExpress();
+      document.getElementById('tapFeedback').innerHTML=passed
+        ? `<div class="feedback"><b>✓ Tap-the-Region Passed (${tapHits}/5)!</b> ${expOspePassed?'All Pubic Symphysis Express checks complete — Live Workshop unlocked!':'Now complete <b>Mode A: Real Specimen OSPE (3 Stations)</b> (score ≥ 2/3) to finish.'}</div>`
+        : `<div class="feedback wrong"><b>Score ${tapHits}/5 is below the passing cutoff (≥ 4/5).</b> Click <b>Restart Drill</b> to try again.</div>`;
+    }else{
+      document.getElementById('tapFeedback').innerHTML='<div class="feedback"><b>Great orientation practice.</b> Click Restart Drill to try another random order.</div>';
+    }
     document.getElementById('tapNextBtn').disabled=true;
   }
 }
@@ -1442,6 +1499,14 @@ initCompare();
 startOspe();
 startQuiz();
 imgF2.src=figure2; imgF3.src=figure3;
+if(IS_EXPRESS){
+  const b=document.getElementById('modeOspeBtn');
+  if(b)b.textContent='🔬 Mode A: Real Specimen OSPE (3 Stations)';
+  updatePubicExpress();
+}else if(window.DVI_GUARD){
+  DVI_GUARD.mountLockOverlay({ moduleName: 'Pubic Symphysis Learning Lab' });
+  DVI_GUARD.installExitGuard({ label: 'Pubic Symphysis Lab' });
+}
 </script>
 </body>
 </html>

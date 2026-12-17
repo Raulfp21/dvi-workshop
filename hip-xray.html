@@ -4,21 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>Hip X-Ray Ossification Centres — 3-Stage Side-by-Side Pointer</title>
+<title>Hip X-Ray Ossification Centres — Adult Pointer, 3-Stage Comparison &amp; Age Table</title>
 <style>
 :root{
   --navy:#0f2942;--teal:#0f766e;--hi:#e11d48;--ink:#1e293b;--muted:#64748b;
   --paper:#f1f5f9;--line:#cbd5e1;--white:#ffffff;--shadow:0 8px 24px rgba(15,23,42,.08);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:28px}
-.shell{max-width:1480px;margin:0 auto;padding:10px 12px}
+body{margin:0;background:var(--paper);color:var(--ink);font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:32px}
+.shell{max-width:1360px;margin:0 auto;padding:10px 12px}
 
-/* Top Bar */
 .topbar{
   background:linear-gradient(135deg,#0f172a,#134e4a);color:#fff;
   padding:12px 16px;border-radius:14px;display:flex;flex-wrap:wrap;gap:10px;
-  align-items:center;justify-content:space-between;box-shadow:var(--shadow);margin-bottom:10px;
+  align-items:center;justify-content:space-between;box-shadow:var(--shadow);margin-bottom:12px;
 }
 .eyebrow{font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#99f6e4}
 .topbar h1{margin:2px 0 0;font-size:clamp(16px,2.2vw,21px);line-height:1.2}
@@ -26,46 +25,99 @@ body{margin:0;background:var(--paper);color:var(--ink);font:14.5px/1.45 system-u
 .pill{
   border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.12);color:#fff;
   border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
-  transition:all .15s;
 }
 .pill:hover{background:rgba(255,255,255,.22)}
-.pill.on{background:#0d9488;border-color:#2dd4bf}
 .pill.active{background:#f59e0b;border-color:#f59e0b;color:#111827}
-.pill.hi-on{background:var(--hi);border-color:var(--hi)}
 
-/* Centre Selector Strip (Top Horizontal Pills so 3 X-rays get full width!) */
-.centre-bar{
-  background:var(--white);border:1px solid var(--line);border-radius:14px;padding:10px 12px;
-  box-shadow:var(--shadow);margin-bottom:10px;
+.sec-card{
+  background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+  box-shadow:var(--shadow);margin-bottom:14px;
 }
-.centre-pills{
-  display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+.sec-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.sec-num{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:850;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--teal);background:#f0fdfa;
+  border:1px solid #99f6e4;padding:3px 10px;border-radius:999px;
 }
-.cpill{
-  border:1.5px solid var(--line);background:#f8fafc;color:var(--navy);border-radius:999px;
-  padding:6px 11px;font:inherit;font-size:12.5px;font-weight:750;cursor:pointer;
-  display:inline-flex;align-items:center;gap:6px;transition:all .15s;
+.sec-card h2{margin:4px 0 2px;font-size:17.5px;color:var(--navy)}
+.sub-note{margin:0;font-size:13px;color:var(--muted)}
+
+/* Part 1: Adult X-Ray + 8-Centre List */
+.adult-layout{display:grid;grid-template-columns:minmax(260px,370px) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:860px){.adult-layout{grid-template-columns:1fr}}
+
+.group-lbl{font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 0 6px}
+.group-lbl:first-child{margin-top:0}
+.centre-list{display:flex;flex-direction:column;gap:6px}
+.cbtn{
+  border:1.5px solid var(--line);background:#f8fafc;color:var(--navy);border-radius:10px;
+  padding:8px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;
+  transition:all .15s;
 }
-.cpill:hover{border-color:var(--teal);background:#f0fdfa}
-.cpill.active{border-color:var(--hi);background:#fff1f2;color:#9f1239;box-shadow:0 0 0 2px rgba(225,29,72,.14)}
+.cbtn:hover{border-color:var(--teal);background:#f0fdfa}
+.cbtn.active{border-color:var(--hi);background:#fff1f2;color:#9f1239;box-shadow:0 0 0 2px rgba(225,29,72,.14)}
+.cbtn.seen:not(.active){border-color:#86efac;background:#f0fdf4}
+.cbtn-l{display:flex;align-items:center;gap:8px}
 .cnum{
-  width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+  width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;
   font-size:11px;font-weight:850;background:#e2e8f0;color:var(--navy);
 }
-.cpill.active .cnum{background:var(--hi);color:#fff}
+.cbtn.active .cnum{background:var(--hi);color:#fff}
+.cbtn.seen:not(.active) .cnum{background:#16a34a;color:#fff}
+.cage{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
 
-/* Active Centre Readout Strip */
-.detail-strip{
-  margin-top:9px;padding-top:9px;border-top:1px solid var(--line);
+.xray-box{
+  background:#020617;border-radius:12px;padding:8px;border:1px solid #1e293b;
+  display:flex;flex-direction:column;gap:6px;
+}
+.xray-head{
+  display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;
+  color:#e2e8f0;font-size:12.5px;padding:0 2px;
+}
+.zoom-ctrls{display:inline-flex;align-items:center;gap:4px}
+.zbtn{
+  border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.1);color:#fff;
+  border-radius:6px;padding:2px 8px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;
+}
+.zbtn:hover{background:rgba(255,255,255,.22)}
+.zpct{font-size:11px;color:#94a3b8;min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
+
+.stage{
+  position:relative;width:100%;aspect-ratio:1/1;background:#000;border-radius:8px;
+  overflow:hidden;touch-action:none;cursor:grab;user-select:none;
+}
+.stage.adult-big{max-height:540px}
+.stage.grabbing{cursor:grabbing}
+.pan-layer{position:absolute;inset:0;width:100%;height:100%;transform-origin:0 0;will-change:transform}
+.pan-layer img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.pan-layer svg.ov{position:absolute;inset:0;width:100%;height:100%}
+
+.active-callout{
+  margin-top:8px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--line);
   display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
 }
-.status-trio{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-.st-chip{
-  display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid var(--line);
-  border-radius:9px;padding:4px 9px;font-size:12px;
+.nav-btn{
+  border:0;background:var(--navy);color:#fff;border-radius:9px;padding:8px 14px;
+  font:inherit;font-size:13px;font-weight:750;cursor:pointer;
 }
-.st-chip b{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+.nav-btn:hover{background:#1e3a5f}
+.nav-btn.teal{background:var(--teal)}
+.nav-btn.teal:hover{background:#0d9488}
+.nav-btn:disabled{opacity:.45;cursor:not-allowed}
 
+/* Part 2: 3-Stage Focused X-Rays */
+.focus-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.fpill{
+  border:1.5px solid var(--line);background:#f8fafc;color:var(--navy);border-radius:999px;
+  padding:6px 12px;font:inherit;font-size:12.5px;font-weight:750;cursor:pointer;
+}
+.fpill.active{border-color:var(--teal);background:#f0fdfa;color:#115e59;box-shadow:0 0 0 2px rgba(15,118,110,.15)}
+
+.viewer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:780px){
+  .viewer-grid{grid-template-columns:repeat(3,minmax(255px,1fr));overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+}
 .badge{
   display:inline-flex;align-items:center;border-radius:999px;
   padding:2px 8px;font-size:11px;font-weight:800;letter-spacing:.02em;
@@ -73,115 +125,119 @@ body{margin:0;background:var(--paper);color:var(--ink);font:14.5px/1.45 system-u
 .badge.absent{background:#e2e8f0;color:#334155}
 .badge.open{background:#fef3c7;color:#92400e}
 .badge.fused{background:#dcfce7;color:#166534}
-
-/* 3-Column Side-by-Side Radiograph Grid */
-.card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:var(--shadow)}
-.viewer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.xray-box{
-  background:#020617;border-radius:12px;padding:7px;border:1px solid #1e293b;
-  display:flex;flex-direction:column;gap:6px;
-}
-.xray-head{
-  display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;
-  color:#e2e8f0;font-size:12px;padding:0 2px;
-}
-.side-legend{
-  display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;
-  color:#94a3b8;padding:0 4px;letter-spacing:.03em;text-transform:uppercase;
-}
-.side-legend .pinned-lbl{color:#fda4af}
-.side-legend .clean-lbl{color:#99f6e4}
-
-.zoom-ctrls{display:inline-flex;align-items:center;gap:3px}
-.zbtn{
-  border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.1);color:#fff;
-  border-radius:6px;padding:1px 7px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;
-  line-height:1.4;
-}
-.zbtn:hover{background:rgba(255,255,255,.22)}
-.zpct{font-size:11px;color:#94a3b8;min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
-
-/* Zoomable & Pannable Stage */
-.stage{
-  position:relative;width:100%;aspect-ratio:1/1;background:#000;border-radius:8px;
-  overflow:hidden;touch-action:none;cursor:grab;user-select:none;
-}
-.stage.grabbing{cursor:grabbing}
-.pan-layer{
-  position:absolute;inset:0;width:100%;height:100%;
-  transform-origin:0 0;will-change:transform;
-}
-.pan-layer img{
-  width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;
-  user-select:none;-webkit-user-drag:none;
-}
-.pan-layer svg.ov{
-  position:absolute;inset:0;width:100%;height:100%;
-}
-.pin-hit{cursor:pointer}
-.pin-hit:hover .pin-circle{transform:scale(1.18)}
-.pin-circle{transform-box:fill-box;transform-origin:center;transition:transform .15s}
-
-.gesture-hint{
-  margin-top:8px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;
-  flex-wrap:wrap;gap:6px;padding:0 2px;
+.stage-status{
+  display:flex;flex-wrap:wrap;gap:5px;padding:4px 2px;font-size:11.5px;color:#cbd5e1;
 }
 
-/* Projector Mode */
+/* Part 3: Age Table + Rule of Age Determination */
+.age-tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.age-tbl th,.age-tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+.age-tbl th{background:#f1f5f9;color:var(--navy);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.age-tbl tr:nth-child(even) td{background:#f8fafc}
+.age-tbl tr.hi-row td{background:#fff1f2;font-weight:700}
+
+.rule-box{
+  margin-top:12px;background:linear-gradient(135deg,#fffbeb,#fef3c7);
+  border:1.5px solid #f59e0b;border-radius:12px;padding:14px 16px;color:#451a03;
+}
+.rule-box h3{margin:0 0 8px;font-size:15.5px;color:#78350f}
+.rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:680px){.rule-grid{grid-template-columns:1fr}}
+.rule-item{background:rgba(255,255,255,.78);border:1px solid #fcd34d;border-radius:10px;padding:10px 12px;font-size:13.5px}
+.rule-ex{margin-top:10px;padding:9px 12px;border-radius:9px;background:#fff;border-left:4px solid var(--teal);font-size:13px;color:var(--ink)}
+
+/* Express Completion Footer */
+.express-bar{
+  display:none;background:linear-gradient(135deg,#0f2942,#134e4a);color:#fff;
+  border-radius:14px;padding:14px 16px;margin-top:14px;
+  align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+}
+body.express .express-bar{display:flex}
+
 body.projector{font-size:16.5px}
-body.projector .shell{max-width:1600px}
-body.projector .cpill{font-size:14.5px;padding:7px 13px}
-
-/* Keep 3-column side-by-side on tablets/desktop; horizontal swipe-strip on narrow phones so films stay side-by-side & legible */
-@media(max-width:780px){
-  .viewer-grid{
-    grid-template-columns:repeat(3,minmax(260px,1fr));
-    overflow-x:auto;
-    padding-bottom:6px;
-    -webkit-overflow-scrolling:touch;
-  }
-}
+body.projector .shell{max-width:1540px}
 </style>
 </head>
 <body>
 <main class="shell">
   <header class="topbar">
     <div>
-      <div class="eyebrow">Pelvic Radiograph Landmark Locator &middot; One Side Pinned, Opposite Side Clean</div>
-      <h1>Hip X-Ray Ossification Centres — 3-Stage Side-by-Side Pointer</h1>
+      <div class="eyebrow">Pelvic &amp; Proximal Femur Age Estimation (&le; 20–22 Years)</div>
+      <h1>Hip X-Ray Ossification Centres &amp; Age Rules</h1>
     </div>
     <div class="top-actions">
-      <button class="pill on" id="btnPins" onclick="toggleAllPins()">📍 All Pins: ON</button>
-      <button class="pill" id="btnClean" onclick="toggleClean()">👁 Hide All Pins</button>
-      <button class="pill" onclick="resetAllZoom()">↺ Reset Zoom</button>
+      <button class="pill" onclick="resetAllZoom()">↺ Reset All Zoom</button>
       <button class="pill" id="projBtn" onclick="toggleProjector()">📽 Projector</button>
     </div>
   </header>
 
-  <!-- 7 OSSIFICATION CENTRES SELECTOR + READOUT -->
-  <section class="centre-bar">
-    <div class="centre-pills" id="centrePills"></div>
-    <div class="detail-strip" id="detailStrip"></div>
+  <!-- ===== PART 1: OSSIFICATION CENTRES LIST + SINGLE ZOOMABLE ADULT X-RAY ===== -->
+  <section class="sec-card">
+    <div class="sec-head">
+      <div>
+        <span class="sec-num">Part 1 · Landmark Orientation</span>
+        <h2>8 Ossification Centres on Adult Pelvis X-Ray</h2>
+        <p class="sub-note">Tap any ossification centre in the list to point out <b>that centre alone</b> on the zoomable adult X-ray. Pinch or scroll to zoom, drag to pan.</p>
+      </div>
+      <span class="badge fused" id="seenCounter">1 / 8 Inspected</span>
+    </div>
+
+    <div class="adult-layout">
+      <div>
+        <div class="group-lbl">Hip Bone (5 Centres)</div>
+        <div class="centre-list" id="hipList"></div>
+        <div class="group-lbl">Upper End of Femur (3 Centres)</div>
+        <div class="centre-list" id="femurList"></div>
+      </div>
+
+      <div>
+        <div class="xray-box">
+          <div class="xray-head">
+            <span><b>Adult Pelvis X-Ray</b> &middot; Single-Centre Pointer</span>
+            <span class="zoom-ctrls">
+              <button class="zbtn" onclick="stepZoom('adultOnly',-0.5)" title="Zoom out">−</button>
+              <span class="zpct" id="zpct-adultOnly">100%</span>
+              <button class="zbtn" onclick="stepZoom('adultOnly',0.5)" title="Zoom in">+</button>
+              <button class="zbtn" onclick="resetZoom('adultOnly')" title="Reset zoom">↺</button>
+            </span>
+          </div>
+          <div class="stage adult-big" id="stage-adultOnly">
+            <div class="pan-layer" id="pan-adultOnly">
+              <img src="assets/img/hip_stage3.webp" alt="Adult pelvis radiograph">
+              <svg class="ov" id="ov-adultOnly" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="active-callout" id="adultCallout"></div>
+      </div>
+    </div>
   </section>
 
-  <!-- 3 SIDE-BY-SIDE ZOOMABLE RADIOGRAPHS -->
-  <section class="card">
+  <!-- ===== PART 2: 3 STAGES (NOT APPEARED · APPEARED NOT FUSED · FUSED) ===== -->
+  <section class="sec-card">
+    <div class="sec-head">
+      <div>
+        <span class="sec-num">Part 2 · Stage Recognition</span>
+        <h2>Not Appeared vs. Appeared (Not Fused) vs. Fused</h2>
+        <p class="sub-note">Compare the 3 X-rays focusing on <b>1 or 2 centres alone</b> so you can clearly distinguish each radiographic stage.</p>
+      </div>
+    </div>
+
+    <div class="focus-pills" id="focusPills"></div>
+
     <div class="viewer-grid">
-      <!-- FILM 1: NOT APPEARED / OPEN -->
       <div class="xray-box">
         <div class="xray-head">
-          <span><b>1. Not Appeared / Open</b></span>
+          <span><b>1. Immature Pelvis</b></span>
           <span class="zoom-ctrls">
-            <button class="zbtn" onclick="stepZoom('child',-0.5)" title="Zoom out">−</button>
+            <button class="zbtn" onclick="stepZoom('child',-0.5)">−</button>
             <span class="zpct" id="zpct-child">100%</span>
-            <button class="zbtn" onclick="stepZoom('child',0.5)" title="Zoom in">+</button>
-            <button class="zbtn" onclick="resetZoom('child')" title="Reset zoom">↺</button>
+            <button class="zbtn" onclick="stepZoom('child',0.5)">+</button>
+            <button class="zbtn" onclick="resetZoom('child')">↺</button>
           </span>
         </div>
-        <div class="side-legend">
-          <span class="pinned-lbl">◀ Right: Pinned</span>
-          <span class="clean-lbl">Left: Clean ▶</span>
-        </div>
+        <div class="stage-status" id="st-child"></div>
         <div class="stage" id="stage-child">
           <div class="pan-layer" id="pan-child">
             <img src="assets/img/hip_stage1.webp" alt="Immature pelvis - not appeared / open">
@@ -190,44 +246,36 @@ body.projector .cpill{font-size:14.5px;padding:7px 13px}
         </div>
       </div>
 
-      <!-- FILM 2: APPEARED, NOT FUSED -->
       <div class="xray-box">
         <div class="xray-head">
-          <span><b>2. Appeared, Not Fused</b></span>
+          <span><b>2. Adolescent Pelvis</b></span>
           <span class="zoom-ctrls">
-            <button class="zbtn" onclick="stepZoom('mid',-0.5)" title="Zoom out">−</button>
+            <button class="zbtn" onclick="stepZoom('mid',-0.5)">−</button>
             <span class="zpct" id="zpct-mid">100%</span>
-            <button class="zbtn" onclick="stepZoom('mid',0.5)" title="Zoom in">+</button>
-            <button class="zbtn" onclick="resetZoom('mid')" title="Reset zoom">↺</button>
+            <button class="zbtn" onclick="stepZoom('mid',0.5)">+</button>
+            <button class="zbtn" onclick="resetZoom('mid')">↺</button>
           </span>
         </div>
-        <div class="side-legend">
-          <span class="pinned-lbl">◀ Right: Pinned</span>
-          <span class="clean-lbl">Left: Clean ▶</span>
-        </div>
+        <div class="stage-status" id="st-mid"></div>
         <div class="stage" id="stage-mid">
           <div class="pan-layer" id="pan-mid">
-            <img src="assets/img/hip_stage2.webp" alt="Adolescent pelvis - appeared, not fused">
+            <img src="assets/img/hip_stage2.webp" alt="Adolescent pelvis - appeared not fused">
             <svg class="ov" id="ov-mid" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet"></svg>
           </div>
         </div>
       </div>
 
-      <!-- FILM 3: FUSED -->
       <div class="xray-box">
         <div class="xray-head">
-          <span><b>3. Completely Fused</b></span>
+          <span><b>3. Mature Adult Pelvis</b></span>
           <span class="zoom-ctrls">
-            <button class="zbtn" onclick="stepZoom('adult',-0.5)" title="Zoom out">−</button>
+            <button class="zbtn" onclick="stepZoom('adult',-0.5)">−</button>
             <span class="zpct" id="zpct-adult">100%</span>
-            <button class="zbtn" onclick="stepZoom('adult',0.5)" title="Zoom in">+</button>
-            <button class="zbtn" onclick="resetZoom('adult')" title="Reset zoom">↺</button>
+            <button class="zbtn" onclick="stepZoom('adult',0.5)">+</button>
+            <button class="zbtn" onclick="resetZoom('adult')">↺</button>
           </span>
         </div>
-        <div class="side-legend">
-          <span class="pinned-lbl">◀ Right: Pinned</span>
-          <span class="clean-lbl">Left: Clean ▶</span>
-        </div>
+        <div class="stage-status" id="st-adult"></div>
         <div class="stage" id="stage-adult">
           <div class="pan-layer" id="pan-adult">
             <img src="assets/img/hip_stage3.webp" alt="Mature pelvis - completely fused">
@@ -236,305 +284,353 @@ body.projector .cpill{font-size:14.5px;padding:7px 13px}
         </div>
       </div>
     </div>
+  </section>
 
-    <div class="gesture-hint">
-      <span>🖐 <b>Pinch</b> (or scroll) to zoom &middot; <b>Drag</b> to pan &middot; <b>Double-tap</b> to quick-zoom</span>
-      <span>Right side shows pins only (no highlight); Left side is completely clean so you can inspect the untouched bone.</span>
+  <!-- ===== PART 3: OSSIFICATION CENTRE AGE TABLE + RULE OF AGE DETERMINATION ===== -->
+  <section class="sec-card">
+    <div class="sec-head">
+      <div>
+        <span class="sec-num">Part 3 · Age Estimation Reference</span>
+        <h2>Ossification Centre Age Table (Appearance &amp; Fusion)</h2>
+        <p class="sub-note">Standard reference ages for epiphyses of the hip bone and upper end of femur.</p>
+      </div>
     </div>
+
+    <div style="overflow-x:auto">
+      <table class="age-tbl">
+        <thead>
+          <tr>
+            <th>Bone</th>
+            <th>Ossification Centre</th>
+            <th>Appearance (A)</th>
+            <th>Fusion (F)</th>
+          </tr>
+        </thead>
+        <tbody id="ageTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="rule-box">
+      <h3>⚖️ Rule of Age Determination from Ossification Centres</h3>
+      <div class="rule-grid">
+        <div class="rule-item">
+          <b style="color:#166534">1. If a centre is FUSED &rarr; Sets the LOWER LIMIT</b><br>
+          The person's age is <b>at least</b> the lower limit of that centre's fusion age range (i.e., age is <i>above</i> that value).
+        </div>
+        <div class="rule-item">
+          <b style="color:#9f1239">2. If a centre is NOT APPEARED (or NOT FUSED) &rarr; Sets the UPPER LIMIT</b><br>
+          The person's age is <b>below</b> that centre's appearance age (if not appeared) or fusion age (if appeared, not fused).
+        </div>
+      </div>
+      <div class="rule-ex">
+        <b>Quick Example:</b> If the <b>triradiate cartilage</b> is fused (<b>15 years</b> &rarr; lower limit) and the <b>ischial tuberosity</b> has not appeared (<b>16 years</b> &rarr; upper limit), the estimated age range is <b>15 to 16 years</b>.
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPRESS PRACTICE COMPLETION BAR -->
+  <section class="express-bar" id="expressBar">
+    <div>
+      <div style="font-weight:800;font-size:15px" id="expTitle">Inspect at least 4 ossification centres on the Adult X-Ray to continue</div>
+      <div style="font-size:12.5px;color:#99f6e4" id="expSub">Currently inspected: 1 / 8 centres</div>
+    </div>
+    <button class="nav-btn teal" id="expDoneBtn" disabled onclick="finishHipExpress()">✓ Complete Hip X-Ray Practice &rarr;</button>
   </section>
 </main>
 
+<script src="assets/js/dvi-guard.js"></script>
 <script>
-/* 7 Ossification Centres — RIGHT SIDE ONLY (Left side of every radiograph stays 100% clean) */
-const centres=[
+const IS_EXPRESS = new URLSearchParams(location.search).get('mode') === 'express';
+if(IS_EXPRESS) document.body.classList.add('express');
+
+/* 8 Ossification Centres (Hip Bone: 5, Upper End of Femur: 3) */
+const centres = [
   {
-    id:'iliac', num:1, name:'Iliac Crest Apophysis',
-    s1:'Not appeared', t1:'absent',
-    s2:'Appeared, not fused', t2:'open',
-    s3:'Fused', t3:'fused',
-    note:'Compare the superior outer iliac rim: absent on Film 1, distinct separated crescent cap on Film 2, smoothly fused on Film 3.',
-    child:{x:255,y:390, lx:140,ly:300},
-    mid:  {x:225,y:224, lx:155,ly:145},
-    adult:{x:185,y:190, lx:140,ly:115}
+    id:'ramus', num:1, bone:'Hip Bone', name:'Ischiopubic Ramus',
+    app:'—', fus:'6 years',
+    s1:'Fused', t1:'fused', s2:'Fused', t2:'fused', s3:'Fused', t3:'fused',
+    note:'Inferior bony bridge below the obturator foramen; fuses early at 6 years.',
+    child:{x:412,y:838,lx:360,ly:945}, mid:{x:388,y:726,lx:340,ly:870}, adult:{x:368,y:705,lx:320,ly:835}
   },
   {
-    id:'triradiate', num:2, name:'Triradiate Cartilage',
-    s1:'Open cleft', t1:'open',
-    s2:'Fused', t2:'fused',
-    s3:'Fused', t3:'fused',
-    note:'Acetabular floor/roof junction of ilium, ischium, and pubis: crisp dark cleft on Film 1; united on Films 2 & 3.',
-    child:{x:342,y:634, lx:160,ly:555},
-    mid:  {x:280,y:565, lx:150,ly:475},
-    adult:{x:268,y:512, lx:145,ly:430}
+    id:'triradiate', num:2, bone:'Hip Bone', name:'Triradiate Cartilage (Acetabulum)',
+    app:'13 years', fus:'15 years',
+    s1:'Appeared, not fused', t1:'open', s2:'Fused', t2:'fused', s3:'Fused', t3:'fused',
+    note:'Y-shaped junction of ilium, ischium, and pubis in the acetabulum; crisp dark cleft on Film 1, fused by 15 years.',
+    child:{x:342,y:634,lx:155,ly:545}, mid:{x:280,y:565,lx:145,ly:470}, adult:{x:268,y:512,lx:145,ly:430}
   },
   {
-    id:'head', num:3, name:'Femoral Head Epiphysis',
-    s1:'Open physis', t1:'open',
-    s2:'Fused', t2:'fused',
-    s3:'Fused', t3:'fused',
-    note:'Junction of the femoral head and neck: clear oblique radiolucent physeal line on Film 1; united on Films 2 & 3.',
-    child:{x:295,y:698, lx:145,ly:650},
-    mid:  {x:248,y:612, lx:140,ly:545},
-    adult:{x:246,y:552, lx:135,ly:495}
+    id:'pubis', num:3, bone:'Hip Bone', name:'Pubis (Symphysial Border)',
+    app:'14 years', fus:'20 years',
+    s1:'Not appeared', t1:'absent', s2:'Appeared, not fused', t2:'open', s3:'Fused', t3:'fused',
+    note:'Medial/anterior symphysial aspect of the pubis; secondary epiphysis appears at 14 years and fuses by 20 years.',
+    child:{x:470,y:770,lx:360,ly:675}, mid:{x:466,y:672,lx:365,ly:585}, adult:{x:450,y:668,lx:350,ly:580}
   },
   {
-    id:'gtroch', num:4, name:'Greater Trochanter',
-    s1:'Open physis', t1:'open',
-    s2:'Fused', t2:'fused',
-    s3:'Fused', t3:'fused',
-    note:'Superolateral proximal femur apophysis: separate cap with oblique cleft on Film 1; united on Films 2 & 3.',
-    child:{x:212,y:775, lx:120,ly:755},
-    mid:  {x:136,y:690, lx:115,ly:635},
-    adult:{x:135,y:612, lx:110,ly:565}
+    id:'iliac', num:4, bone:'Hip Bone', name:'Iliac Crest',
+    app:'14 years', fus:'20 to 21 years',
+    s1:'Not appeared', t1:'absent', s2:'Appeared, not fused', t2:'open', s3:'Fused', t3:'fused',
+    note:'Superior outer iliac rim: absent on Film 1 (Not appeared), separated crescent cap on Film 2 (Appeared, not fused), smoothly united on Film 3 (Fused).',
+    child:{x:255,y:390,lx:145,ly:295}, mid:{x:225,y:224,lx:155,ly:145}, adult:{x:185,y:190,lx:145,ly:115}
   },
   {
-    id:'ltroch', num:5, name:'Lesser Trochanter',
-    s1:'Appeared, open', t1:'open',
-    s2:'Fused', t2:'fused',
-    s3:'Fused', t3:'fused',
-    note:'Medial prominence below the femoral neck: small separate apophyseal cap on Film 1; fused on Films 2 & 3.',
-    child:{x:292,y:868, lx:155,ly:915},
-    mid:  {x:232,y:805, lx:145,ly:875},
-    adult:{x:235,y:726, lx:140,ly:795}
+    id:'ischial', num:5, bone:'Hip Bone', name:'Ischial Tuberosity',
+    app:'16 years', fus:'20 to 21 years',
+    s1:'Not appeared', t1:'absent', s2:'Appeared, not fused', t2:'open', s3:'Fused', t3:'fused',
+    note:'Inferior outer curve of ischium: not appeared on Film 1, separate thin rim on Film 2, completely fused on Film 3.',
+    child:{x:344,y:826,lx:215,ly:945}, mid:{x:315,y:725,lx:210,ly:870}, adult:{x:302,y:705,lx:205,ly:835}
   },
   {
-    id:'ischial', num:6, name:'Ischial Tuberosity',
-    s1:'Not appeared', t1:'absent',
-    s2:'Appeared, not fused', t2:'open',
-    s3:'Fused', t3:'fused',
-    note:'Inferior outer curve of the ischium: not yet appeared on Film 1, thin separated apophysis visible on Film 2, completely fused on Film 3.',
-    child:{x:344,y:826, lx:235,ly:950},
-    mid:  {x:315,y:725, lx:225,ly:875},
-    adult:{x:302,y:705, lx:220,ly:835}
+    id:'head', num:6, bone:'Femur', name:'Head of Femur',
+    app:'Half to one year', fus:'17 to 18 years',
+    s1:'Appeared, not fused', t1:'open', s2:'Fused', t2:'fused', s3:'Fused', t3:'fused',
+    note:'Junction of femoral head and neck: clear oblique radiolucent physeal line on Film 1, fused by 17–18 years.',
+    child:{x:295,y:698,lx:140,ly:645}, mid:{x:248,y:612,lx:140,ly:545}, adult:{x:246,y:552,lx:135,ly:495}
   },
   {
-    id:'ramus', num:7, name:'Ischiopubic Ramus',
-    s1:'Fused', t1:'fused',
-    s2:'Fused', t2:'fused',
-    s3:'Fused', t3:'fused',
-    note:'Inferior bony bridge below the obturator foramen: already united across all three films.',
-    child:{x:412,y:838, lx:385,ly:950},
-    mid:  {x:388,y:726, lx:370,ly:875},
-    adult:{x:368,y:705, lx:355,ly:835}
+    id:'gtroch', num:7, bone:'Femur', name:'Greater Trochanter',
+    app:'4 years', fus:'17 to 18 years',
+    s1:'Appeared, not fused', t1:'open', s2:'Fused', t2:'fused', s3:'Fused', t3:'fused',
+    note:'Superolateral proximal femur apophysis: separate cap with oblique cleft on Film 1, fused by 17–18 years.',
+    child:{x:212,y:775,lx:120,ly:755}, mid:{x:136,y:690,lx:115,ly:635}, adult:{x:135,y:612,lx:115,ly:565}
+  },
+  {
+    id:'ltroch', num:8, bone:'Femur', name:'Lesser Trochanter',
+    app:'12 to 14 years', fus:'17 to 18 years',
+    s1:'Appeared, not fused', t1:'open', s2:'Fused', t2:'fused', s3:'Fused', t3:'fused',
+    note:'Medial prominence below femoral neck: separate small apophyseal cap on Film 1, fused by 17–18 years.',
+    child:{x:292,y:868,lx:150,ly:915}, mid:{x:232,y:805,lx:145,ly:875}, adult:{x:235,y:726,lx:145,ly:795}
   }
 ];
 
-let activeId='iliac';
-let showAllPins=true;
-let cleanFilm=false;
+/* Part 2 Focus Presets (1 or 2 centres alone across all 3 films) */
+const focusPresets = [
+  {id:'iliac_ischial', label:'Iliac Crest + Ischial Tuberosity (All 3 Stages)', ids:['iliac','ischial']},
+  {id:'iliac_only', label:'Iliac Crest Alone', ids:['iliac']},
+  {id:'ischial_only', label:'Ischial Tuberosity Alone', ids:['ischial']},
+  {id:'tri_head', label:'Triradiate Cartilage + Head of Femur', ids:['triradiate','head']},
+  {id:'troch', label:'Greater + Lesser Trochanter', ids:['gtroch','ltroch']}
+];
 
-/* Per-film pan & zoom state */
-const zState={
+let activeIdx = 0;
+let activePreset = 'iliac_ischial';
+const visited = new Set([centres[0].id]);
+
+/* Zoom & Pan Engine */
+const zState = {
+  adultOnly:{s:1,x:0,y:0},
   child:{s:1,x:0,y:0},
-  mid:  {s:1,x:0,y:0},
+  mid:{s:1,x:0,y:0},
   adult:{s:1,x:0,y:0}
 };
 
 function clampPan(key){
-  const st=zState[key];
-  const el=document.getElementById('stage-'+key);
-  const w=el.clientWidth||1, h=el.clientHeight||1;
-  st.s=Math.max(1, Math.min(5, st.s));
-  st.x=Math.min(0, Math.max(w - w*st.s, st.x));
-  st.y=Math.min(0, Math.max(h - h*st.s, st.y));
+  const st = zState[key], el = document.getElementById('stage-'+key);
+  const w = el.clientWidth||1, h = el.clientHeight||1;
+  st.s = Math.max(1, Math.min(5, st.s));
+  st.x = Math.min(0, Math.max(w - w*st.s, st.x));
+  st.y = Math.min(0, Math.max(h - h*st.s, st.y));
 }
-
 function applyTransform(key){
   clampPan(key);
-  const st=zState[key];
-  document.getElementById('pan-'+key).style.transform=`translate3d(${st.x}px,${st.y}px,0) scale(${st.s})`;
-  document.getElementById('zpct-'+key).textContent=Math.round(st.s*100)+'%';
+  const st = zState[key];
+  document.getElementById('pan-'+key).style.transform = `translate3d(${st.x}px,${st.y}px,0) scale(${st.s})`;
+  document.getElementById('zpct-'+key).textContent = Math.round(st.s*100)+'%';
 }
-
-function zoomAt(key, newScale, cx, cy){
-  const st=zState[key];
-  const clamped=Math.max(1, Math.min(5, newScale));
-  const ratio=clamped / st.s;
-  st.x = cx - (cx - st.x) * ratio;
-  st.y = cy - (cy - st.y) * ratio;
-  st.s = clamped;
+function zoomAt(key, ns, cx, cy){
+  const st = zState[key], clamped = Math.max(1, Math.min(5, ns)), ratio = clamped/st.s;
+  st.x = cx - (cx - st.x)*ratio; st.y = cy - (cy - st.y)*ratio; st.s = clamped;
   applyTransform(key);
 }
+function stepZoom(key, d){ const el = document.getElementById('stage-'+key); zoomAt(key, zState[key].s + d, el.clientWidth/2, el.clientHeight/2); }
+function resetZoom(key){ zState[key] = {s:1,x:0,y:0}; applyTransform(key); }
+function resetAllZoom(){ Object.keys(zState).forEach(resetZoom); }
 
-function stepZoom(key, delta){
-  const el=document.getElementById('stage-'+key);
-  zoomAt(key, zState[key].s + delta, el.clientWidth/2, el.clientHeight/2);
-}
-function resetZoom(key){ zState[key]={s:1,x:0,y:0}; applyTransform(key); }
-function resetAllZoom(){ ['child','mid','adult'].forEach(resetZoom); }
-
-/* Hand Pinch-to-Zoom, Drag-to-Pan, Wheel Zoom & Double-Tap */
 function initZoomStage(key){
-  const stage=document.getElementById('stage-'+key);
-  const ptrs=new Map();
-  let lastDist=0, lastMid=null, dragStart=null, lastTap=0, moved=false;
+  const stage = document.getElementById('stage-'+key);
+  const ptrs = new Map();
+  let lastDist = 0, lastMid = null, dragStart = null, lastTap = 0, moved = false;
 
   stage.addEventListener('pointerdown', e=>{
-    if(e.target.closest('.pin-hit')) return;
     stage.setPointerCapture(e.pointerId);
     ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
-    moved=false;
-    if(ptrs.size===1){
-      dragStart={x:e.clientX - zState[key].x, y:e.clientY - zState[key].y};
-      stage.classList.add('grabbing');
-    }else if(ptrs.size===2){
+    moved = false;
+    if(ptrs.size===1){ dragStart = {x:e.clientX - zState[key].x, y:e.clientY - zState[key].y}; stage.classList.add('grabbing'); }
+    else if(ptrs.size===2){
       const arr=[...ptrs.values()];
-      lastDist=Math.hypot(arr[0].x-arr[1].x, arr[0].y-arr[1].y);
-      lastMid={x:(arr[0].x+arr[1].x)/2, y:(arr[0].y+arr[1].y)/2};
+      lastDist = Math.hypot(arr[0].x-arr[1].x, arr[0].y-arr[1].y);
+      lastMid = {x:(arr[0].x+arr[1].x)/2, y:(arr[0].y+arr[1].y)/2};
     }
   });
-
   stage.addEventListener('pointermove', e=>{
     if(!ptrs.has(e.pointerId)) return;
     ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
-    const rect=stage.getBoundingClientRect();
+    const rect = stage.getBoundingClientRect();
     if(ptrs.size===1 && dragStart && zState[key].s > 1){
-      const nx=e.clientX - dragStart.x;
-      const ny=e.clientY - dragStart.y;
-      if(Math.hypot(nx - zState[key].x, ny - zState[key].y) > 3) moved=true;
-      zState[key].x=nx; zState[key].y=ny;
-      applyTransform(key);
+      const nx = e.clientX - dragStart.x, ny = e.clientY - dragStart.y;
+      if(Math.hypot(nx-zState[key].x, ny-zState[key].y) > 3) moved = true;
+      zState[key].x = nx; zState[key].y = ny; applyTransform(key);
     }else if(ptrs.size===2){
-      moved=true;
+      moved = true;
       const arr=[...ptrs.values()];
-      const dist=Math.hypot(arr[0].x-arr[1].x, arr[0].y-arr[1].y);
-      const mid={x:(arr[0].x+arr[1].x)/2, y:(arr[0].y+arr[1].y)/2};
+      const dist = Math.hypot(arr[0].x-arr[1].x, arr[0].y-arr[1].y);
+      const mid = {x:(arr[0].x+arr[1].x)/2, y:(arr[0].y+arr[1].y)/2};
       if(lastDist > 0){
-        zoomAt(key, zState[key].s * (dist / lastDist), mid.x - rect.left, mid.y - rect.top);
-        if(lastMid){
-          zState[key].x += (mid.x - lastMid.x);
-          zState[key].y += (mid.y - lastMid.y);
-          applyTransform(key);
-        }
+        zoomAt(key, zState[key].s * (dist/lastDist), mid.x - rect.left, mid.y - rect.top);
+        if(lastMid){ zState[key].x += (mid.x-lastMid.x); zState[key].y += (mid.y-lastMid.y); applyTransform(key); }
       }
-      lastDist=dist; lastMid=mid;
+      lastDist = dist; lastMid = mid;
     }
   });
-
   function endPtr(e){
     if(ptrs.has(e.pointerId)) ptrs.delete(e.pointerId);
-    if(ptrs.size < 2){ lastDist=0; lastMid=null; }
-    if(ptrs.size === 1){
-      const rem=[...ptrs.values()][0];
-      dragStart={x:rem.x - zState[key].x, y:rem.y - zState[key].y};
-    }else{
-      dragStart=null;
-      stage.classList.remove('grabbing');
-    }
+    if(ptrs.size < 2){ lastDist = 0; lastMid = null; }
+    if(ptrs.size === 1){ const rem=[...ptrs.values()][0]; dragStart={x:rem.x-zState[key].x, y:rem.y-zState[key].y}; }
+    else { dragStart = null; stage.classList.remove('grabbing'); }
     if(ptrs.size===0 && !moved && e.type==='pointerup'){
-      const now=Date.now();
+      const now = Date.now();
       if(now - lastTap < 300){
-        const rect=stage.getBoundingClientRect();
+        const rect = stage.getBoundingClientRect();
         if(zState[key].s > 1.15) resetZoom(key);
-        else zoomAt(key, 2.4, e.clientX - rect.left, e.clientY - rect.top);
-        lastTap=0;
-      }else{ lastTap=now; }
+        else zoomAt(key, 2.3, e.clientX - rect.left, e.clientY - rect.top);
+        lastTap = 0;
+      }else lastTap = now;
     }
   }
   stage.addEventListener('pointerup', endPtr);
   stage.addEventListener('pointercancel', endPtr);
-
   stage.addEventListener('wheel', e=>{
     e.preventDefault();
-    const rect=stage.getBoundingClientRect();
+    const rect = stage.getBoundingClientRect();
     zoomAt(key, zState[key].s * (e.deltaY < 0 ? 1.18 : 0.85), e.clientX - rect.left, e.clientY - rect.top);
   }, {passive:false});
 }
 
-function selectCentre(id){
-  activeId=id;
-  if(cleanFilm){cleanFilm=false;syncToggleButtons();}
-  renderAll();
-}
-function toggleAllPins(){showAllPins=!showAllPins;syncToggleButtons();renderOverlays();}
-function toggleClean(){cleanFilm=!cleanFilm;syncToggleButtons();renderOverlays();}
-function toggleProjector(){
-  const on=document.body.classList.toggle('projector');
-  const b=document.getElementById('projBtn');
-  b.classList.toggle('active',on);
-  b.textContent=on?'📽 Projector: ON':'📽 Projector';
-}
-function syncToggleButtons(){
-  const bPins=document.getElementById('btnPins');
-  bPins.classList.toggle('on',showAllPins);
-  bPins.textContent=showAllPins?'📍 All Pins: ON':'📍 Selected Pin Only';
-  const bClean=document.getElementById('btnClean');
-  bClean.classList.toggle('hi-on',cleanFilm);
-  bClean.textContent=cleanFilm?'👁 Pins Hidden':'👁 Hide All Pins';
-}
-
-/* ONE SIDE PINNED ALONE — NO HIGHLIGHT RINGS OR GLOWS; OPPOSITE SIDE COMPLETELY CLEAN */
-function buildOverlayInner(filmKey){
-  if(cleanFilm) return '';
-  let g='';
-
-  /* Non-selected clickable pins on Right side only */
-  if(showAllPins){
-    centres.forEach(c=>{
-      if(c.id===activeId) return;
-      const pt=c[filmKey];
-      g+=`<g class="pin-hit" onclick="selectCentre('${c.id}')" aria-label="${c.name}">
-        <circle class="pin-circle" cx="${pt.x}" cy="${pt.y}" r="15" fill="rgba(15,23,42,.82)" stroke="#38bdf8" stroke-width="2.5"/>
-        <text x="${pt.x}" y="${pt.y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" pointer-events="none" font-family="system-ui,sans-serif">${c.num}</text>
-      </g>`;
-    });
-  }
-
-  /* Active Pin + Clean Pointer Line & Label (no ring/highlight covering the bone) */
-  const active=centres.find(c=>c.id===activeId);
-  if(active){
-    const pt=active[filmKey];
-    const labelTxt=`${active.num}. ${active.name}`;
-    const boxW=Math.min(310, Math.max(170, labelTxt.length*9.5 + 22));
-    const bx=Math.max(10, Math.min(485 - boxW, pt.lx - boxW/2));
-    const by=Math.max(12, Math.min(954, pt.ly - 18));
-    /* Crisp leader line from label to pinpoint dot */
-    g+=`<line x1="${bx+boxW/2}" y1="${by+18}" x2="${pt.x}" y2="${pt.y}" stroke="#000" stroke-width="5" stroke-opacity=".75"/>`;
-    g+=`<line x1="${bx+boxW/2}" y1="${by+18}" x2="${pt.x}" y2="${pt.y}" stroke="#f43f5e" stroke-width="2.6"/>`;
-    /* Small precise pinpoint dot right at the centre */
-    g+=`<circle cx="${pt.x}" cy="${pt.y}" r="6.5" fill="#e11d48" stroke="#fff" stroke-width="2.2"/>`;
-    /* Label pill kept strictly on the left/pinned half */
-    g+=`<rect x="${bx}" y="${by}" width="${boxW}" height="34" rx="10" fill="#be123c" stroke="#fff" stroke-width="2"/>`;
-    g+=`<text x="${bx+boxW/2}" y="${by+22}" text-anchor="middle" font-size="15.5" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">${labelTxt}</text>`;
-  }
-
-  return g;
-}
-
-function renderOverlays(){
-  document.getElementById('ov-child').innerHTML=buildOverlayInner('child');
-  document.getElementById('ov-mid').innerHTML=buildOverlayInner('mid');
-  document.getElementById('ov-adult').innerHTML=buildOverlayInner('adult');
-}
-
-function renderControls(){
-  document.getElementById('centrePills').innerHTML=centres.map(c=>`
-    <button class="cpill ${c.id===activeId?'active':''}" onclick="selectCentre('${c.id}')">
-      <span class="cnum">${c.num}</span><span>${c.name}</span>
-    </button>
-  `).join('');
-
-  const c=centres.find(x=>x.id===activeId);
-  document.getElementById('detailStrip').innerHTML=`
-    <div class="status-trio">
-      <span class="st-chip"><b>1. Immature</b> <span class="badge ${c.t1}">${c.s1}</span></span>
-      <span class="st-chip"><b>2. Appeared</b> <span class="badge ${c.t2}">${c.s2}</span></span>
-      <span class="st-chip"><b>3. Mature</b> <span class="badge ${c.t3}">${c.s3}</span></span>
-    </div>
-    <div style="font-size:12.5px;color:var(--muted);flex:1;min-width:240px">${c.note}</div>
+function drawPinSvg(c, filmKey, color){
+  const pt = c[filmKey];
+  const labelTxt = `${c.num}. ${c.name.split(' (')[0]}`;
+  const boxW = Math.min(340, Math.max(165, labelTxt.length*9.5 + 24));
+  const bx = Math.max(10, Math.min(495 - boxW, pt.lx - boxW/2));
+  const by = Math.max(12, Math.min(954, pt.ly - 18));
+  const fillCol = color || '#be123c';
+  const strokeCol = color === '#0f766e' ? '#2dd4bf' : '#f43f5e';
+  return `
+    <line x1="${bx+boxW/2}" y1="${by+18}" x2="${pt.x}" y2="${pt.y}" stroke="#000" stroke-width="5.5" stroke-opacity=".75"/>
+    <line x1="${bx+boxW/2}" y1="${by+18}" x2="${pt.x}" y2="${pt.y}" stroke="${strokeCol}" stroke-width="2.8"/>
+    <circle cx="${pt.x}" cy="${pt.y}" r="7" fill="${fillCol}" stroke="#fff" stroke-width="2.2"/>
+    <rect x="${bx}" y="${by}" width="${boxW}" height="34" rx="10" fill="${fillCol}" stroke="#fff" stroke-width="2"/>
+    <text x="${bx+boxW/2}" y="${by+22}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">${labelTxt}</text>
   `;
 }
 
-function renderAll(){
-  renderControls();
-  renderOverlays();
+function selectAdultCentre(idx){
+  activeIdx = idx;
+  visited.add(centres[idx].id);
+  renderPart1();
+  renderAgeTable();
+  updateExpressBar();
+}
+function nextAdultCentre(){
+  selectAdultCentre((activeIdx + 1) % centres.length);
+}
+function selectPreset(pid){
+  activePreset = pid;
+  renderPart2();
 }
 
-window.addEventListener('resize', ()=>{ ['child','mid','adult'].forEach(applyTransform); });
+function renderPart1(){
+  const active = centres[activeIdx];
+  const mkBtn = (c, i) => `
+    <button class="cbtn ${i===activeIdx?'active':''} ${visited.has(c.id)?'seen':''}" onclick="selectAdultCentre(${i})">
+      <span class="cbtn-l"><span class="cnum">${c.num}</span><span>${c.name}</span></span>
+      <span class="cage">F: ${c.fus}</span>
+    </button>`;
+  document.getElementById('hipList').innerHTML = centres.map((c,i)=>c.bone==='Hip Bone'?mkBtn(c,i):'').join('');
+  document.getElementById('femurList').innerHTML = centres.map((c,i)=>c.bone==='Femur'?mkBtn(c,i):'').join('');
 
-['child','mid','adult'].forEach(initZoomStage);
-syncToggleButtons();
-renderAll();
+  /* Point out ONLY the selected centre alone on the adult X-ray */
+  document.getElementById('ov-adultOnly').innerHTML = drawPinSvg(active, 'adult', '#be123c');
+
+  document.getElementById('adultCallout').innerHTML = `
+    <div style="flex:1;min-width:220px">
+      <div style="font-weight:800;color:var(--navy);font-size:14.5px">${active.num}. ${active.name} (${active.bone})</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:2px">
+        Appearance: <b>${active.app}</b> &middot; Fusion: <b>${active.fus}</b> &mdash; ${active.note}
+      </div>
+    </div>
+    <button class="nav-btn" onclick="nextAdultCentre()">Next Centre (${((activeIdx+1)%centres.length)+1}/8) &rarr;</button>
+  `;
+  document.getElementById('seenCounter').textContent = `${visited.size} / 8 Inspected`;
+}
+
+function renderPart2(){
+  document.getElementById('focusPills').innerHTML = focusPresets.map(p =>
+    `<button class="fpill ${p.id===activePreset?'active':''}" onclick="selectPreset('${p.id}')">${p.label}</button>`
+  ).join('');
+
+  const preset = focusPresets.find(p => p.id === activePreset) || focusPresets[0];
+  const chosen = preset.ids.map(id => centres.find(c => c.id === id)).filter(Boolean);
+  const colors = ['#be123c', '#0f766e'];
+
+  ['child','mid','adult'].forEach((fk, fi) => {
+    const sKey = 's' + (fi+1), tKey = 't' + (fi+1);
+    document.getElementById('ov-'+fk).innerHTML = chosen.map((c, idx) => drawPinSvg(c, fk, colors[idx%2])).join('');
+    document.getElementById('st-'+fk).innerHTML = chosen.map(c =>
+      `<span><b>${c.name.split(' (')[0]}:</b> <span class="badge ${c[tKey]}">${c[sKey]}</span></span>`
+    ).join('');
+  });
+}
+
+function renderAgeTable(){
+  const active = centres[activeIdx];
+  document.getElementById('ageTableBody').innerHTML = centres.map((c, i) => `
+    <tr class="${c.id===active.id?'hi-row':''}" style="cursor:pointer" onclick="selectAdultCentre(${i})">
+      <td><b>${c.bone}</b></td>
+      <td>${c.num}. ${c.name}</td>
+      <td>${c.app}</td>
+      <td><b>${c.fus}</b></td>
+    </tr>
+  `).join('');
+}
+
+function updateExpressBar(){
+  if(!IS_EXPRESS) return;
+  const ready = visited.size >= 4;
+  document.getElementById('expTitle').textContent = ready
+    ? 'Hip X-Ray Orientation Ready — Tap below to unlock the next step'
+    : 'Inspect at least 4 ossification centres on the Adult X-Ray to unlock next step';
+  document.getElementById('expSub').textContent = `Inspected: ${visited.size} / 8 centres (minimum 4 required)`;
+  document.getElementById('expDoneBtn').disabled = !ready;
+}
+
+function finishHipExpress(){
+  const btn = document.getElementById('expDoneBtn');
+  btn.textContent = '✓ Completed — Proceeding…';
+  btn.disabled = true;
+  if(window.parent && window.parent !== window){
+    window.parent.postMessage({ type:'dvi_step_complete', step:'hipxray', score:`${visited.size}/8 inspected` }, '*');
+  }
+}
+
+function toggleProjector(){
+  const on = document.body.classList.toggle('projector');
+  const b = document.getElementById('projBtn');
+  b.classList.toggle('active', on);
+  b.textContent = on ? '📽 Projector: ON' : '📽 Projector';
+}
+
+window.addEventListener('resize', () => Object.keys(zState).forEach(applyTransform));
+Object.keys(zState).forEach(initZoomStage);
+renderPart1();
+renderPart2();
+renderAgeTable();
+updateExpressBar();
+
+/* Standalone direct-URL lock & exit guard (skipped when embedded via ?mode=express) */
+if(!IS_EXPRESS && window.DVI_GUARD){
+  DVI_GUARD.mountLockOverlay({ moduleName: 'Hip X-Ray Ossification Lab' });
+  DVI_GUARD.installExitGuard({ label: 'Hip X-Ray Lab' });
+}
 </script>
 </body>
 </html>

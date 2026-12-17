@@ -92,6 +92,7 @@ th{background:var(--card)}
 <main id="app"></main>
 <div id="ins"><div id="insb"></div></div>
 
+<script src="assets/js/dvi-guard.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -496,6 +497,24 @@ function setC(k){
 }
 function setS(svv){const d=ST.chart[cur];if(!d)return;d.s=d.s.includes(svv)?d.s.filter(x=>x!=svv):[...d.s,svv];sv();renderKS()}
 function setMeta(k,v){ST.pmMeta[k]=v;sv()}
+let LAST_VIG_FILL=[];
+function markRemainingVig(){
+  if(!ST)return;
+  const blanks=LOW.filter(k=>!ST.chart[k]);
+  if(!blanks.length){msg='All 16 mandibular teeth are already charted.';return renderKS()}
+  LAST_VIG_FILL=blanks;
+  blanks.forEach(k=>{ST.chart[k]={c:['vig'],s:[]}});
+  msg=`Marked ${blanks.length} remaining intact teeth as vig.`;
+  sv();renderKS();
+}
+function undoRemainingVig(){
+  if(!ST||!LAST_VIG_FILL.length)return;
+  LAST_VIG_FILL.forEach(k=>{if(ST.chart[k]&&ST.chart[k].c.length===1&&ST.chart[k].c[0]==='vig')delete ST.chart[k]});
+  const n=LAST_VIG_FILL.length;
+  LAST_VIG_FILL=[];
+  msg=`Undid vig auto-fill for ${n} teeth.`;
+  sv();renderKS();
+}
 
 function tPink(){
   const t=TABLES[ST.n],p2=String(ST.n+1).padStart(2,'0');
@@ -522,6 +541,12 @@ function tPink(){
   <div class="card" style="margin-bottom:10px">
     <p style="margin-top:0"><b>Section 630 Odontogram:</b> <b>${cnt}/16</b> mandibular teeth charted. Use the PM description and OPG above, then click each tooth below to chart its INTERPOL code and surfaces.</p>
     ${odo(LOW,1)}
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px">
+      <button class="btn t" onclick="markRemainingVig()" ${cnt===16?'disabled':''}>✓ Mark remaining ${16-cnt} intact teeth as vig</button>
+      ${LAST_VIG_FILL.length?`<button class="btn g" onclick="undoRemainingVig()">↩ Undo Mark Remaining (${LAST_VIG_FILL.length})</button>`:''}
+      <span class="mu" style="font-size:12.5px">Always chart missing, restored, or pathological teeth <b>first</b>, then use this shortcut for remaining sound teeth.</span>
+    </div>
+    ${msg?`<div class="ok" style="font-size:13px;margin:4px 0">${msg}</div>`:''}
     ${a2?odo(UP,1):''}
     <p style="margin-bottom:4px"><label><input type="checkbox" ${a2?'checked':''} onchange="a2=this.checked;renderKS()"> Show maxillary arch (optional reference)</label></p>
     ${cur?`<div class="box" style="border-color:var(--pk);margin-top:8px"><b>Tooth ${cur} — ${fdiName(cur)}</b>
@@ -956,6 +981,10 @@ function insb(){
 }
 
 render();
+if(window.DVI_GUARD){
+  DVI_GUARD.mountLockOverlay({ moduleName: 'Live DVI & Age Assessment Workshop' });
+  DVI_GUARD.installExitGuard({ label: 'Live Workshop' });
+}
 </script>
 </body>
 </html>

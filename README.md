@@ -1,18 +1,19 @@
-# Forensic DVI Workshop — Lightweight GitHub Pages Package
+# Forensic DVI Workshop — Updated Lightweight GitHub Pages Package
 
-All clinical text, case packets, odontogram codes, AM records, Willems/PTR formulas, coordinates, and faculty PINs are preserved verbatim. Heavy images, Three.js, and the 3D Tooth 36 GLB model have been extracted into `assets/` so every page loads quickly over mobile 4G/5G data.
+All clinical text, case packets, odontogram codes, AM records, Willems/PTR formulas, coordinates, and faculty PINs (`F101`–`F110`, Coordinator `2026`) are preserved verbatim.
 
-## Files Included
-- `index.html` — Fast landing portal linking to the Trainer and Workshop.
-- `trainer.html` — Unified Practice & Guide (OPG FDI, 3D Surfaces, Guided Pink Form, Pubic Symphysis, Hip X-Ray). Three.js, GLTFLoader, `tooth36.glb`, `pubic.html`, and `hip-xray.html` load lazily only when those tabs are clicked.
-- `workshop.html` — 10-Table DVI & Age Assessment Workshop (supports `?table=1` through `?table=10` locked URLs).
-- `pubic.html` — Standalone Pubic Symphysis Learning Lab.
-- `hip-xray.html` — Standalone 3-Stage Hip X-Ray Ossification Pointer.
-- `assets/img/`, `assets/js/`, `assets/models/` — Extracted static assets.
-- `assets/pm/`, `assets/am/`, `assets/age/` — Drop your real workshop JPEGs here (`t01.jpg`–`t10.jpg`, `am01.jpg`–`am10.jpg`, `t01_mixed.jpg`–`t10_mixed.jpg`, `t01_adult.jpg`–`t10_adult.jpg`).
-
-## Publish on GitHub Pages
-1. Create a public GitHub repository (e.g., `dvi-workshop`).
-2. Extract this zip and upload/push all files (keeping the `assets/` folder structure and `.nojekyll`).
-3. Go to **Settings -> Pages -> Deploy from a branch -> `main` / `/ (root)` -> Save**.
-4. Share `https://<username>.github.io/<repo>/` (or direct links like `trainer.html` and `workshop.html?table=1`).
+## What's New in This Update
+- **Sequential 8-Step Practice (`trainer.html`):**
+  1. **Learn OPG** (tap at least 1 tooth in each quadrant Q1–Q4)
+  2. **Test FDI** (cutoff ≥ 4/6; retry if below)
+  3. **DVI OPG** (abnormal findings inspection only — no practice assessment gate)
+  4. **3D Surfaces** (cutoff ≥ 4/5 first-try; retry if below)
+  5. **Pink Form Guide** (chart abnormal teeth 48, 38, 47, 36 first, then use **"Mark remaining 12 intact teeth as vig"**)
+  6. **Hip X-Ray (≤ 20–22y)** — 8 ossification centres list + single-highlight zoomable adult X-ray, 3-stage comparison (Not Appeared / Appeared Not Fused / Fused) on 1–2 centres, Appearance & Fusion age table, and Rule of Age Determination
+  7. **Age > 20–22y Concept Bridge** — transition to Pubic Symphysis & adult dental methods (Gustafson's, RDT, PTR)
+  8. **Pubic Symphysis Express** — Articular Face & 4 Margins, 6-phase slider, Tap-the-Region (≥ 4/5) + 3 OSPE spotters (≥ 2/3)
+- **Live Workshop (`workshop.html` Tab 2):** Added **"Mark remaining intact teeth as vig"** button with 1-click Undo.
+- **Locking, Faculty Override & Exit Guard (`assets/js/dvi-guard.js`):**
+  - Live Workshop and standalone `pubic.html` / `hip-xray.html` stay locked on `index.html` and direct URLs until Practice is 100% complete or unlocked via Faculty PIN (`F101`–`F110` or `2026`).
+  - Browser reload/close (`beforeunload`) + Android back-swipe (`popstate`) confirmation warnings.
+  - Unified `localStorage` progress store (`dvi26_progress_v1`) with a ready `DVI_SUPABASE_SYNC` hook for Supabase integration.
