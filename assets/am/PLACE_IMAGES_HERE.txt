@@ -1,1 +1,1 @@
-Drop AM radiographs here: am01.jpg ... am10.jpg
+Drop 24 AM radiographs here: am01.jpg ... am12.jpg (Session 1) and am13.jpg ... am24.jpg (Session 2)

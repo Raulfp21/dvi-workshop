@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Faculty &amp; Coordinator Console — Forensic DVI Workshop</title>
+<style>
+:root{--bg:#0b131e;--panel:#121c2b;--card:#172336;--bd:rgba(148,178,214,.2);--tx:#eaf1fb;--mu:#94a3b8;--ok:#4ade80;--er:#f87171;--tl:#14b8a6;--bl:#3b82f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+.wrap{max-width:1240px;margin:0 auto}
+.login-card{max-width:400px;margin:60px auto;background:var(--panel);border:1px solid var(--bd);border-radius:16px;padding:24px;text-align:center}
+.login-card h1{margin:0 0 6px;font-size:20px}
+.login-card p{margin:0 0 16px;color:var(--mu);font-size:13px}
+input,select{font:inherit;padding:9px 11px;border-radius:8px;border:1px solid var(--bd);background:#0b131e;color:#fff}
+.btn{border:0;border-radius:8px;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:750;cursor:pointer;background:var(--bl);color:#fff}
+.btn.t{background:#0f766e}
+.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.card{background:var(--panel);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--card);color:#cbd5e1}
+.ok{color:var(--ok)}.er{color:var(--er)}.mu{color:var(--mu)}
+.export-ta{display:none;width:100%;font:12px monospace;margin-top:8px;background:#0b131e;color:#eaf1fb;border:1px solid var(--bd);border-radius:8px;padding:8px}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+
+<script src="assets/js/dvi-guard.js"></script>
+<script src="assets/js/roster.js"></script>
+<script src="assets/js/workshop-data.js"></script>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const {ALL32,STATIONS,getStationCase,stateKey,loadStationState,scoreAll32,same,makeCsv} = DVI_DATA;
+
+let role=null, scopeStation=null, viewSession=1, err='';
+
+function login(){
+  const p = ($('#pinIn').value || '').trim().toUpperCase();
+  if(p === '2026'){ role='master'; scopeStation=null; err=''; return render(); }
+  const st = STATIONS.find(x => x.facPin === p);
+  if(st){ role='faculty'; scopeStation=st.stationNum; err=''; return render(); }
+  err = 'Invalid PIN.';
+  render();
+}
+
+function unlockThisDevice(){
+  const p = role === 'master' ? '2026' : STATIONS[scopeStation-1].facPin;
+  DVI_GUARD.verifyFacultyPin(p);
+  alert('Practice & Workshop unlocked on this device for demo/override use.');
+  render();
+}
+function lockThisDevice(){
+  DVI_GUARD.exitFacultyMode();
+  alert('Device override cleared.');
+  render();
+}
+
+function facSign(sess, stNum, grp){
+  const s = loadStationState(sess, stNum, grp);
+  s.fac.name = ($('#fn_'+grp)?.value || '').trim() || `Faculty St ${stNum}`;
+  s.fac.remarks = ($('#fr_'+grp)?.value || '').trim();
+  s.fac.signed = true;
+  localStorage.setItem(stateKey(sess, stNum, grp), JSON.stringify(s));
+  render();
+}
+function facReopen(sess, stNum, grp, part){
+  const s = loadStationState(sess, stNum, grp);
+  if(part==='dvi') s.dviDone=false;
+  if(part==='mix') s.mix.done=false;
+  if(part==='adult') s.adult.done=false;
+  s.fac.signed=false;
+  localStorage.setItem(stateKey(sess, stNum, grp), JSON.stringify(s));
+  render();
+}
+
+function importJson(e){
+  [...e.target.files].forEach(f=>{
+    const r = new FileReader();
+    r.onload = ()=>{
+      try{
+        const obj = JSON.parse(r.result);
+        if(obj && obj.session && obj.station && obj.group){
+          localStorage.setItem(stateKey(obj.session, obj.station, obj.group), JSON.stringify(obj));
+          render();
+        }
+      }catch(ex){}
+    };
+    r.readAsText(f);
+  });
+}
+
+function dl(name,txt,mime,taId){
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:mime}));a.download=name;a.click()}catch(e){}
+  const el=document.getElementById(taId);if(el){el.value=txt;el.style.display='block';el.select()}
+}
+
+function render(){
+  const app = $('#app');
+  if(!role){
+    app.innerHTML = `<div class="login-card">
+      <h1>Faculty Console</h1>
+      <p>Authorized access only.</p>
+      <div class="row" style="justify-content:center">
+        <input id="pinIn" type="password" autocomplete="off" placeholder="Enter PIN" style="flex:1" onkeydown="if(event.key==='Enter')login()">
+        <button class="btn t" onclick="login()">Enter</button>
+      </div>
+      <div class="er" style="min-height:18px;font-size:13px">${err}</div>
+    </div>`;
+    setTimeout(()=>$('#pinIn')?.focus(), 40);
+    return;
+  }
+
+  const devUnlocked = DVI_GUARD.loadProgress().facultyMode;
+  const headerHtml = `<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <div>
+      <h2 style="margin:0">${role==='master' ? 'Coordinator Master Console (14 Stations)' : `Station Faculty Console · Station ${String(scopeStation).padStart(2,'0')}`}</h2>
+      <div class="mu" style="font-size:12.5px">2 Sessions &middot; 14 Stations &middot; 3 Subgroups (A/B/C) &middot; Full 32-Tooth Section 600</div>
+    </div>
+    <div class="row" style="margin:0">
+      <select onchange="viewSession=+this.value;render()">
+        <option value="1" ${viewSession===1?'selected':''}>Session 1 (OPG 01–12)</option>
+        <option value="2" ${viewSession===2?'selected':''}>Session 2 (OPG 13–24)</option>
+      </select>
+      ${devUnlocked
+        ? `<button class="btn g" onclick="lockThisDevice()">Clear Device Unlock</button>`
+        : `<button class="btn t" onclick="unlockThisDevice()">Unlock This Device</button>`}
+      <button class="btn g" onclick="role=null;render()">Sign Out</button>
+    </div>
+  </div>`;
+
+  if(role === 'faculty'){
+    const stObj = STATIONS[scopeStation-1];
+    const blocks = ['A','B','C'].map(grp => {
+      const s = loadStationState(viewSession, scopeStation, grp);
+      const dc = getStationCase(viewSession, scopeStation, grp);
+      const c = scoreAll32(s);
+      const diffs = ALL32.filter(k=>!(s.chart[k] && same(s.chart[k], dc.tr[k]))).map(k=>`${k}(${dc.tr[k].c.join('+')})`);
+      return `<div class="card">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <b>${stObj.label} &middot; Group ${grp} &middot; ${dc.pmId} (OPG-${dc.opgNum})</b>
+          <span>${s.fac.signed?'<b class="ok">✓ Verified</b>':'<span class="mu">Pending Sign-Off</span>'}</span>
+        </div>
+        <div class="mu" style="font-size:13px">Student: <b>${esc(s.name)||'Not started'}</b> ${esc(s.roll)} (${esc(s.stream)})</div>
+        <table>
+          <tr><th>Module</th><th>Submission</th><th>Key</th><th>Score</th></tr>
+          <tr><td>Pink Form (32 teeth)</td><td>${Object.keys(s.chart).length}/32 (${c.ch}%)</td><td>${dc.chartStr||'All 32 vig'}</td><td>${Math.round(c.ch*.35)}/35</td></tr>
+          <tr><td>DNA Tooth</td><td>${s.dna??'–'} ${s.dnaErr?`(${s.dnaErr} err)`:''}</td><td>Virgin molar (e.g. ${dc.dna})</td><td>${c.dn*15}/15</td></tr>
+          <tr><td>DVI AM Match</td><td>${s.am??'–'} (${esc(s.verdict)||'–'})</td><td><b>${dc.am}</b></td><td>${c.id?20:0}/20</td></tr>
+          <tr><td>Mixed/Adolescent Age</td><td>${esc(s.mix.estAge)||'–'} yrs</td><td><b>${stObj.mixed.trueAge} yrs</b> (&plusmn;${stObj.mixed.tol})</td><td>${c.mPts}/15</td></tr>
+          <tr><td>Adult PTR Age</td><td>${esc(s.adult.estAge)||'–'} yrs</td><td><b>${stObj.adult.trueAge} yrs</b> (&plusmn;${stObj.adult.tol})</td><td>${c.aPts}/15</td></tr>
+          <tr><th colspan="3">Total</th><th>${c.tot}/100</th></tr>
+        </table>
+        <div class="mu" style="font-size:12px;margin-top:6px">${diffs.length?`Discrepancies (${diffs.length}): ${diffs.slice(0,12).join(', ')}`:'32/32 exact match.'}</div>
+        <div class="row">
+          <input id="fn_${grp}" value="${esc(s.fac.name)}" placeholder="Faculty Name">
+          <input id="fr_${grp}" value="${esc(s.fac.remarks)}" placeholder="Remarks" style="flex:1">
+          <button class="btn t" onclick="facSign(${viewSession},${scopeStation},'${grp}')">Verify &amp; Sign</button>
+          <button class="btn g" onclick="facReopen(${viewSession},${scopeStation},'${grp}','dvi')">Reopen DVI</button>
+          <button class="btn g" onclick="facReopen(${viewSession},${scopeStation},'${grp}','mix')">Reopen Mix</button>
+          <button class="btn g" onclick="facReopen(${viewSession},${scopeStation},'${grp}','adult')">Reopen Adult</button>
+        </div>
+      </div>`;
+    }).join('');
+    app.innerHTML = headerHtml + blocks;
+    return;
+  }
+
+  /* COORDINATOR MASTER VIEW (All 14 Stations x A/B/C for selected Session) */
+  const base = location.href.replace(/faculty\.html.*$/, 'workshop.html');
+  const allRows = [];
+  STATIONS.forEach(stObj => {
+    ['A','B','C'].forEach(grp => {
+      const s = loadStationState(viewSession, stObj.stationNum, grp);
+      allRows.push({stObj, grp, s, dc:getStationCase(viewSession, stObj.stationNum, grp), c:scoreAll32(s)});
+    });
+  });
+
+  app.innerHTML = headerHtml + `<div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><b>Session ${viewSession} Overview (14 Stations &times; 3 Subgroups = 42 Packets)</b></div>
+      <div class="row" style="margin:0">
+        <label style="font-size:12.5px;color:var(--mu)">Import JSON(s): <input type="file" accept=".json" multiple onchange="importJson(event)"></label>
+        <button class="btn" onclick="dl('session${viewSession}-grades.csv',makeCsv(allRows.map(r=>r.s)),'text/csv','exM')">Export Session ${viewSession} CSV</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <tr><th>Station</th><th>Grp</th><th>OPG</th><th>Student</th><th>Pink (/32)</th><th>DNA</th><th>DVI</th><th>Mix Age</th><th>Adult Age</th><th>Signed</th><th>Score</th><th>Locked URL</th></tr>
+        ${allRows.map(r => {
+          const u = `${base}?session=${viewSession}&station=${r.stObj.stationNum}&group=${r.grp}`;
+          return `<tr>
+            <td><b>${r.stObj.label}</b></td>
+            <td>${r.grp}</td>
+            <td><code>OPG-${r.dc.opgNum}</code></td>
+            <td>${esc(r.s.name)||'–'}</td>
+            <td>${Object.keys(r.s.chart).length}/32</td>
+            <td>${r.s.dna??'–'}</td>
+            <td>${r.s.dviDone?(r.c.id?'<span class="ok">✓</span>':'<span class="er">✗</span>'):'–'}</td>
+            <td>${r.s.mix.estAge||'–'} / ${r.stObj.mixed.trueAge}</td>
+            <td>${r.s.adult.estAge||'–'} / ${r.stObj.adult.trueAge}</td>
+            <td>${r.s.fac.signed?'<span class="ok">Yes</span>':'No'}</td>
+            <td><b>${r.c.tot}</b></td>
+            <td><button class="btn g" style="padding:3px 8px;font-size:11.5px" onclick="navigator.clipboard?.writeText('${u}');this.textContent='Copied'">Copy Link</button></td>
+          </tr>`;
+        }).join('')}
+      </table>
+    </div>
+    <textarea id="exM" class="export-ta" rows="6" readonly></textarea>
+  </div>`;
+  window.allRows = allRows;
+}
+
+render();
+</script>
+</body>
+</html>

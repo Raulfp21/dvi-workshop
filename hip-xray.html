@@ -340,7 +340,7 @@ body.projector .shell{max-width:1540px}
 
 <script src="assets/js/dvi-guard.js"></script>
 <script>
-const IS_EXPRESS = new URLSearchParams(location.search).get('mode') === 'express';
+const IS_EXPRESS = new URLSearchParams(location.search).get('mode') === 'express' && window.self !== window.top; /* express skips the lock only when embedded in trainer.html */
 if(IS_EXPRESS) document.body.classList.add('express');
 
 /* 8 Ossification Centres (Hip Bone: 5, Upper End of Femur: 3) */

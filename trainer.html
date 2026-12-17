@@ -746,6 +746,35 @@ body {
   background: rgba(13, 148, 136, 0.14); border: 1px solid rgba(45, 212, 191, 0.42);
   display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
 }
+
+.dent-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.dent-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.dent-btn {
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  border-radius: 7px;
+  padding: 5px 11px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dent-btn.active {
+  background: linear-gradient(180deg, #14b8a6, #0f766e);
+  color: #fff;
+  border-color: #2dd4bf;
+}
 </style>
 </head>
 <body>
@@ -777,7 +806,6 @@ body {
   <div class="status-group">
     <span class="case-tag" id="caseTag">Progress: 0 / 8</span>
     <div class="score-badge" id="scoreBadge">Step 1 of 8</div>
-    <button class="fac-chip" id="facToggleBtn" onclick="openTrainerFacModal()">🔑 Faculty</button>
     <button class="fac-chip" onclick="goPortal()">← Portal</button>
   </div>
 </header>
@@ -790,13 +818,21 @@ body {
 <section class="view-shell active" id="view-opg">
   <div class="workspace">
     <div class="stage-col">
+            <div class="dent-bar" id="dentBar">
+        <div class="dent-btns">
+          <button class="dent-btn active" id="dent-adult" onclick="setDentition('adult')">🦷 Adult OPG (Q1–Q4)</button>
+          <button class="dent-btn" id="dent-mixed" onclick="setDentition('mixed')">🧒 Mixed Dentition OPG (Q5–Q8 + Q1–Q4)</button>
+        </div>
+        <span style="font-size:11.5px;color:#93c5fd;font-weight:650" id="dentChecklist">Explore Q1–Q4 (0/4) + Mixed Q5–Q8 (0/2)</span>
+      </div>
+
       <div class="opg-frame" id="opgFrame">
         <img id="opgImg" src="assets/img/opg.jpg" alt="Panoramic Dental Radiograph (OPG)">
 
-        <div class="quad-banner quad-q1">Q1 — UPPER RIGHT (18–11)</div>
-        <div class="quad-banner quad-q2">Q2 — UPPER LEFT (21–28)</div>
-        <div class="quad-banner quad-q4">Q4 — LOWER RIGHT (48–41)</div>
-        <div class="quad-banner quad-q3">Q3 — LOWER LEFT (31–38)</div>
+        <div class="quad-banner quad-q1" id="qb-q1">Q1 — UPPER RIGHT (18–11)</div>
+        <div class="quad-banner quad-q2" id="qb-q2">Q2 — UPPER LEFT (21–28)</div>
+        <div class="quad-banner quad-q4" id="qb-q4">Q4 — LOWER RIGHT (48–41)</div>
+        <div class="quad-banner quad-q3" id="qb-q3">Q3 — LOWER LEFT (31–38)</div>
 
         <svg class="opg-svg" id="opgSvg" viewBox="0 0 1000 646" preserveAspectRatio="none"></svg>
       </div>
@@ -914,22 +950,7 @@ body {
   </div>
 </section>
 
-<!-- Faculty Override Modal -->
-<div class="tr-modal-bg" id="trFacModal" onclick="if(event.target===this)closeTrainerFacModal()">
-  <div class="tr-modal-box">
-    <h3 style="margin:0 0 6px;font-size:16.5px;color:#fff">🔑 Faculty Override</h3>
-    <p style="margin:0 0 12px;font-size:13px;color:var(--text-muted)">Enter Table PIN (<b>F101–F110</b>) or Coordinator PIN (<b>2026</b>) to unlock all 8 Practice tabs immediately for demo/projector use.</p>
-    <div style="display:flex;gap:8px">
-      <input id="trFacPin" type="password" placeholder="e.g. F101 or 2026" style="flex:1;padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:#0b131e;color:#fff;font:inherit" onkeydown="if(event.key==='Enter')submitTrainerFacPin()">
-      <button class="action-btn" onclick="submitTrainerFacPin()">Unlock</button>
-    </div>
-    <div id="trFacErr" style="color:#f87171;font-size:12px;margin-top:6px;min-height:16px"></div>
-    <div style="display:flex;justify-content:space-between;margin-top:10px">
-      <button class="action-btn ghost" id="trFacExitBtn" style="display:none" onclick="exitTrainerFac()">Exit Faculty Mode</button>
-      <button class="action-btn ghost" onclick="closeTrainerFacModal()">Close</button>
-    </div>
-  </div>
-</div>
+
 
 <script src="assets/js/dvi-guard.js"></script>
 <script>
@@ -953,9 +974,62 @@ function b64Buf(b64) {
 const TEETH = [{"fdi": 18, "q": 1, "side": "right", "short": "M3", "name": "Maxillary Right Third Molar", "note": "Occlusal radiopaque restoration (amf/tcf)", "cx": 170, "cy": 312, "rx": 186, "ry": 232, "lx": 170, "ly": 215, "w": 34, "restored": true}, {"fdi": 17, "q": 1, "side": "right", "short": "M2", "name": "Maxillary Right Second Molar", "note": "Three-rooted molar, intact crown", "cx": 222, "cy": 322, "rx": 228, "ry": 230, "lx": 222, "ly": 215, "w": 42, "restored": false}, {"fdi": 16, "q": 1, "side": "right", "short": "M1", "name": "Maxillary Right First Molar", "note": "Three-rooted molar, intact crown", "cx": 276, "cy": 326, "rx": 278, "ry": 230, "lx": 276, "ly": 215, "w": 42, "restored": false}, {"fdi": 15, "q": 1, "side": "right", "short": "P2", "name": "Maxillary Right Second Premolar", "note": "Single root, intact crown", "cx": 322, "cy": 328, "rx": 324, "ry": 236, "lx": 322, "ly": 215, "w": 30, "restored": false}, {"fdi": 14, "q": 1, "side": "right", "short": "P1", "name": "Maxillary Right First Premolar", "note": "Slender root, intact crown", "cx": 360, "cy": 330, "rx": 362, "ry": 236, "lx": 360, "ly": 215, "w": 30, "restored": false}, {"fdi": 13, "q": 1, "side": "right", "short": "C", "name": "Maxillary Right Canine", "note": "Long prominent root apex", "cx": 398, "cy": 332, "rx": 400, "ry": 222, "lx": 398, "ly": 215, "w": 30, "restored": false}, {"fdi": 12, "q": 1, "side": "right", "short": "I2", "name": "Maxillary Right Lateral Incisor", "note": "Slender single root, intact", "cx": 436, "cy": 334, "rx": 437, "ry": 236, "lx": 436, "ly": 215, "w": 28, "restored": false}, {"fdi": 11, "q": 1, "side": "right", "short": "I1", "name": "Maxillary Right Central Incisor", "note": "Broad crown adjacent to midline", "cx": 476, "cy": 334, "rx": 476, "ry": 234, "lx": 476, "ly": 215, "w": 32, "restored": false}, {"fdi": 21, "q": 2, "side": "left", "short": "I1", "name": "Maxillary Left Central Incisor", "note": "Broad crown adjacent to midline", "cx": 514, "cy": 334, "rx": 514, "ry": 234, "lx": 514, "ly": 215, "w": 32, "restored": false}, {"fdi": 22, "q": 2, "side": "left", "short": "I2", "name": "Maxillary Left Lateral Incisor", "note": "Slender single root, intact", "cx": 554, "cy": 334, "rx": 553, "ry": 236, "lx": 554, "ly": 215, "w": 28, "restored": false}, {"fdi": 23, "q": 2, "side": "left", "short": "C", "name": "Maxillary Left Canine", "note": "Long prominent root apex", "cx": 592, "cy": 332, "rx": 590, "ry": 222, "lx": 592, "ly": 215, "w": 30, "restored": false}, {"fdi": 24, "q": 2, "side": "left", "short": "P1", "name": "Maxillary Left First Premolar", "note": "Slender root, intact crown", "cx": 630, "cy": 330, "rx": 628, "ry": 236, "lx": 630, "ly": 215, "w": 30, "restored": false}, {"fdi": 25, "q": 2, "side": "left", "short": "P2", "name": "Maxillary Left Second Premolar", "note": "Single root, intact crown", "cx": 668, "cy": 328, "rx": 666, "ry": 236, "lx": 668, "ly": 215, "w": 30, "restored": false}, {"fdi": 26, "q": 2, "side": "left", "short": "M1", "name": "Maxillary Left First Molar", "note": "Three-rooted molar, intact crown", "cx": 714, "cy": 326, "rx": 710, "ry": 230, "lx": 714, "ly": 215, "w": 42, "restored": false}, {"fdi": 27, "q": 2, "side": "left", "short": "M2", "name": "Maxillary Left Second Molar", "note": "Three-rooted molar, intact crown", "cx": 768, "cy": 322, "rx": 760, "ry": 230, "lx": 768, "ly": 215, "w": 42, "restored": false}, {"fdi": 28, "q": 2, "side": "left", "short": "M3", "name": "Maxillary Left Third Molar", "note": "Occlusal radiopaque restoration (amf/tcf)", "cx": 816, "cy": 312, "rx": 800, "ry": 232, "lx": 816, "ly": 215, "w": 34, "restored": true}, {"fdi": 48, "q": 4, "side": "right", "short": "M3", "name": "Mandibular Right Third Molar", "note": "Mesioangularly inclined lower right wisdom tooth", "cx": 166, "cy": 366, "rx": 142, "ry": 448, "lx": 158, "ly": 478, "w": 42, "restored": false}, {"fdi": 47, "q": 4, "side": "right", "short": "M2", "name": "Mandibular Right Second Molar", "note": "Two-rooted molar, intact", "cx": 226, "cy": 376, "rx": 214, "ry": 472, "lx": 220, "ly": 496, "w": 44, "restored": false}, {"fdi": 46, "q": 4, "side": "right", "short": "M1", "name": "Mandibular Right First Molar", "note": "Multi-rooted molar, unrestored", "cx": 288, "cy": 382, "rx": 278, "ry": 478, "lx": 282, "ly": 502, "w": 46, "restored": false}, {"fdi": 45, "q": 4, "side": "right", "short": "P2", "name": "Mandibular Right Second Premolar", "note": "Single conical root near mental foramen", "cx": 338, "cy": 386, "rx": 332, "ry": 484, "lx": 334, "ly": 508, "w": 32, "restored": false}, {"fdi": 44, "q": 4, "side": "right", "short": "P1", "name": "Mandibular Right First Premolar", "note": "Single slender root, intact", "cx": 378, "cy": 388, "rx": 374, "ry": 486, "lx": 376, "ly": 512, "w": 28, "restored": false}, {"fdi": 43, "q": 4, "side": "right", "short": "C", "name": "Mandibular Right Canine", "note": "Long heavy root extending near inferior border", "cx": 414, "cy": 390, "rx": 412, "ry": 494, "lx": 414, "ly": 518, "w": 28, "restored": false}, {"fdi": 42, "q": 4, "side": "right", "short": "I2", "name": "Mandibular Right Lateral Incisor", "note": "Narrow crown & root", "cx": 448, "cy": 392, "rx": 447, "ry": 486, "lx": 448, "ly": 518, "w": 24, "restored": false}, {"fdi": 41, "q": 4, "side": "right", "short": "I1", "name": "Mandibular Right Central Incisor", "note": "Smallest permanent tooth, adjacent to midline", "cx": 478, "cy": 392, "rx": 478, "ry": 484, "lx": 478, "ly": 518, "w": 24, "restored": false}, {"fdi": 31, "q": 3, "side": "left", "short": "I1", "name": "Mandibular Left Central Incisor", "note": "Smallest permanent tooth, adjacent to midline", "cx": 512, "cy": 392, "rx": 512, "ry": 484, "lx": 512, "ly": 518, "w": 24, "restored": false}, {"fdi": 32, "q": 3, "side": "left", "short": "I2", "name": "Mandibular Left Lateral Incisor", "note": "Narrow crown & root", "cx": 542, "cy": 392, "rx": 543, "ry": 486, "lx": 542, "ly": 518, "w": 24, "restored": false}, {"fdi": 33, "q": 3, "side": "left", "short": "C", "name": "Mandibular Left Canine", "note": "Long heavy root extending near inferior border", "cx": 576, "cy": 390, "rx": 578, "ry": 494, "lx": 576, "ly": 518, "w": 28, "restored": false}, {"fdi": 34, "q": 3, "side": "left", "short": "P1", "name": "Mandibular Left First Premolar", "note": "Single slender root, intact", "cx": 612, "cy": 388, "rx": 616, "ry": 486, "lx": 614, "ly": 512, "w": 28, "restored": false}, {"fdi": 35, "q": 3, "side": "left", "short": "P2", "name": "Mandibular Left Second Premolar", "note": "Single conical root near mental foramen", "cx": 652, "cy": 386, "rx": 658, "ry": 484, "lx": 654, "ly": 508, "w": 32, "restored": false}, {"fdi": 36, "q": 3, "side": "left", "short": "M1", "name": "Mandibular Left First Molar", "note": "Two distinct mesial & distal roots, unrestored", "cx": 702, "cy": 382, "rx": 712, "ry": 478, "lx": 706, "ly": 502, "w": 46, "restored": false}, {"fdi": 37, "q": 3, "side": "left", "short": "M2", "name": "Mandibular Left Second Molar", "note": "Two-rooted molar, intact", "cx": 762, "cy": 376, "rx": 774, "ry": 472, "lx": 766, "ly": 496, "w": 44, "restored": false}, {"fdi": 38, "q": 3, "side": "left", "short": "M3", "name": "Mandibular Left Third Molar", "note": "Mesioangularly inclined lower left wisdom tooth", "cx": 816, "cy": 366, "rx": 840, "ry": 448, "lx": 822, "ly": 478, "w": 42, "restored": false}];
 const TOTAL_TEST_QUESTIONS = 6;
 
+const TEETH_MIXED = [
+  /* Upper Right (Q1 permanent + Q5 deciduous) */
+  {fdi:16,q:1,side:'right',short:'M1',name:'Maxillary Right First Permanent Molar',note:'Permanent 1st molar erupted behind 55',cx:290,cy:262,rx:286,ry:202,lx:282,ly:156,w:42},
+  {fdi:55,q:5,side:'right',short:'dm2',name:'Maxillary Right Second Deciduous Molar (Q5)',note:'Deciduous molar (Q5) overlying unerupted premolar 15',cx:342,cy:268,rx:342,ry:218,lx:342,ly:156,w:36,deciduous:true},
+  {fdi:54,q:5,side:'right',short:'dm1',name:'Maxillary Right First Deciduous Molar (Q5)',note:'Deciduous molar (Q5) overlying unerupted premolar 14',cx:382,cy:272,rx:382,ry:222,lx:382,ly:156,w:32,deciduous:true},
+  {fdi:13,q:1,side:'right',short:'C',name:'Maxillary Right Permanent Canine',note:'Erupting permanent canine',cx:422,cy:268,rx:422,ry:205,lx:422,ly:156,w:28},
+  {fdi:12,q:1,side:'right',short:'I2',name:'Maxillary Right Permanent Lateral Incisor',note:'Erupted permanent lateral incisor',cx:464,cy:274,rx:464,ry:210,lx:464,ly:156,w:26},
+  {fdi:11,q:1,side:'right',short:'I1',name:'Maxillary Right Permanent Central Incisor',note:'Broad permanent central incisor',cx:498,cy:276,rx:498,ry:210,lx:498,ly:156,w:28},
+  /* Upper Left (Q2 permanent + Q6 deciduous) */
+  {fdi:21,q:2,side:'left',short:'I1',name:'Maxillary Left Permanent Central Incisor',note:'Broad permanent central incisor',cx:534,cy:276,rx:534,ry:210,lx:534,ly:156,w:28},
+  {fdi:22,q:2,side:'left',short:'I2',name:'Maxillary Left Permanent Lateral Incisor',note:'Erupted permanent lateral incisor',cx:568,cy:274,rx:568,ry:210,lx:568,ly:156,w:26},
+  {fdi:23,q:2,side:'left',short:'C',name:'Maxillary Left Permanent Canine',note:'Erupting permanent canine',cx:606,cy:266,rx:606,ry:205,lx:606,ly:156,w:28},
+  {fdi:64,q:6,side:'left',short:'dm1',name:'Maxillary Left First Deciduous Molar (Q6)',note:'Deciduous molar (Q6) overlying unerupted premolar 24',cx:648,cy:272,rx:648,ry:222,lx:648,ly:156,w:32,deciduous:true},
+  {fdi:65,q:6,side:'left',short:'dm2',name:'Maxillary Left Second Deciduous Molar (Q6)',note:'Deciduous molar (Q6) overlying unerupted premolar 25',cx:692,cy:268,rx:692,ry:218,lx:692,ly:156,w:36,deciduous:true},
+  {fdi:26,q:2,side:'left',short:'M1',name:'Maxillary Left First Permanent Molar',note:'Permanent 1st molar erupted behind 65',cx:748,cy:262,rx:752,ry:202,lx:752,ly:156,w:42},
+  /* Lower Right (Q4 permanent + Q8 deciduous) */
+  {fdi:46,q:4,side:'right',short:'M1',name:'Mandibular Right First Permanent Molar',note:'Two-rooted permanent 1st molar',cx:290,cy:322,rx:278,ry:392,lx:282,ly:430,w:44},
+  {fdi:85,q:8,side:'right',short:'dm2',name:'Mandibular Right Second Deciduous Molar (Q8)',note:'Deciduous molar (Q8) overlying unerupted premolar 45',cx:350,cy:326,rx:346,ry:378,lx:348,ly:430,w:38,deciduous:true},
+  {fdi:84,q:8,side:'right',short:'dm1',name:'Mandibular Right First Deciduous Molar (Q8)',note:'Deciduous molar (Q8) overlying unerupted premolar 44',cx:392,cy:330,rx:390,ry:380,lx:390,ly:430,w:32,deciduous:true},
+  {fdi:43,q:4,side:'right',short:'C',name:'Mandibular Right Permanent Canine',note:'Erupting lower permanent canine',cx:430,cy:332,rx:428,ry:398,lx:430,ly:430,w:26},
+  {fdi:42,q:4,side:'right',short:'I2',name:'Mandibular Right Permanent Lateral Incisor',note:'Erupted lower lateral incisor',cx:466,cy:334,rx:466,ry:392,lx:466,ly:430,w:24},
+  {fdi:41,q:4,side:'right',short:'I1',name:'Mandibular Right Permanent Central Incisor',note:'Erupted lower central incisor',cx:498,cy:334,rx:498,ry:392,lx:498,ly:430,w:24},
+  /* Lower Left (Q3 permanent + Q7 deciduous) */
+  {fdi:31,q:3,side:'left',short:'I1',name:'Mandibular Left Permanent Central Incisor',note:'Erupted lower central incisor',cx:530,cy:334,rx:530,ry:392,lx:530,ly:430,w:24},
+  {fdi:32,q:3,side:'left',short:'I2',name:'Mandibular Left Permanent Lateral Incisor',note:'Erupted lower lateral incisor',cx:560,cy:334,rx:560,ry:392,lx:560,ly:430,w:24},
+  {fdi:33,q:3,side:'left',short:'C',name:'Mandibular Left Permanent Canine',note:'Erupting lower permanent canine',cx:596,cy:332,rx:598,ry:398,lx:596,ly:430,w:26},
+  {fdi:74,q:7,side:'left',short:'dm1',name:'Mandibular Left First Deciduous Molar (Q7)',note:'Deciduous molar (Q7) overlying unerupted premolar 34',cx:640,cy:330,rx:642,ry:380,lx:640,ly:430,w:32,deciduous:true},
+  {fdi:75,q:7,side:'left',short:'dm2',name:'Mandibular Left Second Deciduous Molar (Q7)',note:'Deciduous molar (Q7) overlying unerupted premolar 35',cx:686,cy:326,rx:690,ry:378,lx:688,ly:430,w:38,deciduous:true},
+  {fdi:36,q:3,side:'left',short:'M1',name:'Mandibular Left First Permanent Molar',note:'Two-rooted permanent 1st molar',cx:748,cy:322,rx:760,ry:392,lx:752,ly:430,w:44}
+];
+const LEARN_MIXED_DEC = new Set();
+function activeTeethList() { return STATE.dentition === 'mixed' ? TEETH_MIXED : TEETH; }
+function setDentition(d) {
+  STATE.dentition = d;
+  const isMix = d === 'mixed';
+  document.getElementById('dent-adult').classList.toggle('active', !isMix);
+  document.getElementById('dent-mixed').classList.toggle('active', isMix);
+  const frame = document.getElementById('opgFrame');
+  frame.style.aspectRatio = isMix ? '1000 / 526' : '1000 / 646';
+  svg.setAttribute('viewBox', isMix ? '0 0 1000 526' : '0 0 1000 646');
+  imgEl.src = isMix ? 'assets/img/opg_mixed.jpg' : 'assets/img/opg.jpg';
+  document.getElementById('qb-q1').textContent = isMix ? 'Q5 (55–54) · Q1 UPPER RIGHT' : 'Q1 — UPPER RIGHT (18–11)';
+  document.getElementById('qb-q2').textContent = isMix ? 'Q6 (64–65) · Q2 UPPER LEFT' : 'Q2 — UPPER LEFT (21–28)';
+  document.getElementById('qb-q4').textContent = isMix ? 'Q8 (85–84) · Q4 LOWER RIGHT' : 'Q4 — LOWER RIGHT (48–41)';
+  document.getElementById('qb-q3').textContent = isMix ? 'Q7 (74–75) · Q3 LOWER LEFT' : 'Q3 — LOWER LEFT (31–38)';
+  const list = activeTeethList();
+  if (!list.find(x => x.fdi === STATE.selectedFdi)) STATE.selectedFdi = isMix ? 55 : 46;
+  renderSVG();
+  renderMiniGrid();
+  const cur = list.find(x => x.fdi === STATE.selectedFdi) || list[0];
+  if (cur) drawLoupe(cur);
+}
 const LEARN_QUADS = new Set();
 const STATE = {
   mode: 'learn',
+  dentition: 'adult',
   selectedFdi: 46,
   targetFdi: null,
   testQueue: [],
@@ -973,9 +1047,9 @@ const loupeCtx = loupeCanvas.getContext('2d');
 
 function renderSVG() {
   let html = '';
-  TEETH.forEach(t => {
+  activeTeethList().forEach(t => {
     const isSel = STATE.selectedFdi === t.fdi;
-    const isUpper = t.q === 1 || t.q === 2;
+    const isUpper = [1, 2, 5, 6].includes(t.q);
     const cls = [
       'tooth-group',
       t.side === 'right' ? 'right-side' : 'left-side',
@@ -1007,15 +1081,18 @@ function renderSVG() {
 }
 
 function renderMiniGrid() {
-  const upper = [18,17,16,15,14,13,12,11, 21,22,23,24,25,26,27,28];
-  const lower = [48,47,46,45,44,43,42,41, 31,32,33,34,35,36,37,38];
+  const isMix = STATE.dentition === 'mixed';
+  const upper = isMix ? [16,55,54,13,12,11, 21,22,23,64,65,26] : [18,17,16,15,14,13,12,11, 21,22,23,24,25,26,27,28];
+  const lower = isMix ? [46,85,84,43,42,41, 31,32,33,74,75,36] : [48,47,46,45,44,43,42,41, 31,32,33,34,35,36,37,38];
+  const grid = document.getElementById('miniGrid');
+  grid.style.gridTemplateColumns = isMix ? 'repeat(12, 1fr)' : 'repeat(16, 1fr)';
   const cell = fdi => {
-    const sideCls = (String(fdi)[0] === '1' || String(fdi)[0] === '4') ? 'q-right' : 'q-left';
+    const q = String(fdi)[0];
+    const sideCls = (['1','4','5','8'].includes(q)) ? 'q-right' : 'q-left';
     const actCls = STATE.selectedFdi === fdi ? 'active' : '';
     return `<div class="mini-cell ${sideCls} ${actCls}" onclick="onToothClick(${fdi})">${fdi}</div>`;
   };
-  document.getElementById('miniGrid').innerHTML =
-    upper.map(cell).join('') + '<div class="arch-divider"></div>' + lower.map(cell).join('');
+  grid.innerHTML = upper.map(cell).join('') + '<div class="arch-divider"></div>' + lower.map(cell).join('');
 }
 
 function drawLoupe(t) {
@@ -1023,10 +1100,13 @@ function drawLoupe(t) {
   const draw = () => {
     const cw = loupeCanvas.width, ch = loupeCanvas.height;
     loupeCtx.clearRect(0, 0, cw, ch);
-    const cropW = 125, cropH = 125;
+    const vbH = STATE.dentition === 'mixed' ? 526 : 646;
+    const scaleX = (imgEl.naturalWidth || 1000) / 1000;
+    const scaleY = (imgEl.naturalHeight || vbH) / vbH;
+    const cropW = 125 * scaleX, cropH = 125 * scaleY;
     const midY = (t.cy + t.ry) * 0.5;
-    const sx = Math.max(0, Math.min(1000 - cropW, t.cx - cropW / 2));
-    const sy = Math.max(0, Math.min(646 - cropH, midY - cropH / 2));
+    const sx = Math.max(0, Math.min((imgEl.naturalWidth || 1000) - cropW, t.cx * scaleX - cropW / 2));
+    const sy = Math.max(0, Math.min((imgEl.naturalHeight || vbH) - cropH, midY * scaleY - cropH / 2));
     loupeCtx.drawImage(imgEl, sx, sy, cropW, cropH, 0, 0, cw, ch);
   };
   if (imgEl.complete && imgEl.naturalWidth > 0) draw();
@@ -1056,9 +1136,14 @@ function startTestRound() {
   const q2 = TEETH.filter(t => t.q === 2).sort(() => Math.random() - 0.5);
   const q3 = TEETH.filter(t => t.q === 3).sort(() => Math.random() - 0.5);
   const q4 = TEETH.filter(t => t.q === 4).sort(() => Math.random() - 0.5);
-  const pool = [q1[0], q2[0], q3[0], q4[0], q1[1], q3[1]].sort(() => Math.random() - 0.5);
+  const dec = TEETH_MIXED.filter(t => t.deciduous).sort(() => Math.random() - 0.5);
+  const pool = [
+    {fdi:q1[0].fdi, d:'adult'}, {fdi:q2[0].fdi, d:'adult'},
+    {fdi:q3[0].fdi, d:'adult'}, {fdi:q4[0].fdi, d:'adult'},
+    {fdi:dec[0].fdi, d:'mixed'}, {fdi:dec[1].fdi, d:'mixed'}
+  ].sort(() => Math.random() - 0.5);
 
-  STATE.testQueue = pool.map(t => t.fdi);
+  STATE.testQueue = pool;
   STATE.qIndex = 0;
   STATE.score = 0;
   STATE.testFinished = false;
@@ -1097,18 +1182,20 @@ function nextTestQuestion() {
     return;
   }
 
-  STATE.targetFdi = STATE.testQueue[STATE.qIndex];
-  const targetObj = TEETH.find(x => x.fdi === STATE.targetFdi);
+  const item = STATE.testQueue[STATE.qIndex];
+  if (STATE.dentition !== item.d) setDentition(item.d);
+  STATE.targetFdi = item.fdi;
+  const targetObj = activeTeethList().find(x => x.fdi === STATE.targetFdi);
   prog.style.display = 'inline-block';
-  prog.textContent = `Question ${STATE.qIndex + 1} of ${TOTAL_TEST_QUESTIONS}`;
+  prog.textContent = `Question ${STATE.qIndex + 1} of ${TOTAL_TEST_QUESTIONS} (${item.d === 'mixed' ? 'Mixed OPG' : 'Adult OPG'})`;
   promptEl.textContent = `Q${STATE.qIndex + 1}: Tap the ${targetObj.name} (FDI: ${targetObj.fdi})`;
   fb.className = 'feedback-line info';
-  fb.textContent = `● Locate Quadrant ${targetObj.q} on the radiograph and tap the tooth`;
+  fb.textContent = `● Locate Quadrant ${targetObj.q} on the ${item.d === 'mixed' ? 'Mixed Dentition' : 'Adult'} OPG and tap the tooth`;
   host.innerHTML = '';
 }
 
 function onToothClick(fdi) {
-  const t = TEETH.find(x => x.fdi === fdi);
+  const t = activeTeethList().find(x => x.fdi === fdi);
   if (!t) return;
 
   STATE.selectedFdi = fdi;
@@ -1127,7 +1214,7 @@ function onToothClick(fdi) {
       fb.textContent = `✔ Correct! That is Tooth ${t.fdi} (${t.name}).`;
       if (g) g.classList.add('correct-flash');
     } else {
-      const targetObj = TEETH.find(x => x.fdi === STATE.targetFdi);
+      const targetObj = activeTeethList().find(x => x.fdi === STATE.targetFdi);
       fb.className = 'feedback-line err';
       fb.textContent = `✖ You tapped ${t.fdi} (${t.name}). Target ${targetObj.fdi} is in Quadrant ${targetObj.q}.`;
       if (g) g.classList.add('wrong-flash');
@@ -1142,17 +1229,20 @@ function onToothClick(fdi) {
   document.getElementById('promptText').textContent = `Tooth ${t.fdi} — ${t.name} (FDI Quadrant ${t.q})`;
   const fb = document.getElementById('feedbackText');
   if (STATE.mode === 'learn') {
-    LEARN_QUADS.add(t.q);
+    if (STATE.dentition === 'adult' && [1,2,3,4].includes(t.q)) LEARN_QUADS.add(t.q);
+    if (STATE.dentition === 'mixed' && t.deciduous) LEARN_MIXED_DEC.add(t.fdi);
+    const chk = document.getElementById('dentChecklist');
+    if (chk) chk.textContent = `Adult Q1–Q4 (${LEARN_QUADS.size}/4) · Mixed Q5–Q8 (${Math.min(LEARN_MIXED_DEC.size,2)}/2)`;
     const host = document.getElementById('extraModeHost');
-    if (LEARN_QUADS.size >= 4) {
-      DVI_GUARD.markStepComplete('learn', 'Q1-Q4');
+    if (LEARN_QUADS.size >= 4 && LEARN_MIXED_DEC.size >= 2) {
+      DVI_GUARD.markStepComplete('learn', 'Adult+Mixed');
       syncTabLocks();
       fb.className = 'feedback-line ok';
-      fb.textContent = `✔ All 4 quadrants explored (${t.note})`;
-      host.innerHTML = `<div class="btn-row"><button class="action-btn" onclick="trySetMode('test')">Continue to Step 2: Test FDI &rarr;</button></div>`;
+      fb.textContent = `✔ Adult Q1–Q4 & Mixed Q5–Q8 explored! (${t.note})`;
+      host.innerHTML = `<div class="btn-row"><button class="action-btn" onclick="trySetMode('test')">Continue to Step 2: Test FDI (Adult + Mixed) &rarr;</button></div>`;
     } else {
       fb.className = 'feedback-line info';
-      fb.textContent = `● ${t.note} — Quadrants explored: ${[...LEARN_QUADS].sort().map(q=>'Q'+q).join(', ')} (${LEARN_QUADS.size}/4 required to unlock Step 2)`;
+      fb.textContent = `● ${t.note} — Adult Q1–Q4: ${LEARN_QUADS.size}/4 · Mixed Deciduous Q5–Q8: ${Math.min(LEARN_MIXED_DEC.size,2)}/2`;
     }
     return;
   }
@@ -1747,14 +1837,7 @@ function syncTabLocks() {
     btn.textContent = (done ? '✓ ' : (!unlocked ? '🔒 ' : '')) + baseLabels[m];
   });
   document.getElementById('caseTag').textContent = `Progress: ${doneCnt} / ${total}`;
-  const facBtn = document.getElementById('facToggleBtn');
-  if (st.facultyMode) {
-    facBtn.classList.add('on');
-    facBtn.textContent = `🔑 Faculty (${st.facultyPin})`;
-  } else {
-    facBtn.classList.remove('on');
-    facBtn.textContent = '🔑 Faculty';
-  }
+
   document.getElementById('practiceDoneBanner').classList.toggle('show', DVI_GUARD.isPracticeComplete() && !st.facultyMode || doneCnt === total);
 }
 
@@ -1788,6 +1871,11 @@ function goLiveWorkshop() { DVI_GUARD.allowExitOnce(); location.href = 'workshop
 
 window.addEventListener('message', function(e) {
   if (!e.data || e.data.type !== 'dvi_step_complete') return;
+  const fromFrame = ['frame-hipxray', 'frame-pubic'].some(id => {
+    const f = document.getElementById(id);
+    return f && f.contentWindow === e.source;
+  });
+  if (!fromFrame) return;
   if (e.data.step === 'hipxray') {
     DVI_GUARD.markStepComplete('hipxray', e.data.score || 'done');
     syncTabLocks();
@@ -1821,15 +1909,17 @@ function setMode(mode) {
   const fb = document.getElementById('feedbackText');
   host.innerHTML = '';
 
-  // Hide FDI Reference Guide during Test Mode
+  // Hide FDI Reference Guide during Test Mode; show dentition switcher only in Learn mode
   document.getElementById('refGuideCard').style.display = (mode === 'test') ? 'none' : 'block';
+  document.getElementById('dentBar').style.display = (mode === 'learn') ? 'flex' : 'none';
+  if (mode === 'dvi' && STATE.dentition !== 'adult') setDentition('adult');
 
   if (mode === 'learn') {
     title.textContent = 'LEARN MODE · SELECTED TOOTH';
     prog.style.display = 'none';
     STATE.showNumbers = true;
     STATE.showRestorations = false;
-    const cur = TEETH.find(x => x.fdi === STATE.selectedFdi);
+    const cur = activeTeethList().find(x => x.fdi === STATE.selectedFdi) || activeTeethList()[0];
     promptText.textContent = `Tooth ${cur.fdi} — ${cur.name} (FDI Quadrant ${cur.q})`;
     fb.className = 'feedback-line info';
     fb.textContent = `● ${cur.note} — tap any tooth on the X-ray to explore`;

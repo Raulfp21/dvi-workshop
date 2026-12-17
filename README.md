@@ -1,6 +1,6 @@
 # Forensic DVI Workshop — Updated Lightweight GitHub Pages Package
 
-All clinical text, case packets, odontogram codes, AM records, Willems/PTR formulas, coordinates, and faculty PINs (`F101`–`F110`, Coordinator `2026`) are preserved verbatim.
+All clinical text, case packets, odontogram codes, AM records, Willems/PTR formulas, coordinates, and faculty PINs (`F101`–`F114` for the 14 stations, Coordinator `2026`) are preserved verbatim.
 
 ## What's New in This Update
 - **Sequential 8-Step Practice (`trainer.html`):**
@@ -14,6 +14,6 @@ All clinical text, case packets, odontogram codes, AM records, Willems/PTR formu
   8. **Pubic Symphysis Express** — Articular Face & 4 Margins, 6-phase slider, Tap-the-Region (≥ 4/5) + 3 OSPE spotters (≥ 2/3)
 - **Live Workshop (`workshop.html` Tab 2):** Added **"Mark remaining intact teeth as vig"** button with 1-click Undo.
 - **Locking, Faculty Override & Exit Guard (`assets/js/dvi-guard.js`):**
-  - Live Workshop and standalone `pubic.html` / `hip-xray.html` stay locked on `index.html` and direct URLs until Practice is 100% complete or unlocked via Faculty PIN (`F101`–`F110` or `2026`).
-  - Browser reload/close (`beforeunload`) + Android back-swipe (`popstate`) confirmation warnings.
+  - Live Workshop and standalone `pubic.html` / `hip-xray.html` stay locked on `index.html` and direct URLs (express mode skips the lock only when embedded inside `trainer.html`) until Practice is 100% complete or unlocked via Faculty PIN (`F101`–`F114` or `2026`).
+  - Browser reload/close (`beforeunload`) + Android back-swipe (`popstate`) confirmation warnings, switched off automatically once Practice is complete.
   - Unified `localStorage` progress store (`dvi26_progress_v1`) with a ready `DVI_SUPABASE_SYNC` hook for Supabase integration.

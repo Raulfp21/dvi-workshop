@@ -1,1 +1,1 @@
-Drop PM radiographs here: t01.jpg ... t10.jpg
+Drop 24 DVI OPGs here: opg01.jpg ... opg12.jpg (Session 1) and opg13.jpg ... opg24.jpg (Session 2)

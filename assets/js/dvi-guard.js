@@ -1,9 +1,11 @@
-/* Forensic DVI Workshop — Shared Progress Store, Sequential Lock, Faculty Override & Exit Guard
-   Supabase-ready: plug SUPABASE_URL + SUPABASE_ANON_KEY into window.DVI_SUPABASE_SYNC tomorrow. */
+/* Forensic DVI Workshop — Shared Progress Store, Sequential Lock, Faculty Override & Exit Guard */
 (function(global){
   const STORAGE_KEY = 'dvi26_progress_v1';
   const STEPS = ['learn', 'test', 'dvi', 'surf3d', 'pink', 'hipxray', 'bridge', 'pubic'];
-  const FACULTY_PINS = ['F101','F102','F103','F104','F105','F106','F107','F108','F109','F110','2026'];
+  const FACULTY_PINS = [
+    'F101','F102','F103','F104','F105','F106','F107',
+    'F108','F109','F110','F111','F112','F113','F114','2026'
+  ];
 
   function defaultState(){
     return {
@@ -52,11 +54,7 @@
     cur.completed[step] = true;
     if(scoreMeta !== undefined) cur.scores[step] = scoreMeta;
     const idx = STEPS.indexOf(step);
-    if(idx >= 0 && idx < STEPS.length - 1){
-      cur.lastStep = STEPS[idx + 1];
-    }else{
-      cur.lastStep = step;
-    }
+    cur.lastStep = (idx >= 0 && idx < STEPS.length - 1) ? STEPS[idx + 1] : step;
     return saveProgress(cur);
   }
 
@@ -84,9 +82,9 @@
     const p = String(pin || '').trim().toUpperCase();
     if(FACULTY_PINS.includes(p)){
       saveProgress({ facultyMode: true, facultyPin: p });
-      return { ok: true, pin: p, role: p === '2026' ? 'Coordinator' : 'Table Faculty' };
+      return { ok: true, pin: p, role: p === '2026' ? 'Coordinator' : 'Station Faculty' };
     }
-    return { ok: false, error: 'Invalid PIN. Use Table PIN (F101–F110) or Coordinator PIN (2026).' };
+    return { ok: false, error: 'Invalid PIN.' };
   }
 
   function exitFacultyMode(){
@@ -99,7 +97,7 @@
     return fresh;
   }
 
-  /* ===== Direct-URL Lock Overlay ===== */
+  /* ===== Direct-URL Lock Overlay (Zero PIN format hints) ===== */
   function mountLockOverlay(opts){
     if(isPracticeComplete()) return false;
     const modName = (opts && opts.moduleName) || 'This Module';
@@ -115,7 +113,7 @@
         <div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#f59e0b;margin-bottom:4px">Practice Prerequisite Required</div>
         <h2 style="margin:0 0 8px;font-size:20px;color:#fff">${modName} is Locked</h2>
         <p style="margin:0 0 14px;font-size:13.5px;color:#94a3b8;line-height:1.5">
-          Complete all <b>${total} Practice steps</b> first (currently <b>${done} / ${total}</b> completed) to unlock the Live Workshop and standalone reference labs.
+          Complete all <b>${total} Practice steps</b> first (currently <b>${done} / ${total}</b> completed) to unlock this module.
         </p>
         <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
           <a href="trainer.html" style="display:block;text-decoration:none;background:#2563eb;color:#fff;font-weight:750;padding:11px 16px;border-radius:10px;font-size:14px">
@@ -126,9 +124,9 @@
           </a>
         </div>
         <div style="border-top:1px solid rgba(148,178,214,.18);padding-top:14px;text-align:left">
-          <div style="font-size:12px;font-weight:750;color:#5eead4;margin-bottom:6px">🔑 Faculty Override Unlock</div>
+          <div style="font-size:12px;font-weight:750;color:#5eead4;margin-bottom:6px">Authorized Override</div>
           <div style="display:flex;gap:8px">
-            <input id="dviLockPin" type="password" inputmode="text" placeholder="Faculty PIN (F101–F110 or 2026)" style="flex:1;padding:9px 11px;border-radius:8px;border:1px solid rgba(148,178,214,.3);background:#0b131e;color:#fff;font-size:13px">
+            <input id="dviLockPin" type="password" inputmode="text" autocomplete="off" placeholder="Enter PIN" style="flex:1;padding:9px 11px;border-radius:8px;border:1px solid rgba(148,178,214,.3);background:#0b131e;color:#fff;font-size:13px">
             <button id="dviLockBtn" style="padding:9px 14px;border-radius:8px;border:none;background:#0d9488;color:#fff;font-weight:750;font-size:13px;cursor:pointer">Unlock</button>
           </div>
           <div id="dviLockErr" style="color:#f87171;font-size:12px;margin-top:6px;min-height:16px"></div>
@@ -160,11 +158,10 @@
   function installExitGuard(opts){
     const label = (opts && opts.label) || 'this module';
     global.addEventListener('beforeunload', function(e){
-      if(bypassExitOnce) return;
+      if(bypassExitOnce || isPracticeComplete()) return;
       e.preventDefault();
       e.returnValue = '';
     });
-
     try{ history.pushState({ dviGuard: true }, '', location.href); }catch(e){}
 
     let modalEl = null;
@@ -196,10 +193,17 @@
       };
     }
 
-    global.addEventListener('popstate', function(){
+    function onPop(){
       if(bypassExitOnce) return;
+      if(isPracticeComplete()){
+        /* Practice finished: stop trapping back-swipe and step past the guard entry */
+        global.removeEventListener('popstate', onPop);
+        history.back();
+        return;
+      }
       showLeaveModal();
-    });
+    }
+    global.addEventListener('popstate', onPop);
   }
 
   global.DVI_GUARD = {

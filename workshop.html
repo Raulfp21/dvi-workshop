@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Forensic Odontology Workshop – DVI &amp; Age Assessment (10 Tables)</title>
+<title>Forensic Odontology Workshop – DVI &amp; Age Assessment (2 Sessions · 14 Stations)</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦷</text></svg>">
 <style>
 :root{
@@ -38,7 +38,7 @@ nav{display:flex;gap:4px;overflow-x:auto;padding:8px 16px 0;border-bottom:1px so
 .tb.b.a{background:var(--blb);color:var(--bla);border-color:var(--bl)}
 .tb.t.a{background:var(--tlb);color:var(--tla);border-color:var(--tl)}
 .tb:disabled{opacity:.48;cursor:not-allowed}
-main{padding:16px;max-width:1120px;margin:0 auto}
+main{padding:16px;max-width:1140px;margin:0 auto}
 .hd{background:var(--pkb);color:var(--pka);border-left:5px solid var(--pk);padding:10px 14px;margin:0 0 14px;border-radius:4px;font-size:17px}
 .hd.y{background:var(--ylb);color:var(--yla);border-color:var(--yl)}
 .hd.b{background:var(--blb);color:var(--bla);border-color:var(--bl)}
@@ -66,15 +66,14 @@ textarea{width:100%;font-size:13px}
 table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}
 td,th{border:1px solid var(--bd);padding:5px 7px;text-align:left;vertical-align:top}
 th{background:var(--card)}
-.vw{overflow:auto;border:1px solid var(--bd);border-radius:6px;background:#0b0b0b;max-height:360px;position:relative}
+.vw{overflow:auto;border:1px solid var(--bd);border-radius:6px;background:#0b0b0b;max-height:380px;position:relative}
 .vw-stage{position:relative;display:inline-block;min-width:100%}
 .vw-stage img,.vw-stage svg{display:block;width:100%;user-select:none}
 .cal-overlay{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;z-index:3;touch-action:none}
-#ins{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;z-index:30}
-#ins>div{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:16px;max-width:1000px;width:100%}
 .export-ta{display:none;font:12px monospace;margin-top:8px}
 .pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .stage-tbl select{width:100%;min-width:64px}
+.arch-lbl{font-size:12px;font-weight:700;color:var(--mu);margin:6px 0 2px;display:flex;justify-content:space-between}
 @media print{header,nav,.no-print{display:none!important}main{max-width:none;padding:0}}
 </style>
 </head>
@@ -82,256 +81,74 @@ th{background:var(--card)}
 <header>
   <div>
     <h1>Forensic Odontology Workshop <span id="hdrBadge"></span></h1>
-    <small>DVI (INTERPOL Section 600 Pink &amp; Yellow Forms) &middot; Mixed &amp; Adult Dental Age Assessment &middot; 10-Table Edition</small>
+    <small>DVI (INTERPOL Section 600 Full 32-Tooth Pink &amp; Yellow Forms) &middot; Mixed/Adolescent &amp; Adult Dental Age Assessment</small>
   </div>
   <span class="no-print">
-    <button class="btn g" onclick="insOpen()">Faculty Panel</button>
+    <button class="btn g" onclick="goPortal()">← Portal</button>
   </span>
 </header>
 <nav id="nav" class="no-print"></nav>
 <main id="app"></main>
-<div id="ins"><div id="insb"></div></div>
 
 <script src="assets/js/dvi-guard.js"></script>
+<script src="assets/js/roster.js"></script>
+<script src="assets/js/workshop-data.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const {UP,LOW,ALL32,MOL32,CODES,COL,GR,fdiName,SURF,STATIONS,getStationCase,getSessionAmPool,MIX_TEETH,STAGES,calcWillems,PTR_COEF,stateKey,loadStationState,scoreAll32,makeCsv} = DVI_DATA;
 
-/* ================= URL TABLE LOCKING ================= */
-const URLP=new URLSearchParams(location.search);
-const RAW_T=parseInt(URLP.get('table'),10);
-const LOCKED_TABLE=(RAW_T>=1&&RAW_T<=10)?(RAW_T-1):null;
-const TABLE_TOKEN=URLP.get('token')||'';
+/* ================= URL LOCKING (?session=1&station=1&group=A) ================= */
+const URLP = new URLSearchParams(location.search);
+const RAW_SESS = parseInt(URLP.get('session'),10);
+const RAW_ST = parseInt(URLP.get('station') || URLP.get('table'),10);
+const RAW_GRP = (URLP.get('group') || '').toUpperCase();
+const LOCKED_SESS = (RAW_SESS===1||RAW_SESS===2) ? RAW_SESS : null;
+const LOCKED_ST = (RAW_ST>=1&&RAW_ST<=14) ? RAW_ST : null;
+const LOCKED_GRP = ['A','B','C'].includes(RAW_GRP) ? RAW_GRP : null;
 
-/* ================= DENTAL CONSTANTS ================= */
-const LOW=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
-const UP=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28];
-const MOL=[36,37,46,47];
-const CODES={
-  mis:['Missing ante-mortem (healed socket)',0],
-  pmo:['Missing post-mortem (open socket)',0],
-  pex:['Post-mortem extraction (DNA)',0],
-  tcf:['Tooth-coloured filling',1],
-  crp:['Porcelain/ceramic/zirconia crown',1],
-  ven:['Veneer',1],
-  amf:['Amalgam filling',2],
-  crm:['Metallic/gold crown',2],
-  rct:['Root canal treatment',2],
-  imp:['Implant',2],
-  car:['Caries',3],
-  frx:['Crown/root fracture',3],
-  ano:['Anomaly/impaction',3],
-  vig:['Virgin, intact',4]
-};
-const COL=['#111827','#2563EB','#DC2626','#16A34A','#9ca3af'];
-const GR=[[0,'Black · missing'],[1,'Blue · tooth-coloured'],[2,'Red · metallic/endo'],[3,'Green · pathology'],[4,'Unmarked · sound']];
-const TOOTHN={1:'Central Incisor',2:'Lateral Incisor',3:'Canine',4:'First Premolar',5:'Second Premolar',6:'First Molar',7:'Second Molar',8:'Third Molar'};
-const FDIQ={1:'Upper Right',2:'Upper Left',3:'Lower Left',4:'Lower Right'};
-const fdiName=t=>FDIQ[String(t)[0]]+' '+TOOTHN[String(t)[1]];
-const SURF={M:'Mesial — toward midline',O:'Occlusal / incisal — biting surface',D:'Distal — away from midline',V:'Vestibular — cheek side',L:'Lingual — tongue side'};
-
-function parseChart(s){
-  const o={};
-  LOW.forEach(t=>o[t]={c:['vig'],s:[]});
-  s.split(';').filter(Boolean).forEach(p=>{
-    const[a,b,c]=p.trim().split(' ');
-    o[a]={c:b.split('+'),s:c?c.split(''):[]};
-  });
-  return o;
-}
-
-/* ================= 10 TABLE PACKETS (PM + MIXED AGE + ADULT AGE) ================= */
-/* Replace pmDesc, chartStr, true ages, and notes below to match your real workshop radiographs */
-const TABLES=[
-  {n:0,label:'Table 01',pmId:'PM-91-001',facPin:'F101',
-   pmDesc:'Intact charred mandible recovered from Seat 4A. Tooth 36 shows a large radiopaque metallic (amalgam) restoration involving mesial, occlusal, and distal surfaces. Both mandibular third molars (38, 48) are absent with fully remodelled/healed alveolar bone. All remaining lower teeth are present and unrestored.',
-   chartStr:'36 amf MOD;38 mis;48 mis',dna:46,am:'AM-04',
-   mixed:{id:'AGE-M01',sex:'M',trueAge:8.5,tol:1.2,hint:'Lower central/lateral incisors erupted; 36 root complete; 37 crown complete (Stage D).',
-          key:{31:'H',32:'G',33:'E',34:'D',35:'D',36:'G',37:'D'}},
-   adult:{id:'AGE-A01',trueAge:38.4,tol:5,rdt:3.10,hint:'Moderate root-dentin translucency (~3.1 mm); secondary dentin narrowing pulp chamber.'}},
-  {n:1,label:'Table 02',pmId:'PM-91-002',facPin:'F102',
-   pmDesc:'Charred mandible with intact alveolar arch. Tooth 36 exhibits radiopaque endodontic obturation in both roots covered by a full-coverage porcelain/ceramic crown. Tooth 47 has an occlusal tooth-coloured composite restoration. Teeth 38 and 48 are missing ante-mortem (healed sockets). All other lower teeth are virgin.',
-   chartStr:'36 rct+crp;47 tcf O;38 mis;48 mis',dna:46,am:'AM-09',
-   mixed:{id:'AGE-M02',sex:'F',trueAge:9.4,tol:1.2,hint:'Mandibular canine root ~1/2 formed (Stage F); premolar crowns complete with early root.',
-          key:{31:'H',32:'H',33:'F',34:'E',35:'E',36:'H',37:'E'}},
-   adult:{id:'AGE-A02',trueAge:52.0,tol:5,rdt:5.20,hint:'Pronounced apical translucency (~5.2 mm) with moderate occlusal attrition.'}},
-  {n:2,label:'Table 03',pmId:'PM-91-003',facPin:'F103',
-   pmDesc:'Mandible from young adult remains. Bilateral second premolars (35, 45) are absent with healed, closed orthodontic extraction spaces. Both third molars (38, 48) are mesioangularly impacted within bone. All other mandibular teeth are present, sound, and unrestored.',
-   chartStr:'35 mis;45 mis;38 ano;48 ano',dna:36,am:'AM-05',
-   mixed:{id:'AGE-M03',sex:'M',trueAge:7.3,tol:1.2,hint:'First permanent molars erupted; premolars in crown completion; 37 early crown (Stage C).',
-          key:{31:'G',32:'F',33:'D',34:'D',35:'C',36:'F',37:'C'}},
-   adult:{id:'AGE-A03',trueAge:25.8,tol:5,rdt:1.15,hint:'Minimal apical translucency (~1.15 mm); wide pulp chamber; third molars recently developed.'}},
-  {n:3,label:'Table 04',pmId:'PM-91-004',facPin:'F104',
-   pmDesc:'Older adult mandible with marked bilateral posterior ridge resorption. All premolars and molars on both sides (34–38 and 44–48) are missing ante-mortem with completely healed bone. Anterior six teeth (43–33) are present, intact, and unrestored.',
-   chartStr:'34 mis;35 mis;36 mis;37 mis;38 mis;44 mis;45 mis;46 mis;47 mis;48 mis',dna:33,am:'AM-07',
-   mixed:{id:'AGE-M04',sex:'F',trueAge:10.6,tol:1.2,hint:'Premolars root >1/2 formed; second molar root bifurcation clear (Stage F).',
-          key:{31:'H',32:'H',33:'G',34:'F',35:'F',36:'H',37:'F'}},
-   adult:{id:'AGE-A04',trueAge:62.3,tol:5,rdt:6.80,hint:'Extensive RDT (~6.8 mm), marked pulp recession, posterior edentulism.'}},
-  {n:4,label:'Table 05',pmId:'PM-91-005',facPin:'F105',
-   pmDesc:'Intact mandible. OPG confirms a threaded metallic dental implant replacing tooth 46. Tooth 36 shows a discrete occlusal amalgam filling. All remaining mandibular teeth are present and virgin.',
-   chartStr:'46 imp;36 amf O',dna:37,am:'AM-01',
-   mixed:{id:'AGE-M05',sex:'M',trueAge:11.5,tol:1.2,hint:'Canine and first premolar apices nearing closure (Stage G); 37 roots 2/3 formed.',
-          key:{31:'H',32:'H',33:'G',34:'G',35:'F',36:'H',37:'F'}},
-   adult:{id:'AGE-A05',trueAge:44.6,tol:5,rdt:4.05,hint:'Intermediate RDT (~4.05 mm); moderate secondary dentin deposition.'}},
-  {n:5,label:'Table 06',pmId:'PM-91-006',facPin:'F106',
-   pmDesc:'Charred mandible with heat-induced incisal/crown fractures on both mandibular central incisors (31, 41). No dental restorations or missing teeth are present anywhere in the lower arch; all other teeth are sound and virgin.',
-   chartStr:'31 frx;41 frx',dna:46,am:'AM-08',
-   mixed:{id:'AGE-M06',sex:'F',trueAge:6.6,tol:1.2,hint:'Early mixed dentition; 36 erupting with root 1/2 formed; 37 crown ~1/2 formed.',
-          key:{31:'F',32:'E',33:'D',34:'C',35:'C',36:'F',37:'C'}},
-   adult:{id:'AGE-A06',trueAge:33.9,tol:5,rdt:2.40,hint:'Mild RDT (~2.40 mm); intact pulp horns with slight narrowing.'}},
-  {n:6,label:'Table 07',pmId:'PM-91-007',facPin:'F107',
-   pmDesc:'Intact mandible. Tooth 37 carries a full metallic/gold crown visible clinically and strongly radiopaque on OPG. Tooth 46 has completed root-canal treatment. All remaining lower teeth are intact and unrestored.',
-   chartStr:'37 crm;46 rct',dna:36,am:'AM-06',
-   mixed:{id:'AGE-M07',sex:'M',trueAge:9.8,tol:1.2,hint:'Lateral incisors closed; premolar roots ~1/2 length; 37 early root formation.',
-          key:{31:'H',32:'H',33:'F',34:'F',35:'E',36:'H',37:'E'}},
-   adult:{id:'AGE-A07',trueAge:56.2,tol:5,rdt:5.85,hint:'Advanced RDT (~5.85 mm) with narrow root canals.'}},
-  {n:7,label:'Table 08',pmId:'PM-91-008',facPin:'F108',
-   pmDesc:'Complete mandibular arch with all 16 permanent teeth present in occlusion. No restorations, caries, fractures, or anomalies are seen clinically or on the OPG. All 16 teeth are virgin.',
-   chartStr:'',dna:46,am:'AM-10',
-   mixed:{id:'AGE-M08',sex:'F',trueAge:8.1,tol:1.2,hint:'Central incisors closed; canine crown complete with initial root; 37 Stage D.',
-          key:{31:'H',32:'G',33:'E',34:'E',35:'D',36:'G',37:'D'}},
-   adult:{id:'AGE-A08',trueAge:28.7,tol:5,rdt:1.60,hint:'Early adult dentition; RDT ~1.60 mm; minimal attrition.'}},
-  {n:8,label:'Table 09',pmId:'PM-91-009',facPin:'F109',
-   pmDesc:'Charred mandible. Tooth 48 is absent with a sharp-edged, empty, unhealed socket indicating post-mortem loss. Tooth 36 has a tooth-coloured composite filling on the mesial and occlusal surfaces. All other lower teeth are virgin.',
-   chartStr:'48 pmo;36 tcf MO',dna:46,am:'AM-03',
-   mixed:{id:'AGE-M09',sex:'M',trueAge:12.4,tol:1.2,hint:'Premolars closed or nearly closed (G/H); 37 apex open with parallel walls (Stage G).',
-          key:{31:'H',32:'H',33:'H',34:'G',35:'G',36:'H',37:'G'}},
-   adult:{id:'AGE-A09',trueAge:47.5,tol:5,rdt:4.50,hint:'RDT ~4.50 mm; noticeable coronal pulp reduction.'}},
-  {n:9,label:'Table 10',pmId:'PM-91-010',facPin:'F110',
-   pmDesc:'Intact mandible. Tooth 36 is restored with a full-coverage porcelain/zirconia crown (no root-canal filling). Tooth 44 is missing ante-mortem with a healed socket. All remaining lower teeth are sound and unrestored.',
-   chartStr:'36 crp;44 mis',dna:46,am:'none',
-   mixed:{id:'AGE-M10',sex:'F',trueAge:11.2,tol:1.2,hint:'Canine and first premolar Stage G; second premolar & second molar Stage F–G.',
-          key:{31:'H',32:'H',33:'G',34:'G',35:'F',36:'H',37:'G'}},
-   adult:{id:'AGE-A10',trueAge:42.0,tol:5,rdt:3.65,hint:'RDT ~3.65 mm; moderate pulp chamber constriction.'}}
-];
-TABLES.forEach(t=>{t.tr=parseChart(t.chartStr)});
-
-/* ================= 10 ANTE-MORTEM (AM) DATA + RADIOGRAPHS ================= */
-const AM=[
-  {id:'AM-01',age:45,sex:'M',lastDate:'2023-08-14',info:'Hotel manager. Implant placed in 2019.',chartStr:'46 imp;36 amf O',summary:'46 imp; 36 amf O; rest vig'},
-  {id:'AM-02',age:41,sex:'M',lastDate:'2022-03-10',info:'Engineer. Two posterior amalgams on record.',chartStr:'36 amf MO;46 amf O',summary:'36 amf MO; 46 amf O; rest vig'},
-  {id:'AM-03',age:48,sex:'M',lastDate:'2024-01-22',info:'Shopkeeper. Composite restoration in 2022.',chartStr:'36 tcf MO',summary:'36 tcf MO; rest vig (48 erupted)'},
-  {id:'AM-04',age:39,sex:'F',lastDate:'2021-11-05',info:'Teacher. Amalgam placed 2015; wisdom teeth extracted.',chartStr:'36 amf MOD;38 mis;48 mis',summary:'36 amf MOD; 38 mis; 48 mis; rest vig'},
-  {id:'AM-05',age:25,sex:'M',lastDate:'2023-05-19',info:'Student. Orthodontic premolar extractions; impacted 38/48.',chartStr:'35 mis;45 mis;38 ano;48 ano',summary:'35 mis; 45 mis; 38 ano; 48 ano; rest vig'},
-  {id:'AM-06',age:55,sex:'M',lastDate:'2022-09-30',info:'Retired clerk. Gold crown on 37, RCT on 46.',chartStr:'37 crm;46 rct',summary:'37 crm; 46 rct; rest vig'},
-  {id:'AM-07',age:64,sex:'M',lastDate:'2020-07-12',info:'Farmer. Bilateral posterior edentulism.',chartStr:'34 mis;35 mis;36 mis;37 mis;38 mis;44 mis;45 mis;46 mis;47 mis;48 mis',summary:'34–38 mis; 44–48 mis; 33–43 vig'},
-  {id:'AM-08',age:33,sex:'F',lastDate:'2024-04-02',info:'Nurse. Routine check-up; no restorations on file.',chartStr:'',summary:'All 16 vig (31, 41 intact ante-mortem)'},
-  {id:'AM-09',age:53,sex:'M',lastDate:'2023-02-18',info:'Contractor. Root canal and porcelain crown on 36.',chartStr:'36 rct+crp;47 tcf O;38 mis;48 mis',summary:'36 rct+crp; 47 tcf O; 38 mis; 48 mis; rest vig'},
-  {id:'AM-10',age:28,sex:'F',lastDate:'2024-06-11',info:'Software developer. Zero dental restorations.',chartStr:'',summary:'All 16 vig (no restorations)'}
-];
-AM.forEach(a=>{a.tr=parseChart(a.chartStr)});
-
-/* ================= WILLEMS (2001) LOOKUP TABLE (YEARS) FOR 7 MANDIBULAR TEETH ================= */
-const MIX_TEETH=[31,32,33,34,35,36,37];
-const STAGES=['','A','B','C','D','E','F','G','H'];
-const WILLEMS={
-  M:{
-    31:{C:1.68,D:1.49,E:1.50,F:1.86,G:2.07,H:2.19},
-    32:{C:0.55,D:0.63,E:0.74,F:1.08,G:1.32,H:1.64},
-    33:{C:0.00,D:0.04,E:0.31,F:0.47,G:1.09,H:1.90},
-    34:{A:0.15,B:0.56,C:0.75,D:1.11,E:1.48,F:1.83,G:2.33,H:2.73},
-    35:{A:0.08,B:0.05,C:0.12,D:0.27,E:0.33,F:0.45,G:0.40,H:1.15},
-    36:{C:0.00,D:0.69,E:1.14,F:1.60,G:1.95,H:2.15},
-    37:{A:0.18,B:0.48,C:0.71,D:0.80,E:1.31,F:2.00,G:2.48,H:4.17}
-  },
-  F:{
-    31:{C:1.83,D:2.19,E:2.34,F:2.82,G:3.19,H:3.14},
-    32:{C:0.00,D:0.29,E:0.32,F:0.49,G:0.79,H:0.70},
-    33:{C:0.60,D:0.54,E:0.62,F:1.08,G:1.72,H:2.00},
-    34:{A:-0.95,B:-0.15,C:0.16,D:0.41,E:0.60,F:1.27,G:1.58,H:2.19},
-    35:{A:-0.19,B:0.01,C:0.27,D:0.17,E:0.35,F:0.35,G:0.55,H:1.51},
-    36:{C:0.14,D:0.62,E:0.90,F:1.56,G:1.82,H:2.21},
-    37:{A:0.14,B:0.11,C:0.21,D:0.32,E:0.66,F:1.28,G:2.09,H:4.04}
-  }
-};
-function calcWillems(sex,stMap){
-  const tbl=WILLEMS[sex||'M'];let sum=0,cnt=0;
-  MIX_TEETH.forEach(t=>{const g=stMap[t];if(g&&tbl[t][g]!==undefined){sum+=tbl[t][g];cnt++}});
-  return cnt===7?sum:null;
-}
-
-/* ================= STATE & STORAGE ================= */
-let ST=null,tab=0,cur=null,msg='',a2=false,selN=LOCKED_TABLE??0;
-let RAD_PM={},RAD_AM={},RAD_MIX={},RAD_ADULT={};
-let V_PM={b:100,c:100,z:100,i:false},V_AM={b:100,c:100,z:100,i:false,idx:0};
-let V_MIX={b:100,c:100,z:100,i:false},V_AD={b:100,c:100,z:100,i:false};
-let POLY={mode:null}; /* 'tooth' | 'pulp' | null */
-const PTR_COEF={
-  LI:{name:'Lateral Incisor (LI)',a:60.703,b:-184.286,se:12.28},
-  C:{name:'Canine (C)',a:64.413,b:-195.265,se:10.76},
-  PM1:{name:'First Premolar (PM1)',a:58.441,b:-169.436,se:12.45}
-};
+let ST=null, tab=0, cur=null, msg='', LAST_VIG_FILL=[];
+let selSess=LOCKED_SESS??1, selSt=LOCKED_ST??1, selGrp=LOCKED_GRP??'A', selStream='Medical';
+let RAD_PM={}, RAD_AM={}, RAD_MIX={}, RAD_ADULT={};
+let V_PM={b:100,c:100,z:100,i:false}, V_AM={b:100,c:100,z:100,i:false,idx:0};
+let V_MIX={b:100,c:100,z:100,i:false}, V_AD={b:100,c:100,z:100,i:false};
+let POLY={mode:null};
 const SAMPLE_RVG='assets/img/sample_rvg.jpg';
-let insRole=null,insScope=null;
 
-const fresh=n=>({
-  n,name:'',roll:'',
-  pmMeta:{material:'Intact mandible',condition:'Charred / fire-exposed',images:'Digital radiograph + photos',dentition:'Permanent',notes:''},
-  chart:{},dna:null,dnaErr:0,
-  am:undefined,verdict:'',amNotes:'',dviDone:false,
-  mix:{sex:TABLES[n].mixed.sex,stages:{},estAge:'',rangeLo:'',rangeHi:'',notes:'',done:false},
-  adult:{tooth:'C',toothArea:'',pulpArea:'',ptr:'',estAge:'',rangeLo:'',rangeHi:'',notes:'',done:false,polyT:[],polyP:[]},
-  fac:{signed:false,name:'',remarks:''},
-  updatedAt:0
-});
-
-const ld=n=>{try{const v=localStorage.getItem('dvi26w-t'+n);if(v)return Object.assign(fresh(n),JSON.parse(v))}catch(e){}return fresh(n)};
-const sv=()=>{
+function sv(){
   if(!ST)return;
   ST.updatedAt=Date.now();
-  try{localStorage.setItem('dvi26w-t'+ST.n,JSON.stringify(ST))}catch(e){}
-  if(location.protocol.startsWith('http')){
-    fetch('/api/table/'+(ST.n+1)+'/progress',{
-      method:'POST',headers:{'Content-Type':'application/json','X-Table-Token':TABLE_TOKEN},
-      body:JSON.stringify({state:ST,score:scoreAll(ST)})
-    }).catch(()=>{});
+  try{localStorage.setItem(stateKey(ST.session,ST.station,ST.group),JSON.stringify(ST))}catch(e){}
+  if(window.DVI_SUPABASE_WORKSHOP_SYNC){
+    try{window.DVI_SUPABASE_WORKSHOP_SYNC(ST, scoreAll32(ST))}catch(e){}
   }
-};
-
-/* ================= SCORING ================= */
-const same=(a,b)=>[...a.c].sort().join()==[...b.c].sort().join()&&(!b.s.length||[...a.s].sort().join()==[...b.s].sort().join());
-function scoreAll(s){
-  const t=TABLES[s.n];
-  let ok=0;LOW.forEach(k=>{if(s.chart[k]&&same(s.chart[k],t.tr[k]))ok++});
-  const ch=Math.round(ok/16*100);
-  let dn=0;
-  if(s.dna!=null){
-    const vm=LOW.some(k=>MOL.includes(k)&&t.tr[k].c[0]=='vig');
-    dn=t.tr[s.dna].c[0]=='vig'?(MOL.includes(s.dna)||!vm?1:.5):0;
-    if(s.dnaErr)dn=Math.max(0,dn-.5);
-  }
-  const id=s.am===t.am;
-  const mAge=parseFloat(s.mix.estAge);
-  const mErr=isNaN(mAge)?null:Math.abs(mAge-t.mixed.trueAge);
-  const mPts=mErr==null?0:mErr<=t.mixed.tol?15:mErr<=2.5?8:0;
-  const aAge=parseFloat(s.adult.estAge);
-  const aErr=isNaN(aAge)?null:Math.abs(aAge-t.adult.trueAge);
-  const aPts=aErr==null?0:aErr<=t.adult.tol?15:aErr<=10?8:0;
-  const dviPts=Math.round(ch*.35+dn*15+(id?20:0));
-  return{ch,dn,id,mErr,mPts,aErr,aPts,dviPts,tot:dviPts+mPts+aPts};
 }
+function goPortal(){ if(window.DVI_GUARD)DVI_GUARD.allowExitOnce(); location.href='index.html'; }
 
-/* ================= NAVIGATION (6 TABS) ================= */
+/* ================= NAVIGATION (6 TABS — BOTH AGE TABS UNLOCK TOGETHER AFTER DVI) ================= */
 const TABS=[
   {l:'1 Station login',cls:''},
-  {l:'2 Pink form · OPG & odontogram',cls:''},
+  {l:'2 Pink form · 32-tooth OPG',cls:''},
   {l:'3 DNA sampling',cls:''},
-  {l:'4 Yellow · 10 AM match',cls:'y'},
-  {l:'5 Age · Mixed dentition',cls:'b'},
-  {l:'6 Age · Adult',cls:'t'}
+  {l:'4 Yellow · 12 AM match',cls:'y'},
+  {l:'5 Age · Mixed / Adolescent',cls:'b'},
+  {l:'6 Age · Adult (PTR)',cls:'t'}
 ];
 const okT=i=>[
   true,
   !!ST,
-  !!(ST&&LOW.every(k=>ST.chart[k])),
-  !!(ST&&ST.dna!=null),
-  !!ST,
-  !!(ST&&ST.mix.done)
+  !!(ST && ALL32.every(k=>ST.chart[k])),
+  !!(ST && ST.dna!=null),
+  !!(ST && ST.dviDone),
+  !!(ST && ST.dviDone)
 ][i];
 
 function nav(){
-  $('#hdrBadge').innerHTML=ST
-    ?`<span class="badge">${TABLES[ST.n].label} &middot; ${TABLES[ST.n].pmId}</span> ${ST.fac.signed?'<span class="badge ok">Faculty Verified</span>':''}`
-    :(LOCKED_TABLE!=null?`<span class="badge">${TABLES[LOCKED_TABLE].label} (Locked)</span>`:'');
+  if(ST){
+    const dc=getStationCase(ST.session,ST.station,ST.group);
+    $('#hdrBadge').innerHTML=`<span class="badge">S${ST.session} &middot; St ${String(ST.station).padStart(2,'0')} &middot; Grp ${ST.group} (${dc.pmId})</span> ${ST.fac.signed?'<span class="badge ok">Verified</span>':''}`;
+  }else{
+    $('#hdrBadge').innerHTML=(LOCKED_ST!=null)?`<span class="badge">Session ${selSess} &middot; Station ${String(LOCKED_ST).padStart(2,'0')}</span>`:'';
+  }
   $('#nav').innerHTML=TABS.map((x,i)=>`<button class="tb ${x.cls} ${i==tab?'a':''}" ${okT(i)?'':'disabled'} onclick="go(${i})">${okT(i)?'':'🔒 '}${x.l}</button>`).join('');
 }
 function go(i){tab=i;msg='';POLY={mode:null};render()}
@@ -364,48 +181,45 @@ function odo(list,ck){
   }).join('')+`<path d="M${n*26+4} 0V100" stroke="var(--bd)" stroke-dasharray="3"/></svg></div>`;
 }
 
-function svgDentalRad(title,chartObj,tag){
+function svgDentalRad32(title,chartObj,tag){
   const f={amf:'#ffffff',crm:'#ffffff',imp:'#ffffff',rct:'#f3f4f6',crp:'#e5e7eb',ven:'#d1d5db',tcf:'#d1d5db',car:'#4b5563',frx:'#374151',ano:'#6b7280',vig:'#9ca3af'};
-  return`<svg viewBox="0 0 640 225" style="width:100%;display:block;background:#0b0b0b">
-    <text x="12" y="20" fill="#9ca3af" font-size="12">${esc(title)} &middot; ${esc(tag)} (placeholder &mdash; place real JPEG in assets/ or upload)</text>`+
-    LOW.map((k,i)=>{
-      const c=chartObj[k].c;
-      if(CODES[c[0]][1]==0)return`<text x="${39+i*37}" y="178" fill="#6b7280" font-size="10" text-anchor="middle">${k}</text>`;
-      const x=24+i*37;
-      return`<rect x="${x}" y="100" width="30" height="62" rx="9" fill="#3f3f46"/>
-        <rect x="${x}" y="58" width="30" height="44" rx="6" fill="${f[c[c.length-1]]}"/>
-        ${c.includes('rct')?`<rect x="${x+13}" y="104" width="4" height="52" fill="#fff"/>`:''}
-        ${c.includes('imp')?`<rect x="${x+10}" y="104" width="10" height="52" fill="#e5e7eb"/>`:''}
-        <text x="${x+15}" y="178" fill="#9ca3af" font-size="10" text-anchor="middle">${k}</text>`;
-    }).join('')+
-    `<rect x="24" y="196" width="100" height="6" fill="#fff"/><text x="132" y="203" fill="#fff" font-size="11">10 mm calibration marker</text>
+  const rowSvg=(arr,yCrown,yRoot,yTxt)=>arr.map((k,i)=>{
+    const c=chartObj[k].c,x=24+i*37;
+    if(CODES[c[0]][1]==0)return`<text x="${x+15}" y="${yTxt}" fill="#6b7280" font-size="9.5" text-anchor="middle">${k}</text>`;
+    return`<rect x="${x}" y="${yRoot}" width="28" height="36" rx="7" fill="#3f3f46"/>
+      <rect x="${x}" y="${yCrown}" width="28" height="28" rx="5" fill="${f[c[c.length-1]]}"/>
+      ${c.includes('rct')?`<rect x="${x+12}" y="${yRoot+2}" width="4" height="32" fill="#fff"/>`:''}
+      ${c.includes('imp')?`<rect x="${x+9}" y="${yRoot+2}" width="10" height="32" fill="#e5e7eb"/>`:''}
+      <text x="${x+14}" y="${yTxt}" fill="#9ca3af" font-size="9.5" text-anchor="middle">${k}</text>`;
+  }).join('');
+  return`<svg viewBox="0 0 640 245" style="width:100%;display:block;background:#0b0b0b">
+    <text x="12" y="18" fill="#9ca3af" font-size="11.5">${esc(title)} &middot; ${esc(tag)} (placeholder &mdash; drop real JPEG in assets/ or upload)</text>
+    ${rowSvg(UP,76,40,34)}
+    ${rowSvg(LOW,128,156,210)}
+    <rect x="24" y="224" width="100" height="5" fill="#fff"/><text x="132" y="230" fill="#fff" font-size="10.5">Full 32-tooth OPG preview</text>
   </svg>`;
 }
 
-function svgMixedRad(tbl){
-  const k=tbl.mixed.key;
-  const rootLen={A:0,B:0,C:4,D:12,E:26,F:42,G:56,H:64};
+function svgMixedRad(stObj){
+  const k=stObj.mixed.key, rootLen={A:0,B:0,C:4,D:12,E:26,F:42,G:56,H:64};
   return`<svg viewBox="0 0 640 245" style="width:100%;display:block;background:#0b0b0b">
-    <text x="12" y="20" fill="#93c5fd" font-size="12">${tbl.label} &middot; ${tbl.mixed.id} (Mixed Dentition OPG placeholder &mdash; place assets/age/t${String(tbl.n+1).padStart(2,'0')}_mixed.jpg)</text>
-    <text x="12" y="38" fill="#9ca3af" font-size="11">Left Mandibular Quadrant (31–37) schematic mineralization preview</text>`+
+    <text x="12" y="20" fill="#93c5fd" font-size="12">${stObj.label} &middot; ${stObj.mixed.id} (Mixed / Adolescent OPG placeholder)</text>
+    <text x="12" y="38" fill="#9ca3af" font-size="11">Left Mandibular Quadrant (31–37) schematic preview (3rd molar unerupted)</text>`+
     MIX_TEETH.map((t,i)=>{
       const st=k[t]||'D',rl=rootLen[st]||20,x=52+i*80;
-      return`<g>
-        <rect x="${x}" y="78" width="44" height="42" rx="10" fill="#cbd5e1"/>
+      return`<g><rect x="${x}" y="78" width="44" height="42" rx="10" fill="#cbd5e1"/>
         ${rl?`<rect x="${x+6}" y="120" width="12" height="${rl}" rx="4" fill="#64748b"/>`:''}
         ${(t>=36&&rl)?`<rect x="${x+26}" y="120" width="12" height="${rl}" rx="4" fill="#64748b"/>`:''}
         ${st==='H'?`<circle cx="${x+12}" cy="${120+rl}" r="3" fill="#e2e8f0"/>`:''}
-        <text x="${x+22}" y="68" fill="#f3f4f6" font-size="13" font-weight="bold" text-anchor="middle">${t}</text>
-      </g>`;
+        <text x="${x+22}" y="68" fill="#f3f4f6" font-size="13" font-weight="bold" text-anchor="middle">${t}</text></g>`;
     }).join('')+
-    `<text x="12" y="228" fill="#9ca3af" font-size="11">Examine crown/root formation and apical closure on the radiograph to stage teeth 31–37.</text>
-  </svg>`;
+    `<text x="12" y="228" fill="#9ca3af" font-size="11">Stage mandibular teeth 31–37 (A–H) using the dedicated age radiograph.</text></svg>`;
 }
 
-function svgAdultRad(tbl){
-  const rdtPx=Math.round(tbl.adult.rdt*12);
+function svgAdultRad(stObj){
+  const rdtPx=Math.round(stObj.adult.rdt*12);
   return`<svg viewBox="0 0 640 245" style="width:100%;display:block;background:#0b0b0b">
-    <text x="12" y="20" fill="#5eead4" font-size="12">${tbl.label} &middot; ${tbl.adult.id} (Adult Radiograph / Ground Section placeholder &mdash; assets/age/t${String(tbl.n+1).padStart(2,'0')}_adult.jpg)</text>
+    <text x="12" y="20" fill="#5eead4" font-size="12">${stObj.label} &middot; ${stObj.adult.id} (Adult Radiograph placeholder)</text>
     <g transform="translate(230,42)">
       <rect x="40" y="10" width="76" height="58" rx="14" fill="#d1d5db"/>
       <polygon points="48,68 108,68 92,168 64,168" fill="#52525b"/>
@@ -414,13 +228,9 @@ function svgAdultRad(tbl){
       <text x="130" y="72" fill="#9ca3af" font-size="11">CEJ</text>
       <text x="130" y="${168-rdtPx}" fill="#5eead4" font-size="11">Translucency boundary</text>
       <text x="130" y="170" fill="#9ca3af" font-size="11">Apex</text>
-    </g>
-    <rect x="40" y="212" width="120" height="6" fill="#fff"/>
-    <text x="170" y="219" fill="#fff" font-size="11">10 mm ruler (120 px on placeholder)</text>
-  </svg>`;
+    </g></svg>`;
 }
 
-/* ================= IMAGE HELPER WITH LOCAL ASSETS AUTO-LOAD ================= */
 function imgBox(id,dataUrl,assetPath,fallbackSvg,v,overlayHtml){
   const filt=`brightness(${v.b}%) contrast(${v.c}%) invert(${v.i?1:0})`;
   const inner=dataUrl
@@ -429,66 +239,91 @@ function imgBox(id,dataUrl,assetPath,fallbackSvg,v,overlayHtml){
   return`<div class="vw"><div id="${id}" class="vw-stage" style="filter:${filt};width:${v.z}%">${inner}${overlayHtml||''}</div></div>`;
 }
 function updV(vObj,prefix,stageId){
-  vObj.b=+$('#'+prefix+'b').value;
-  vObj.c=+$('#'+prefix+'c').value;
-  vObj.z=+$('#'+prefix+'z').value;
-  vObj.i=$('#'+prefix+'i').checked;
+  vObj.b=+$('#'+prefix+'b').value; vObj.c=+$('#'+prefix+'c').value;
+  vObj.z=+$('#'+prefix+'z').value; vObj.i=$('#'+prefix+'i').checked;
   const e=$('#'+stageId);
   if(e){e.style.filter=`brightness(${vObj.b}%) contrast(${vObj.c}%) invert(${vObj.i?1:0})`;e.style.width=vObj.z+'%'}
 }
 function upFile(e,store,key){
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();
-  r.onload=()=>{store[key]=r.result;render();if($('#ins').style.display==='flex')insb()};
+  r.onload=()=>{store[key]=r.result;render()};
   r.readAsDataURL(f);
 }
 
-/* ================= LOGIN ================= */
-function start(){
-  const n=(LOCKED_TABLE!=null)?LOCKED_TABLE:+$('#sn').value;
-  const nm=$('#nm').value.trim();
-  selN=n;
-  if(!nm){msg='Enter participant / team name before starting.';return render()}
-  const s=ld(n);s.name=nm;s.roll=$('#rl').value.trim();
-  ST=s;sv();msg='';render();
+/* ================= LOGIN & ROSTER AUTO-FILL ================= */
+function onRollInput(val){
+  const hit = window.lookupRoster ? window.lookupRoster(val) : null;
+  if(hit){
+    if($('#nm')) $('#nm').value = hit.name;
+    if($('#stm')) $('#stm').value = hit.stream || 'Medical';
+    if(!LOCKED_SESS && $('#ss')) $('#ss').value = String(hit.session);
+    if(!LOCKED_ST && $('#sn')) $('#sn').value = String(hit.station);
+    if(!LOCKED_GRP && $('#sg')) $('#sg').value = hit.group;
+  }
 }
 
-/* ================= TAB 1: STATION LOGIN & QUICK REFERENCE (NO PRACTICE) ================= */
+function start(){
+  const sess = LOCKED_SESS ?? +$('#ss').value;
+  const stNum = LOCKED_ST ?? +$('#sn').value;
+  const grp = LOCKED_GRP ?? $('#sg').value;
+  const nm = $('#nm').value.trim();
+  const rl = $('#rl').value.trim();
+  const stm = $('#stm').value;
+  selSess=sess; selSt=stNum; selGrp=grp; selStream=stm;
+  if(!nm){msg='Enter participant name before starting.';return render()}
+  const s = loadStationState(sess, stNum, grp);
+  s.name = nm; s.roll = rl; s.stream = stm;
+  ST = s; V_AM.idx = 0; sv(); msg = ''; render();
+}
+
 function t0(){
-  const n=ST?ST.n:selN;
-  const tableField=(LOCKED_TABLE!=null)
-    ?`<label>Assigned Table (Locked)<input value="${TABLES[LOCKED_TABLE].label} (${TABLES[LOCKED_TABLE].pmId})" disabled></label>`
-    :`<label>Workshop Table<select id="sn" ${ST?'disabled':''}>${TABLES.map((t,i)=>`<option value="${i}" ${i==n?'selected':''}>${t.label} (${t.pmId})</option>`).join('')}</select></label>`;
-  return`<h2 class="hd">Table Login &amp; Assigned Cases</h2>
+  const sess=ST?ST.session:selSess, stNum=ST?ST.station:selSt, grp=ST?ST.group:selGrp, stm=ST?ST.stream:selStream;
+  const dc = ST ? getStationCase(ST.session,ST.station,ST.group) : null;
+  const stObj = ST ? STATIONS[ST.station-1] : null;
+  return`<h2 class="hd">Station Login &amp; Assigned Workshop Cases</h2>
   <div class="card">
     <div class="row">
-      ${tableField}
-      <label>Participant / Team Name<input id="nm" value="${esc(ST?.name)}" placeholder="e.g. Group A / Dr. Priya"></label>
-      <label>Roll / Reg. No.<input id="rl" value="${esc(ST?.roll)}" placeholder="Optional"></label>
-      <button class="btn" onclick="${ST?(LOCKED_TABLE!=null?'start()':'ST=null;render()'):'start()'}">${ST?(LOCKED_TABLE!=null?'Update Info':'Switch Table'):'Start Table'}</button>
+      <label>Roll / Reg. No.<input id="rl" value="${esc(ST?.roll)}" placeholder="Enter Roll No." oninput="onRollInput(this.value)"></label>
+      <label>Student Name<input id="nm" value="${esc(ST?.name)}" placeholder="Full Name"></label>
+      <label>Stream<select id="stm"><option ${stm==='Medical'?'selected':''}>Medical</option><option ${stm==='Dental'?'selected':''}>Dental</option></select></label>
+    </div>
+    <div class="row">
+      <label>Session
+        <select id="ss" ${(ST||LOCKED_SESS!=null)?'disabled':''}>
+          <option value="1" ${sess===1?'selected':''}>Session 1</option>
+          <option value="2" ${sess===2?'selected':''}>Session 2</option>
+        </select>
+      </label>
+      <label>Station (14 Stations)
+        <select id="sn" ${(ST||LOCKED_ST!=null)?'disabled':''}>
+          ${STATIONS.map(t=>`<option value="${t.stationNum}" ${t.stationNum===stNum?'selected':''}>${t.label}</option>`).join('')}
+        </select>
+      </label>
+      <label>DVI Subgroup (3-3-4 Split)
+        <select id="sg" ${(ST||LOCKED_GRP!=null)?'disabled':''}>
+          <option value="A" ${grp==='A'?'selected':''}>Group A (3 students)</option>
+          <option value="B" ${grp==='B'?'selected':''}>Group B (3 students)</option>
+          <option value="C" ${grp==='C'?'selected':''}>Group C (4 students)</option>
+        </select>
+      </label>
+      <button class="btn" onclick="${ST?(LOCKED_ST!=null?'start()':'ST=null;render()'):'start()'}">${ST?(LOCKED_ST!=null?'Update Info':'Switch Station'):'Start Station'}</button>
     </div>
     ${msg?`<p class="er">${msg}</p>`:''}
-    ${ST?`<p class="ok">Active: <b>${TABLES[ST.n].label}</b> &middot; Assigned cases: <b>${TABLES[ST.n].pmId}</b> (DVI), <b>${TABLES[ST.n].mixed.id}</b> (Mixed Age), <b>${TABLES[ST.n].adult.id}</b> (Adult Age).</p>`:`<p class="mu">Enter your team name and click <b>Start Table</b> to unlock your assigned radiographs and forms.</p>`}
+    ${ST?`<p class="ok">Active: <b>Session ${ST.session} &middot; ${stObj.label} &middot; Group ${ST.group}</b> (${esc(ST.stream)}) &middot; Assigned: <b>${dc.pmId}</b> (OPG-${dc.opgNum}), <b>${stObj.mixed.id}</b>, <b>${stObj.adult.id}</b>.</p>`
+      :`<p class="mu">Enter your details and click <b>Start Station</b> to load your assigned DVI OPG and age assessment radiographs.</p>`}
   </div>
 
   <div class="grid" style="margin-top:12px">
-    <div class="card"><b>Module 1 · DVI (Tabs 2–4)</b><br><span class="mu">View your table's PM description &amp; OPG directly above the Pink Form odontogram, select a DNA tooth from your filled odontogram, then reconcile against the 10 AM Yellow Records &amp; radiographs.</span></div>
-    <div class="card b"><b>Module 2A · Mixed Dentition Age (Tab 5)</b><br><span class="mu">Inspect your table's dedicated mixed-dentition radiograph, stage mandibular teeth 31–37 (Demirjian/Willems), and submit an estimated age range.</span></div>
-    <div class="card t"><b>Module 2B · Adult Age Assessment (Tab 6)</b><br><span class="mu">Inspect your table's dedicated adult radiograph, trace the tooth &amp; pulp outlines directly on the image to compute PTR age (LI / C / PM1 regression), and submit an estimated age range.</span></div>
+    <div class="card"><b>Module 1 · Full 32-Tooth DVI (Tabs 2–4)</b><br><span class="mu">Inspect your subgroup's OPG &amp; PM description, chart all abnormalities across both jaws, then use <b>Mark remaining intact teeth as vig</b>. Select a DNA tooth and reconcile against the 12 AM Yellow records.</span></div>
+    <div class="card b"><b>Module 2A · Mixed / Adolescent Age (Tab 5)</b><br><span class="mu">Unlocks together with Tab 6 once DVI is submitted. Stage teeth 31–37 (3rd molar unerupted) using Willems criteria on your dedicated age radiograph.</span></div>
+    <div class="card t"><b>Module 2B · Adult PTR Age (Tab 6)</b><br><span class="mu">Unlocks together with Tab 5 once DVI is submitted. Trace tooth &amp; pulp outlines on your adult radiograph to compute PTR regression age.</span></div>
   </div>
 
-  <h3 style="margin:14px 0 6px">Quick Reference · INTERPOL Section 600 Colour Codes</h3>
-  <div class="grid">
-    <div class="card"><b style="color:#111827">● Black · missing</b><br><span class="mu"><b>mis</b> ante-mortem (healed) &middot; <b>pmo</b> post-mortem (open) &middot; <b>pex</b> extracted for DNA</span></div>
-    <div class="card"><b style="color:#2563EB">● Blue · tooth-coloured</b><br><span class="mu"><b>tcf</b> composite/GIC &middot; <b>crp</b> ceramic/zirconia crown &middot; <b>ven</b> veneer</span></div>
-    <div class="card"><b style="color:#DC2626">● Red · metallic / endo</b><br><span class="mu"><b>amf</b> amalgam &middot; <b>crm</b> metallic/gold crown &middot; <b>rct</b> root canal &middot; <b>imp</b> implant</span></div>
-    <div class="card"><b style="color:#16A34A">● Green · pathology</b><br><span class="mu"><b>car</b> caries &middot; <b>frx</b> fracture &middot; <b>ano</b> anomaly/impaction &middot; Unmarked = <b>vig</b></span></div>
-  </div>
-
-  ${ST?`<p style="margin-top:14px"><button class="btn" onclick="go(1)">Proceed to Tab 2: Pink Form (OPG + PM Data + Odontogram) &rarr;</button></p>`:''}`;
+  ${ST?`<p style="margin-top:14px"><button class="btn" onclick="go(1)">Proceed to Tab 2: Pink Form (Full 32-Tooth OPG) &rarr;</button></p>`:''}`;
 }
 
-/* ================= TAB 2: PINK FORM (PM DESCRIPTION + OPG/RADIOGRAPH + ODONTOGRAM) ================= */
+/* ================= TAB 2: FULL 32-TOOTH PINK FORM ================= */
 function pick(t){if(tab==1){cur=t;renderKS()}else if(tab==2)dnaPick(t)}
 function setC(k){
   let d=ST.chart[cur]||{c:[],s:[]};const g=CODES[k][1];
@@ -497,112 +332,117 @@ function setC(k){
 }
 function setS(svv){const d=ST.chart[cur];if(!d)return;d.s=d.s.includes(svv)?d.s.filter(x=>x!=svv):[...d.s,svv];sv();renderKS()}
 function setMeta(k,v){ST.pmMeta[k]=v;sv()}
-let LAST_VIG_FILL=[];
 function markRemainingVig(){
   if(!ST)return;
-  const blanks=LOW.filter(k=>!ST.chart[k]);
-  if(!blanks.length){msg='All 16 mandibular teeth are already charted.';return renderKS()}
+  const blanks=ALL32.filter(k=>!ST.chart[k]);
+  if(!blanks.length){msg='All 32 teeth are already charted.';return renderKS()}
   LAST_VIG_FILL=blanks;
   blanks.forEach(k=>{ST.chart[k]={c:['vig'],s:[]}});
-  msg=`Marked ${blanks.length} remaining intact teeth as vig.`;
+  msg=`Marked ${blanks.length} remaining intact teeth as vig (32/32 complete).`;
   sv();renderKS();
 }
 function undoRemainingVig(){
   if(!ST||!LAST_VIG_FILL.length)return;
   LAST_VIG_FILL.forEach(k=>{if(ST.chart[k]&&ST.chart[k].c.length===1&&ST.chart[k].c[0]==='vig')delete ST.chart[k]});
-  const n=LAST_VIG_FILL.length;
-  LAST_VIG_FILL=[];
+  const n=LAST_VIG_FILL.length; LAST_VIG_FILL=[];
   msg=`Undid vig auto-fill for ${n} teeth.`;
   sv();renderKS();
 }
 
 function tPink(){
-  const t=TABLES[ST.n],p2=String(ST.n+1).padStart(2,'0');
-  const d=ST.chart[cur]||{c:[],s:[]},cnt=LOW.filter(k=>ST.chart[k]).length,m=ST.pmMeta;
-  return`<h2 class="hd">INTERPOL Pink Form · PM Data, OPG &amp; Odontogram (Section 600) &middot; ${t.label} (${t.pmId})</h2>
+  const dc=getStationCase(ST.session,ST.station,ST.group), stObj=STATIONS[ST.station-1];
+  const d=ST.chart[cur]||{c:[],s:[]}, cnt=ALL32.filter(k=>ST.chart[k]).length, m=ST.pmMeta;
+  return`<h2 class="hd">INTERPOL Pink Form · Full 32-Tooth OPG &amp; Odontogram (Section 600) &middot; ${stObj.label} Grp ${ST.group} (${dc.pmId})</h2>
 
   <div class="card pk" style="margin-bottom:10px">
-    <b>Post-Mortem Examination Description (${t.pmId})</b>
-    <p style="margin:6px 0 0">${esc(t.pmDesc)}</p>
+    <b>Post-Mortem Examination Description (${dc.pmId} &middot; OPG-${dc.opgNum})</b>
+    <p style="margin:6px 0 0">${esc(dc.pmDesc)}</p>
   </div>
 
   <div class="card" style="margin-bottom:12px">
-    <b>Post-Mortem Radiograph / OPG Lightbox</b>
+    <b>Post-Mortem Panoramic Radiograph (OPG-${dc.opgNum})</b>
     <div class="row" style="margin-top:6px">
       <label>Brightness<input id="pmb" type="range" min="20" max="250" value="${V_PM.b}" oninput="updV(V_PM,'pm','pmStage')"></label>
       <label>Contrast<input id="pmc" type="range" min="20" max="300" value="${V_PM.c}" oninput="updV(V_PM,'pm','pmStage')"></label>
       <label>Zoom<input id="pmz" type="range" min="100" max="350" value="${V_PM.z}" oninput="updV(V_PM,'pm','pmStage')"></label>
       <label>Invert<input id="pmi" type="checkbox" ${V_PM.i?'checked':''} onchange="updV(V_PM,'pm','pmStage')"></label>
-      <label>Load OPG / Radiograph<input type="file" accept="image/*" onchange="upFile(event,RAD_PM,${ST.n})"></label>
+      <label>Load OPG<input type="file" accept="image/*" onchange="upFile(event,RAD_PM,'${dc.opgNum}')"></label>
     </div>
-    ${imgBox('pmStage',RAD_PM[ST.n],`assets/pm/t${p2}.jpg`,svgDentalRad(t.pmId,t.tr,'PM Radiograph / OPG'),V_PM,'')}
+    ${imgBox('pmStage',RAD_PM[dc.opgNum],dc.imgPath,svgDentalRad32(dc.pmId,dc.tr,'OPG-'+dc.opgNum),V_PM,'')}
   </div>
 
   <div class="card" style="margin-bottom:10px">
-    <p style="margin-top:0"><b>Section 630 Odontogram:</b> <b>${cnt}/16</b> mandibular teeth charted. Use the PM description and OPG above, then click each tooth below to chart its INTERPOL code and surfaces.</p>
+    <p style="margin-top:0"><b>Section 630 Full Odontogram:</b> <b>${cnt}/32</b> teeth charted. Chart all missing, restored, or pathological teeth across both jaws first, then click <b>Mark remaining intact teeth as vig</b>.</p>
+    <div class="arch-lbl"><span>Maxillary Arch (Upper Right Q1: 18–11)</span><span>(Upper Left Q2: 21–28)</span></div>
+    ${odo(UP,1)}
+    <div class="arch-lbl"><span>Mandibular Arch (Lower Right Q4: 48–41)</span><span>(Lower Left Q3: 31–38)</span></div>
     ${odo(LOW,1)}
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px">
-      <button class="btn t" onclick="markRemainingVig()" ${cnt===16?'disabled':''}>✓ Mark remaining ${16-cnt} intact teeth as vig</button>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px">
+      <button class="btn t" onclick="markRemainingVig()" ${cnt===32?'disabled':''}>✓ Mark remaining ${32-cnt} intact teeth as vig</button>
       ${LAST_VIG_FILL.length?`<button class="btn g" onclick="undoRemainingVig()">↩ Undo Mark Remaining (${LAST_VIG_FILL.length})</button>`:''}
-      <span class="mu" style="font-size:12.5px">Always chart missing, restored, or pathological teeth <b>first</b>, then use this shortcut for remaining sound teeth.</span>
+      <span class="mu" style="font-size:12.5px">Always enter all abnormalities first before marking remaining sound teeth as <b>vig</b>.</span>
     </div>
     ${msg?`<div class="ok" style="font-size:13px;margin:4px 0">${msg}</div>`:''}
-    ${a2?odo(UP,1):''}
-    <p style="margin-bottom:4px"><label><input type="checkbox" ${a2?'checked':''} onchange="a2=this.checked;renderKS()"> Show maxillary arch (optional reference)</label></p>
     ${cur?`<div class="box" style="border-color:var(--pk);margin-top:8px"><b>Tooth ${cur} — ${fdiName(cur)}</b>
       ${GR.map(([g,l])=>`<div style="margin-top:6px"><b style="color:${g?COL[g]:'var(--fg)'}">● ${l}</b><br>${Object.entries(CODES).filter(([k,v])=>v[1]==g).map(([k,v])=>`<button class="chip ${d.c.includes(k)?'on':''}" onclick="setC('${k}')">${k} · ${v[0]}</button>`).join('')}</div>`).join('')}
       <div style="margin-top:8px">Surfaces: ${Object.entries(SURF).map(([k,l])=>`<label style="margin-right:10px" title="${l}"><input type="checkbox" ${d.s.includes(k)?'checked':''} ${d.c.length?'':'disabled'} onchange="setS('${k}')"> ${k} ${l.split(' —')[0]}</label>`).join('')}</div>
-    </div>`:'<p class="mu" style="margin-bottom:0">Click any tooth in the odontogram above to assign codes.</p>'}
+    </div>`:'<p class="mu" style="margin-bottom:0">Click any tooth in the upper or lower odontogram above to assign codes and surfaces.</p>'}
   </div>
 
   <details class="card" style="margin-bottom:12px">
     <summary><b>Sections 610–645 · Material Present, Condition &amp; Supplementary Notes</b></summary>
     <div class="row" style="margin-top:8px">
-      <label>610 Material Present<select onchange="setMeta('material',this.value)">${['Intact mandible','Fragmented mandible','Maxilla + mandible','Loose teeth only'].map(x=>`<option ${m.material==x?'selected':''}>${x}</option>`).join('')}</select></label>
-      <label>615 Imaging Available<select onchange="setMeta('images',this.value)">${['Digital radiograph + photos','OPG + IOPA','Radiograph only','Nil'].map(x=>`<option ${m.images==x?'selected':''}>${x}</option>`).join('')}</select></label>
+      <label>610 Material Present<select onchange="setMeta('material',this.value)">${['Maxilla + mandible','Intact mandible','Fragmented mandible','Loose teeth only'].map(x=>`<option ${m.material==x?'selected':''}>${x}</option>`).join('')}</select></label>
+      <label>615 Imaging Available<select onchange="setMeta('images',this.value)">${['Digital OPG + photos','OPG + IOPA','Radiograph only','Nil'].map(x=>`<option ${m.images==x?'selected':''}>${x}</option>`).join('')}</select></label>
       <label>625 Condition<select onchange="setMeta('condition',this.value)">${['Charred / fire-exposed','Skeletalized','Decomposed','Intact / fresh'].map(x=>`<option ${m.condition==x?'selected':''}>${x}</option>`).join('')}</select></label>
       <label>645 Dentition Type<select onchange="setMeta('dentition',this.value)">${['Permanent','Mixed','Deciduous','Edentulous'].map(x=>`<option ${m.dentition==x?'selected':''}>${x}</option>`).join('')}</select></label>
     </div>
-    <label style="display:block;font-size:13px;color:var(--mu)">635/640 Supplementary findings (prostheses, occlusion, attrition, periodontal status — write "Nil" if none)
-      <input style="width:100%;margin-top:3px" value="${esc(m.notes)}" oninput="setMeta('notes',this.value)" placeholder="e.g. Nil / Ceramic crown on 36">
+    <label style="display:block;font-size:13px;color:var(--mu)">635/640 Supplementary findings (prostheses, occlusion, attrition, incidental artifacts)
+      <input style="width:100%;margin-top:3px" value="${esc(m.notes)}" oninput="setMeta('notes',this.value)" placeholder="e.g. Nil / Ceramic crowns on 12, 22">
     </label>
   </details>
 
-  <p>${okT(2)?'<button class="btn" onclick="go(2)">Continue to Tab 3: DNA Sampling &rarr;</button>':'<span class="mu">Chart all 16 mandibular teeth to unlock Tab 3 (DNA sampling).</span>'}</p>`;
+  <p>${okT(2)?'<button class="btn" onclick="go(2)">Continue to Tab 3: DNA Sampling &rarr;</button>':'<span class="mu">Chart all 32 teeth to unlock Tab 3 (DNA sampling).</span>'}</p>`;
 }
 
-/* ================= TAB 3: DNA SAMPLING (USES STUDENT-FILLED ODONTOGRAM) ================= */
+/* ================= TAB 3: DNA SAMPLING (FULL 32-TOOTH) ================= */
 function dnaPick(t){
   if(ST.dna!=null)return;
   const d=ST.chart[t];
   if(!d){msg='<span class="er">This tooth was not charted on your Pink Form.</span>';return renderKS()}
   const c=d.c;
-  if(CODES[c[0]][1]==0)msg='<span class="er">No tooth present at this site (charted as missing). Choose a tooth still present in the mandible.</span>';
+  if(CODES[c[0]][1]==0)msg='<span class="er">No tooth present at this site (charted as missing). Choose an intact present tooth.</span>';
   else if(c.some(k=>['amf','tcf','rct','crp','crm','imp','ven','frx'].includes(k))){ST.dnaErr++;msg='<b class="er">Forensic Error: Do not destroy unique radiographic identifiers or fractured teeth.</b>'}
-  else{ST.dna=t;msg=MOL.includes(t)?'<b class="ok">Optimal choice: High pulp volume; preserves unique radiographic identifiers.</b>':'<b class="ok">Accepted (suboptimal):</b> A virgin multi-rooted molar is preferred when available.'}
+  else{ST.dna=t;msg=MOL32.includes(t)?'<b class="ok">Optimal choice: High pulp volume multi-rooted molar; preserves unique radiographic identifiers.</b>':'<b class="ok">Accepted (suboptimal):</b> A virgin multi-rooted molar is preferred when available.'}
   sv();renderKS();
 }
 function tDna(){
-  return`<h2 class="hd">DNA Sampling Protocol &middot; ${TABLES[ST.n].pmId}</h2>
-  <p>Below is <b>your student-filled Pink Form odontogram</b>. Click <b>one</b> intact tooth directly on your odontogram to extract for DNA profiling (it will automatically be marked <b>pex</b> in black).</p>
+  const dc=getStationCase(ST.session,ST.station,ST.group);
+  return`<h2 class="hd">DNA Sampling Protocol &middot; ${dc.pmId}</h2>
+  <p>Below is <b>your filled 32-tooth Pink Form odontogram</b>. Click <b>one</b> intact virgin molar to extract for DNA profiling (automatically marked <b>pex</b>).</p>
   <div class="card">
+    <div class="arch-lbl"><span>Maxillary Arch (18–28)</span></div>
+    ${odo(UP,0)}
+    <div class="arch-lbl"><span>Mandibular Arch (48–38)</span></div>
     ${odo(LOW,0)}
-    ${a2?odo(UP,0):''}
   </div>
-  <div class="box">${msg||(ST.dna!=null?`<span class="ok">Tooth <b>${ST.dna}</b> (${fdiName(ST.dna)}) extracted for DNA and marked <b>pex</b> on your odontogram.</span>`:'<span class="mu">Click an intact virgin molar on your filled odontogram above.</span>')}</div>
+  <div class="box">${msg||(ST.dna!=null?`<span class="ok">Tooth <b>${ST.dna}</b> (${fdiName(ST.dna)}) extracted for DNA and marked <b>pex</b>.</span>`:'<span class="mu">Click an intact virgin molar on your filled odontogram above.</span>')}</div>
   ${ST.dnaErr?`<p class="mu">DNA selection errors recorded: ${ST.dnaErr}</p>`:''}
-  <p>${ST.dna!=null?'<button class="btn y" onclick="go(3)">Continue to Tab 4: Yellow Form &amp; 10 AM Reconciliation &rarr;</button>':''}</p>`;
+  <p>${ST.dna!=null?'<button class="btn y" onclick="go(3)">Continue to Tab 4: Yellow Form &amp; 12 AM Reconciliation &rarr;</button>':''}</p>`;
 }
 
-/* ================= TAB 4: YELLOW FORM (10 AM DATA + RADIOGRAPHS + RECONCILIATION) ================= */
+/* ================= TAB 4: YELLOW FORM (SESSION-SPECIFIC 12 AM POOL) ================= */
 function pickAmView(i){V_AM.idx=i;renderKS()}
 function tYellow(){
-  const t=TABLES[ST.n],aCur=AM[V_AM.idx],p2=String(V_AM.idx+1).padStart(2,'0'),s=ST.dviDone?scoreAll(ST):null;
-  return`<h2 class="hd y">INTERPOL Yellow Form · 10 Ante-Mortem Records &amp; Reconciliation</h2>
-  <p class="mu">Compare your Pink Form (<b>${t.pmId}</b>) tooth-by-tooth against the 10 AM records and radiographs below. Select an AM record to inspect its radiograph, record discrepancies, and submit your verdict.</p>
+  const dc=getStationCase(ST.session,ST.station,ST.group);
+  const amList=getSessionAmPool(ST.session);
+  const aCur=amList[V_AM.idx] || amList[0];
+  const s=ST.dviDone?scoreAll32(ST):null;
+  return`<h2 class="hd y">INTERPOL Yellow Form · Session ${ST.session} Ante-Mortem Records (12 AM Pool)</h2>
+  <p class="mu">Compare your Pink Form (<b>${dc.pmId}</b>) tooth-by-tooth against the 12 Session ${ST.session} AM records below. Submitting DVI unlocks <b>both</b> Age Assessment stations (Tabs 5 &amp; 6).</p>
 
   <div class="pill-row">
-    ${AM.map((a,i)=>`<button class="chip ${V_AM.idx==i?'on':''}" onclick="pickAmView(${i})">${a.id} (${a.age}y)</button>`).join('')}
+    ${amList.map((a,i)=>`<button class="chip ${V_AM.idx==i?'on':''}" onclick="pickAmView(${i})">${a.id} (${a.age}y)</button>`).join('')}
   </div>
 
   <div class="card y" style="margin-bottom:10px">
@@ -614,9 +454,9 @@ function tYellow(){
       <label>Contrast<input id="amc" type="range" min="20" max="300" value="${V_AM.c}" oninput="updV(V_AM,'am','amStage')"></label>
       <label>Zoom<input id="amz" type="range" min="100" max="300" value="${V_AM.z}" oninput="updV(V_AM,'am','amStage')"></label>
       <label>Invert<input id="ami" type="checkbox" ${V_AM.i?'checked':''} onchange="updV(V_AM,'am','amStage')"></label>
-      <label>Upload ${aCur.id} image<input type="file" accept="image/*" onchange="upFile(event,RAD_AM,${V_AM.idx})"></label>
+      <label>Upload ${aCur.id}<input type="file" accept="image/*" onchange="upFile(event,RAD_AM,'${aCur.id}')"></label>
     </div>
-    ${imgBox('amStage',RAD_AM[V_AM.idx],`assets/am/am${p2}.jpg`,svgDentalRad(aCur.id,aCur.tr,'AM Radiograph'),V_AM,'')}
+    ${imgBox('amStage',RAD_AM[aCur.id],aCur.imgPath,svgDentalRad32(aCur.id,aCur.tr,'AM Radiograph'),V_AM,'')}
   </div>
 
   <div class="card">
@@ -625,8 +465,8 @@ function tYellow(){
       <label>Matched Ante-Mortem Record
         <select onchange="ST.am=this.value;sv()" ${ST.dviDone?'disabled':''}>
           <option value="">-- Select AM Match --</option>
-          ${AM.map(a=>`<option value="${a.id}" ${ST.am===a.id?'selected':''}>${a.id} (${a.age}y · ${a.summary})</option>`).join('')}
-          <option value="none" ${ST.am==='none'?'selected':''}>Unidentified / No match in 10 AM records</option>
+          ${amList.map(a=>`<option value="${a.id}" ${ST.am===a.id?'selected':''}>${a.id} (${a.age}y · ${a.summary})</option>`).join('')}
+          <option value="none" ${ST.am==='none'?'selected':''}>Unidentified / No match</option>
         </select>
       </label>
       <label>IOFOS Identification Verdict
@@ -636,17 +476,21 @@ function tYellow(){
         </select>
       </label>
     </div>
-    <label style="display:block;font-size:13px;color:var(--mu)">Discrepancy explanation (e.g., post-mortem loss, thermal fracture, treatment after last AM date)
+    <label style="display:block;font-size:13px;color:var(--mu)">Discrepancy explanation (post-mortem loss, thermal fracture, treatment after last AM date)
       <textarea rows="2" oninput="ST.amNotes=this.value;sv()" ${ST.dviDone?'disabled':''}>${esc(ST.amNotes)}</textarea>
     </label>
     ${ST.dviDone
-      ?`<div class="box" style="border-color:var(--ok)"><b>DVI Submitted</b> &middot; Charting: <b>${s.ch}%</b> &middot; DNA: <b>${ST.dna}</b> &middot; Choice: <b>${ST.am}</b> (${ST.verdict||'No verdict'})<br><span class="mu">Faculty monitors and verifies final accuracy on the Faculty Panel.</span></div>
-        <p><button class="btn b" onclick="go(4)">Proceed to Tab 5: Mixed Dentition Age Assessment &rarr;</button></p>`
+      ?`<div class="box" style="border-color:var(--ok)"><b>DVI Submitted!</b> Charting: <b>${s.ch}%</b> (${s.ok}/32) &middot; DNA: <b>${ST.dna}</b> &middot; Choice: <b>${ST.am}</b> (${ST.verdict||'No verdict'}).<br>
+        <span class="mu">Both Age Assessment modules (Tab 5 Mixed/Adolescent &amp; Tab 6 Adult PTR) are now unlocked.</span></div>
+        <div class="pill-row">
+          <button class="btn b" onclick="go(4)">Open Tab 5: Mixed / Adolescent Age &rarr;</button>
+          <button class="btn t" onclick="go(5)">Open Tab 6: Adult PTR Age &rarr;</button>
+        </div>`
       :`<p><button class="btn y" onclick="if(!ST.am){msg='Select a matching AM record or Unidentified first.';renderKS()}else{ST.dviDone=true;sv();renderKS()}">Submit DVI Reconciliation</button> ${msg?`<span class="er">${msg}</span>`:''}</p>`}
   </div>`;
 }
 
-/* ================= TAB 5: AGE ASSESSMENT A (MIXED DENTITION) ================= */
+/* ================= TAB 5: AGE ASSESSMENT A (MIXED / ADOLESCENT — 3RD MOLAR UNERUPTED) ================= */
 function setMixStage(tooth,val){
   ST.mix.stages[tooth]=val;
   const w=calcWillems(ST.mix.sex,ST.mix.stages);
@@ -654,29 +498,31 @@ function setMixStage(tooth,val){
   sv();renderKS();
 }
 function tAgeMix(){
-  const t=TABLES[ST.n],p2=String(ST.n+1).padStart(2,'0'),m=ST.mix;
+  const stObj=STATIONS[ST.station-1], p2=String(ST.station).padStart(2,'0'), m=ST.mix;
   const w=calcWillems(m.sex,m.stages);
-  return`<h2 class="hd b">Age Assessment A · Mixed Dentition &middot; ${t.label} (${t.mixed.id})</h2>
-  <p class="mu">Dedicated mixed-dentition radiograph assigned to <b>${t.label}</b>. Stage the 7 left mandibular permanent teeth (31–37) using Demirjian stages A–H to compute Willems dental age, or enter your final age range manually.</p>
+  const roomNum = ST.station <= 3 ? 1 : (ST.station <= 6 ? 2 : 3);
+  const agePath=`assets/age/s${ST.session}_room${roomNum}_mixed.jpg`;
+  return`<h2 class="hd b">Age Assessment A · Mixed / Adolescent (3rd Molar Unerupted) &middot; ${stObj.label} (${stObj.mixed.id})</h2>
+  <p class="mu">Separate age-assessment radiograph assigned to <b>Session ${ST.session} &middot; ${stObj.label}</b>. Stage the 7 left mandibular teeth (31–37) using Demirjian stages A–H to compute Willems age.</p>
 
   <div class="row">
     <label>Brightness<input id="mxb" type="range" min="20" max="250" value="${V_MIX.b}" oninput="updV(V_MIX,'mx','mxStage')"></label>
     <label>Contrast<input id="mxc" type="range" min="20" max="300" value="${V_MIX.c}" oninput="updV(V_MIX,'mx','mxStage')"></label>
     <label>Zoom<input id="mxz" type="range" min="100" max="350" value="${V_MIX.z}" oninput="updV(V_MIX,'mx','mxStage')"></label>
     <label>Invert<input id="mxi" type="checkbox" ${V_MIX.i?'checked':''} onchange="updV(V_MIX,'mx','mxStage')"></label>
-    <label>Load local image<input type="file" accept="image/*" onchange="upFile(event,RAD_MIX,${ST.n})"></label>
+    <label>Load local image<input type="file" accept="image/*" onchange="upFile(event,RAD_MIX,'${ST.session}_${ST.station}')"></label>
   </div>
-  ${imgBox('mxStage',RAD_MIX[ST.n],`assets/age/t${p2}_mixed.jpg`,svgMixedRad(t),V_MIX,'')}
+  ${imgBox('mxStage',RAD_MIX[`${ST.session}_${ST.station}`],agePath,svgMixedRad(stObj),V_MIX,'')}
 
   <div class="card" style="margin-top:12px">
     <div class="row">
-      <label>Assumed Sex (for Willems table)
+      <label>Assumed Sex (Willems table)
         <select onchange="ST.mix.sex=this.value;const w=calcWillems(this.value,ST.mix.stages);if(w!==null){ST.mix.estAge=w.toFixed(2);ST.mix.rangeLo=(w-1.0).toFixed(1);ST.mix.rangeHi=(w+1.0).toFixed(1)}sv();renderKS()" ${m.done?'disabled':''}>
           <option value="M" ${m.sex==='M'?'selected':''}>Male</option>
           <option value="F" ${m.sex==='F'?'selected':''}>Female</option>
         </select>
       </label>
-      <div class="mu" style="font-size:12.5px">Stages: <b>A–D</b> crown formation (D = crown complete) &middot; <b>E–G</b> root formation &middot; <b>H</b> apex closed.</div>
+      <div class="mu" style="font-size:12.5px"><b>A–D</b> crown formation &middot; <b>E–G</b> root formation &middot; <b>H</b> apex closed.</div>
     </div>
     <div style="overflow-x:auto">
       <table class="stage-tbl">
@@ -690,13 +536,13 @@ function tAgeMix(){
       <label>Range Min (years)<input type="number" step="0.1" value="${esc(m.rangeLo)}" oninput="ST.mix.rangeLo=this.value;sv()" ${m.done?'disabled':''}></label>
       <label>Range Max (years)<input type="number" step="0.1" value="${esc(m.rangeHi)}" oninput="ST.mix.rangeHi=this.value;sv()" ${m.done?'disabled':''}></label>
     </div>
-    <label style="display:block;font-size:13px;color:var(--mu)">Justification / Atlas &amp; Eruption Notes
+    <label style="display:block;font-size:13px;color:var(--mu)">Justification / Eruption &amp; 3rd Molar Notes
       <textarea rows="2" oninput="ST.mix.notes=this.value;sv()" ${m.done?'disabled':''}>${esc(m.notes)}</textarea>
     </label>
     ${m.done
-      ?`<div class="box" style="border-color:var(--ok)"><b>Mixed Dentition Age Submitted:</b> ${esc(m.estAge)} yrs (Range: ${esc(m.rangeLo)}–${esc(m.rangeHi)} yrs).</div>
-        <p><button class="btn t" onclick="go(5)">Proceed to Tab 6: Adult Age Assessment &rarr;</button></p>`
-      :`<p><button class="btn b" onclick="if(!ST.mix.estAge){msg='Enter or compute an estimated age first.';renderKS()}else{ST.mix.done=true;sv();renderKS()}">Submit Mixed Dentition Assessment</button> ${msg?`<span class="er">${msg}</span>`:''}</p>`}
+      ?`<div class="box" style="border-color:var(--ok)"><b>Mixed / Adolescent Age Submitted:</b> ${esc(m.estAge)} yrs (Range: ${esc(m.rangeLo)}–${esc(m.rangeHi)} yrs).</div>
+        <p><button class="btn t" onclick="go(5)">Go to Tab 6: Adult PTR Age &rarr;</button></p>`
+      :`<p><button class="btn b" onclick="if(!ST.mix.estAge){msg='Enter or compute an estimated age first.';renderKS()}else{ST.mix.done=true;sv();renderKS()}">Submit Mixed / Adolescent Assessment</button> ${msg?`<span class="er">${msg}</span>`:''}</p>`}
   </div>`;
 }
 
@@ -704,10 +550,7 @@ function tAgeMix(){
 function polyAreaPx(pts,w,h){
   if(!pts||pts.length<3)return 0;
   let s=0;
-  for(let i=0;i<pts.length;i++){
-    const a=pts[i],b=pts[(i+1)%pts.length];
-    s+=(a[0]*w)*(b[1]*h)-(b[0]*w)*(a[1]*h);
-  }
+  for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];s+=(a[0]*w)*(b[1]*h)-(b[0]*w)*(a[1]*h);}
   return Math.round(Math.abs(s)/2);
 }
 function getAdDims(){
@@ -722,19 +565,13 @@ function recalcPtr(fromPoly){
     if(ad.polyT.length>=3)ad.toothArea=String(polyAreaPx(ad.polyT,d.w,d.h));
     if(ad.polyP.length>=3)ad.pulpArea=String(polyAreaPx(ad.polyP,d.w,d.h));
   }
-  const ta=parseFloat(ad.toothArea),pa=parseFloat(ad.pulpArea);
-  const coef=PTR_COEF[ad.tooth||'C'];
+  const ta=parseFloat(ad.toothArea),pa=parseFloat(ad.pulpArea),coef=PTR_COEF[ad.tooth||'C'];
   if(ta>0&&pa>0&&pa<ta){
-    const ptr=pa/ta;
-    const age=coef.a+(coef.b*ptr);
-    ad.ptr=ptr.toFixed(4);
-    ad.estAge=age.toFixed(1);
-    ad.rangeLo=Math.max(0,age-coef.se).toFixed(1);
-    ad.rangeHi=(age+coef.se).toFixed(1);
+    const ptr=pa/ta, age=coef.a+(coef.b*ptr);
+    ad.ptr=ptr.toFixed(4); ad.estAge=age.toFixed(1);
+    ad.rangeLo=Math.max(0,age-coef.se).toFixed(1); ad.rangeHi=(age+coef.se).toFixed(1);
     msg='';
-  }else{
-    ad.ptr='';
-  }
+  }else{ ad.ptr=''; }
 }
 function polySet(mode){POLY.mode=(POLY.mode===mode?null:mode);renderKS()}
 function polyUndo(){
@@ -743,9 +580,7 @@ function polyUndo(){
   else if(POLY.mode==='pulp'&&ad.polyP.length)ad.polyP.pop();
   recalcPtr(true);sv();renderKS();
 }
-function polyClose(){
-  POLY.mode=null;recalcPtr(true);sv();renderKS();
-}
+function polyClose(){POLY.mode=null;recalcPtr(true);sv();renderKS()}
 function polyClear(which){
   const ad=ST.adult;
   if(which==='tooth'||which==='all'){ad.polyT=[];ad.toothArea=''}
@@ -773,20 +608,27 @@ function polyOverlayHtml(){
     ${dots(ad.polyP,'#facc15')}
   </svg>`;
 }
-function loadSampleRvg(){RAD_ADULT[ST.n]=SAMPLE_RVG;polyClear('all');renderKS()}
+function loadSampleRvg(){RAD_ADULT[`${ST.session}_${ST.station}`]=SAMPLE_RVG;polyClear('all');renderKS()}
+
+function dl(name,txt,mime,taId){
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:mime}));a.download=name;a.click()}catch(e){}
+  const el=document.getElementById(taId);if(el){el.value=txt;el.style.display='block';el.select()}
+}
 
 function tAgeAdult(){
-  const t=TABLES[ST.n],p2=String(ST.n+1).padStart(2,'0'),ad=ST.adult,coef=PTR_COEF[ad.tooth||'C'];
-  return`<h2 class="hd t">Age Assessment B · Adult Dentition (PTR Method) &middot; ${t.label} (${t.adult.id})</h2>
-  <p class="mu">Dedicated adult radiograph assigned to <b>${t.label}</b>. Zoom into the target tooth, click <b>Trace Tooth</b> to outline the entire tooth (cyan), then <b>Trace Pulp</b> to outline the pulp chamber (yellow). Pixel areas and PTR age calculate automatically (no GIMP needed), or enter GIMP pixel counts manually below.</p>
+  const stObj=STATIONS[ST.station-1], p2=String(ST.station).padStart(2,'0'), ad=ST.adult, coef=PTR_COEF[ad.tooth||'C'];
+  const roomNum = ST.station <= 3 ? 1 : (ST.station <= 6 ? 2 : 3);
+  const agePath=`assets/age/s${ST.session}_room${roomNum}_adult.jpg`;
+  return`<h2 class="hd t">Age Assessment B · Adult Dentition (PTR Method) &middot; ${stObj.label} (${stObj.adult.id})</h2>
+  <p class="mu">Separate adult radiograph assigned to <b>Session ${ST.session} &middot; ${stObj.label}</b>. Trace the tooth (cyan) and pulp chamber (yellow) to compute PTR regression age.</p>
 
   <div class="row">
     <label>Brightness<input id="adb" type="range" min="20" max="250" value="${V_AD.b}" oninput="updV(V_AD,'ad','adStage')"></label>
     <label>Contrast<input id="adc" type="range" min="20" max="300" value="${V_AD.c}" oninput="updV(V_AD,'ad','adStage')"></label>
     <label>Zoom<input id="adz" type="range" min="100" max="400" value="${V_AD.z}" oninput="updV(V_AD,'ad','adStage')"></label>
     <label>Invert<input id="adi" type="checkbox" ${V_AD.i?'checked':''} onchange="updV(V_AD,'ad','adStage')"></label>
-    <label>Load RVG / OPG<input type="file" accept="image/*" onchange="upFile(event,RAD_ADULT,${ST.n})"></label>
-    <button class="chip" onclick="loadSampleRvg()" title="Load sample RVG to test polygon tracing">Load Sample RVG (Test)</button>
+    <label>Load RVG / OPG<input type="file" accept="image/*" onchange="upFile(event,RAD_ADULT,'${ST.session}_${ST.station}')"></label>
+    <button class="chip" onclick="loadSampleRvg()">Load Sample RVG</button>
   </div>
 
   <div class="pill-row">
@@ -794,10 +636,9 @@ function tAgeAdult(){
     <button class="chip ${POLY.mode==='pulp'?'on':''}" onclick="polySet('pulp')" ${ad.done?'disabled':''}>🟡 Trace Pulp (${ad.polyP.length} pts)</button>
     ${POLY.mode?`<button class="chip" onclick="polyUndo()">↩ Undo pt</button> <button class="btn t" style="padding:4px 10px;font-size:13px" onclick="polyClose()">✓ Finish Trace</button>`:''}
     <button class="chip" onclick="polyClear('all')" ${ad.done?'disabled':''}>✕ Clear Tracings</button>
-    ${POLY.mode?`<span class="badge tl">Tracing ${POLY.mode==='tooth'?'Tooth (cyan)':'Pulp (yellow)'} — click points around outline</span>`:''}
   </div>
 
-  ${imgBox('adStage',RAD_ADULT[ST.n],`assets/age/t${p2}_adult.jpg`,svgAdultRad(t),V_AD,polyOverlayHtml())}
+  ${imgBox('adStage',RAD_ADULT[`${ST.session}_${ST.station}`],agePath,svgAdultRad(stObj),V_AD,polyOverlayHtml())}
 
   <div class="card" style="margin-top:12px">
     <div class="row">
@@ -807,177 +648,27 @@ function tAgeAdult(){
         </select>
       </label>
     </div>
-
     <div class="row">
-      <label>Tooth Area (pixels)<input type="number" step="any" value="${esc(ad.toothArea)}" oninput="ST.adult.toothArea=this.value;recalcPtr(false);sv();renderKS()" placeholder="Auto or GIMP px" ${ad.done?'disabled':''}></label>
-      <label>Pulp Area (pixels)<input type="number" step="any" value="${esc(ad.pulpArea)}" oninput="ST.adult.pulpArea=this.value;recalcPtr(false);sv();renderKS()" placeholder="Auto or GIMP px" ${ad.done?'disabled':''}></label>
+      <label>Tooth Area (pixels)<input type="number" step="any" value="${esc(ad.toothArea)}" oninput="ST.adult.toothArea=this.value;recalcPtr(false);sv();renderKS()" placeholder="Auto px" ${ad.done?'disabled':''}></label>
+      <label>Pulp Area (pixels)<input type="number" step="any" value="${esc(ad.pulpArea)}" oninput="ST.adult.pulpArea=this.value;recalcPtr(false);sv();renderKS()" placeholder="Auto px" ${ad.done?'disabled':''}></label>
       <label>PTR (Pulp ÷ Tooth)<input value="${esc(ad.ptr)}" disabled style="width:110px"></label>
     </div>
-
-    ${ad.ptr?`<div class="box" style="border-color:var(--tl)"><b>${coef.name}:</b> PTR = <b>${esc(ad.ptr)}</b> &rarr; Estimated Age = <b>${esc(ad.estAge)} years</b> (Range: <b>${esc(ad.rangeLo)} – ${esc(ad.rangeHi)} years</b>, &plusmn;${coef.se} y)</div>`:''}
-
+    ${ad.ptr?`<div class="box" style="border-color:var(--tl)"><b>${coef.name}:</b> PTR = <b>${esc(ad.ptr)}</b> &rarr; Estimated Age = <b>${esc(ad.estAge)} years</b> (Range: <b>${esc(ad.rangeLo)} – ${esc(ad.rangeHi)} years</b>)</div>`:''}
     <div class="row">
       <label>Final Estimated Age (years)<input type="number" step="0.1" value="${esc(ad.estAge)}" oninput="ST.adult.estAge=this.value;sv()" ${ad.done?'disabled':''}></label>
-      <label>Lower Age Limit (years)<input type="number" step="0.1" value="${esc(ad.rangeLo)}" oninput="ST.adult.rangeLo=this.value;sv()" ${ad.done?'disabled':''}></label>
-      <label>Upper Age Limit (years)<input type="number" step="0.1" value="${esc(ad.rangeHi)}" oninput="ST.adult.rangeHi=this.value;sv()" ${ad.done?'disabled':''}></label>
+      <label>Lower Limit (years)<input type="number" step="0.1" value="${esc(ad.rangeLo)}" oninput="ST.adult.rangeLo=this.value;sv()" ${ad.done?'disabled':''}></label>
+      <label>Upper Limit (years)<input type="number" step="0.1" value="${esc(ad.rangeHi)}" oninput="ST.adult.rangeHi=this.value;sv()" ${ad.done?'disabled':''}></label>
     </div>
     <label style="display:block;font-size:13px;color:var(--mu)">Observations / Methodology Notes
       <textarea rows="2" oninput="ST.adult.notes=this.value;sv()" ${ad.done?'disabled':''}>${esc(ad.notes)}</textarea>
     </label>
-
     ${ad.done
-      ?`<div class="box" style="border-color:var(--ok)"><b>Adult Age Assessment Submitted:</b> ${esc(ad.estAge)} yrs (Range: ${esc(ad.rangeLo)}–${esc(ad.rangeHi)} yrs, PTR: ${esc(ad.ptr)||'manual'}).<br>
-        <span class="mu">All workshop modules complete! Ask your table faculty to verify and sign off in the Faculty Panel.</span></div>
-        <p><button class="btn g" onclick="dl('${t.label.replace(' ','_')}-submission.json',JSON.stringify(ST,null,1),'application/json','exSub')">Export Table JSON (for Coordinator)</button>
-        <button class="btn g" onclick="dl('${t.label.replace(' ','_')}-submission.csv',makeCsv([ST]),'text/csv','exSub')">Export Table CSV</button></p>
+      ?`<div class="box" style="border-color:var(--ok)"><b>Adult Age Submitted:</b> ${esc(ad.estAge)} yrs (Range: ${esc(ad.rangeLo)}–${esc(ad.rangeHi)} yrs, PTR: ${esc(ad.ptr)||'manual'}).</div>
+        <p><button class="btn g" onclick="dl('S${ST.session}_St${p2}_Grp${ST.group}.json',JSON.stringify(ST,null,1),'application/json','exSub')">Export Submission JSON</button>
+        <button class="btn g" onclick="dl('S${ST.session}_St${p2}_Grp${ST.group}.csv',makeCsv([ST]),'text/csv','exSub')">Export CSV</button></p>
         <textarea id="exSub" class="export-ta" rows="6" readonly></textarea>`
       :`<p><button class="btn t" onclick="if(!ST.adult.estAge){msg='Trace tooth & pulp (or enter an estimated age) first.';renderKS()}else{ST.adult.done=true;sv();renderKS()}">Submit Adult Age Assessment</button> ${msg?`<span class="er">${msg}</span>`:''}</p>`}
   </div>`;
-}
-
-/* ================= CSV / EXPORT ================= */
-function makeCsv(list){
-  const hdr='table,pm_id,team,roll,pink_chart_pct,dna_tooth,dvi_choice,dvi_key,mixed_age,mixed_key,adult_age,adult_key,faculty_signed,total_score\n';
-  return hdr+list.map(s=>{
-    const c=scoreAll(s),t=TABLES[s.n];
-    return[t.label,t.pmId,s.name,s.roll,c.ch,s.dna??'',s.am??'',t.am,s.mix.estAge,t.mixed.trueAge,s.adult.estAge,t.adult.trueAge,s.fac.signed?'YES':'NO',c.tot]
-      .map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',');
-  }).join('\n');
-}
-function dl(name,txt,mime,taId){
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:mime}));a.download=name;a.click()}catch(e){}
-  const el=document.getElementById(taId);if(el){el.value=txt;el.style.display='block';el.select()}
-}
-
-/* ================= FACULTY & COORDINATOR PANEL ================= */
-function insOpen(){$('#ins').style.display='flex';insb()}
-function insClose(){$('#ins').style.display='none'}
-function insLogin(){
-  const p=$('#pin').value.trim().toUpperCase();
-  if(p==='2026'){insRole='master';insScope=null;return insb()}
-  const idx=TABLES.findIndex(t=>t.facPin===p);
-  if(idx>=0){insRole='faculty';insScope=idx;return insb()}
-  $('#pe').textContent='Invalid PIN. Use table PIN (F101–F110) or Coordinator PIN (2026).';
-}
-function facSign(n){
-  const s=(ST&&ST.n===n)?ST:ld(n);
-  s.fac.name=$('#facNm').value.trim()||('Faculty '+TABLES[n].label);
-  s.fac.remarks=$('#facRm').value.trim();
-  s.fac.signed=true;
-  if(ST&&ST.n===n)ST=s;
-  localStorage.setItem('dvi26w-t'+n,JSON.stringify(s));
-  sv();render();insb();
-}
-function facReopen(n,part){
-  const s=(ST&&ST.n===n)?ST:ld(n);
-  if(part==='dvi')s.dviDone=false;
-  if(part==='mix')s.mix.done=false;
-  if(part==='adult')s.adult.done=false;
-  s.fac.signed=false;
-  if(ST&&ST.n===n)ST=s;
-  localStorage.setItem('dvi26w-t'+n,JSON.stringify(s));
-  render();insb();
-}
-function importJson(e){
-  const files=[...e.target.files];
-  files.forEach(f=>{
-    const r=new FileReader();
-    r.onload=()=>{
-      try{
-        const obj=JSON.parse(r.result);
-        if(typeof obj.n==='number'&&obj.n>=0&&obj.n<10){
-          localStorage.setItem('dvi26w-t'+obj.n,JSON.stringify(obj));
-          insb();
-        }
-      }catch(err){}
-    };
-    r.readAsText(f);
-  });
-}
-
-function insb(){
-  if(!insRole){
-    $('#insb').innerHTML=`<h3>Faculty &amp; Coordinator Panel</h3>
-      <p class="mu">Each table faculty enters their assigned PIN (<b>F101</b> for Table 01 &hellip; <b>F110</b> for Table 10) to monitor and sign off their table alone. Coordinator enters <b>2026</b> for all 10 tables.</p>
-      <div class="row">
-        <label>Faculty / Coordinator PIN<input id="pin" type="password" placeholder="e.g. F101 or 2026" onkeydown="if(event.key==='Enter')insLogin()"></label>
-        <button class="btn" onclick="insLogin()">Unlock</button>
-        <button class="btn g" onclick="insClose()">Close</button>
-      </div><div id="pe" class="er"></div>`;
-    return;
-  }
-
-  if(insRole==='faculty'){
-    const n=insScope,t=TABLES[n],s=(ST&&ST.n===n)?ST:ld(n),c=scoreAll(s);
-    const diffs=LOW.filter(k=>!(s.chart[k]&&same(s.chart[k],t.tr[k]))).map(k=>`${k} (key: ${t.tr[k].c.join('+')}${t.tr[k].s.length?' '+t.tr[k].s.join(''):''})`);
-    $('#insb').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <h3 style="margin:0">Faculty Monitor &middot; ${t.label} (${t.pmId})</h3>
-        <span><button class="btn g" onclick="insRole=null;insb()">Switch PIN</button> <button class="btn g" onclick="insClose()">Close</button></span>
-      </div>
-      <p class="mu">Team: <b>${esc(s.name)||'Not started'}</b> ${esc(s.roll)} &middot; Status: ${s.fac.signed?'<b class="ok">Verified &amp; Signed</b>':'Pending faculty verification'}</p>
-
-      <table>
-        <tr><th>Component</th><th>Table Submission</th><th>Answer Key</th><th>Score</th></tr>
-        <tr><td>Pink Form Charting</td><td>${Object.keys(s.chart).length}/16 teeth (${c.ch}%)</td><td>${t.chartStr||'All 16 vig'}</td><td>${Math.round(c.ch*.35)}/35</td></tr>
-        <tr><td>DNA Tooth</td><td>${s.dna??'–'} ${s.dnaErr?`(${s.dnaErr} err)`:''}</td><td>${t.dna} (virgin molar)</td><td>${c.dn*15}/15</td></tr>
-        <tr><td>DVI Match</td><td>${s.am??'–'} (${esc(s.verdict)||'–'})</td><td><b>${t.am}</b></td><td>${c.id?20:0}/20</td></tr>
-        <tr><td>Mixed Dentition Age (${t.mixed.id})</td><td>${esc(s.mix.estAge)||'–'} yrs (${esc(s.mix.rangeLo)}–${esc(s.mix.rangeHi)})</td><td><b>${t.mixed.trueAge} yrs</b> (&plusmn;${t.mixed.tol})<br><span class="mu">${t.mixed.hint}</span></td><td>${c.mPts}/15</td></tr>
-        <tr><td>Adult Age (${t.adult.id})</td><td>${esc(s.adult.estAge)||'–'} yrs (${esc(s.adult.rangeLo)}–${esc(s.adult.rangeHi)})</td><td><b>${t.adult.trueAge} yrs</b> (&plusmn;${t.adult.tol})<br><span class="mu">${t.adult.hint}</span></td><td>${c.aPts}/15</td></tr>
-        <tr><th colspan="3">Total Score</th><th>${c.tot}/100</th></tr>
-      </table>
-
-      ${diffs.length?`<div class="box"><b>Charting discrepancies (${diffs.length}):</b> <span class="mu">${diffs.join(' · ')}</span></div>`:'<div class="box" style="border-color:var(--ok)"><b>Odontogram matches key 16/16.</b></div>'}
-
-      <div class="card" style="margin-top:10px">
-        <b>Faculty Sign-Off (Section 650) &amp; Controls</b>
-        <div class="row">
-          <label>Faculty Name<input id="facNm" value="${esc(s.fac.name)}" placeholder="Dr. ..."></label>
-          <label style="flex:1">Remarks / Feedback<input id="facRm" value="${esc(s.fac.remarks)}" placeholder="e.g. Good reconciliation; recheck 37 staging"></label>
-          <button class="btn" onclick="facSign(${n})">Verify &amp; Sign Off</button>
-        </div>
-        <div class="pill-row">
-          <button class="chip" onclick="facReopen(${n},'dvi')">Re-open DVI Submission</button>
-          <button class="chip" onclick="facReopen(${n},'mix')">Re-open Mixed Age</button>
-          <button class="chip" onclick="facReopen(${n},'adult')">Re-open Adult Age</button>
-        </div>
-      </div>`;
-    return;
-  }
-
-  /* MASTER COORDINATOR VIEW */
-  const list=TABLES.map(t=>ld(t.n));
-  const base=location.href.split('?')[0];
-  $('#insb').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-      <h3 style="margin:0">Coordinator Master Dashboard (All 10 Tables)</h3>
-      <span><button class="btn g" onclick="insRole=null;insb()">Lock</button> <button class="btn g" onclick="insClose()">Close</button></span>
-    </div>
-    <p class="mu">Use the locked table links below to generate QR codes for each table. Merge offline devices by importing their exported JSON files.</p>
-    <div style="overflow-x:auto">
-      <table>
-        <tr><th>Table</th><th>PIN</th><th>Team</th><th>Pink</th><th>DNA</th><th>DVI</th><th>Mixed Age</th><th>Adult Age</th><th>Verified</th><th>Score</th><th>Locked URL</th></tr>
-        ${list.map(s=>{
-          const t=TABLES[s.n],c=scoreAll(s),u=`${base}?table=${s.n+1}`;
-          return`<tr>
-            <td><b>${t.label}</b><br><span class="mu">${t.pmId}</span></td>
-            <td><code>${t.facPin}</code></td>
-            <td>${esc(s.name)||'–'}</td>
-            <td>${Object.keys(s.chart).length}/16</td>
-            <td>${s.dna??'–'}</td>
-            <td>${s.dviDone?(c.id?'<span class="ok">✓</span>':'<span class="er">✗</span>'):'–'}</td>
-            <td>${s.mix.estAge||'–'} / ${t.mixed.trueAge}</td>
-            <td>${s.adult.estAge||'–'} / ${t.adult.trueAge}</td>
-            <td>${s.fac.signed?'<span class="ok">Yes</span>':'No'}</td>
-            <td><b>${c.tot}</b></td>
-            <td><button class="chip" onclick="navigator.clipboard?.writeText('${u}');this.textContent='Copied'">Copy ?table=${s.n+1}</button></td>
-          </tr>`;
-        }).join('')}
-      </table>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <label>Import Table JSON(s) to merge<input type="file" accept=".json" multiple onchange="importJson(event)"></label>
-      <button class="btn" onclick="dl('workshop-master-grades.csv',makeCsv(TABLES.map(t=>ld(t.n))),'text/csv','exM')">Export Master CSV</button>
-    </div>
-    <textarea id="exM" class="export-ta" rows="7" readonly></textarea>`;
 }
 
 render();

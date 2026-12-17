@@ -1,1 +1,3 @@
-Drop age radiographs here: t01_mixed.jpg ... t10_mixed.jpg and t01_adult.jpg ... t10_adult.jpg
+Room-common Age Assessment images (max 3 per session):
+Adult PTR (already bundled for Session 1): s1_room1_adult.jpg, s1_room2_adult.jpg, s1_room3_adult.jpg
+Mixed/Adolescent (drop up to 3 for Session 1): s1_room1_mixed.jpg, s1_room2_mixed.jpg, s1_room3_mixed.jpg

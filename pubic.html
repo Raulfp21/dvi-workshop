@@ -722,7 +722,7 @@ body.express .express-banner{display:flex}
 
 <script src="assets/js/dvi-guard.js"></script>
 <script>
-const IS_EXPRESS=new URLSearchParams(location.search).get('mode')==='express';
+const IS_EXPRESS=new URLSearchParams(location.search).get('mode')==='express'&&window.self!==window.top; /* express skips the lock only when embedded in trainer.html */
 if(IS_EXPRESS)document.body.classList.add('express');
 let expTapPassed=false, expOspePassed=false, expTapBest=0, expOspeBest=0, expSent=false;
 function updatePubicExpress(){
