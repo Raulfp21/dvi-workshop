@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faculty Dry-Run &amp; Mock Test Launcher · Forensic DVI Workshop</title>
+<style>
+:root{
+  --bg:#0b1220;--card:#111c2d;--bd:#23334c;--fg:#eaf1fb;--mu:#94a3b8;
+  --ac:#14b8a6;--ac2:#2563eb;--pu:#9333ea;--warn:#f59e0b;--ok:#22c55e;--er:#ef4444;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;padding:16px}
+.wrap{max-width:920px;margin:0 auto}
+.banner{background:linear-gradient(135deg,#0f2942,#134e4a);border:1px solid #1e4e5f;border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#5eead4;margin-bottom:4px}
+h1{margin:0 0 6px;font-size:21px;color:#fff}
+.banner p{margin:0;font-size:13.5px;color:#cbd5e1}
+.warn-bar{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);color:#fde68a;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:16px;color:#fff;display:flex;align-items:center;gap:8px}
+.mu{color:var(--mu);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ac2);color:#fff;border:0;border-radius:9px;padding:9px 14px;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.teal{background:var(--ac);color:#042f2e}
+.btn.pu{background:var(--pu);color:#fff}
+.btn.ghost{background:#1b2a41;color:#e2e8f0;border:1px solid #334a6b}
+.btn.danger{background:#991b1b;color:#fee2e2}
+.btn:hover{filter:brightness(1.08)}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:700}
+.pill.ok{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.4)}
+.pill.lock{background:rgba(245,158,11,.16);color:#fde68a;border:1px solid rgba(245,158,11,.4)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:12px;margin-top:10px}
+.scard{background:#0f172a;border:1px solid #263650;border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.scard .top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px}
+.tag{padding:2px 7px;border-radius:99px;font-weight:700;font-size:11px}
+.tag.s1{background:#115e59;color:#ccfbf1}
+.tag.s2{background:#581c87;color:#f3e8ff}
+.tag.rm{background:#1e3a5f;color:#bae6fd}
+.stitle{font-size:15px;font-weight:750;color:#fff}
+.smeta{font-size:12.5px;color:#94a3b8}
+code{background:#1e293b;color:#5eead4;padding:2px 6px;border-radius:5px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px}
+.creds{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
+.cbox{background:#0f172a;border:1px solid #263650;border-radius:8px;padding:10px;font-size:12.5px}
+.cbox b{display:block;color:#cbd5e1;margin-bottom:3px;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.toast{margin-top:10px;font-size:13px;color:#86efac;min-height:18px}
+ol.chk{margin:8px 0 0 18px;padding:0;font-size:13.5px;color:#cbd5e1}
+ol.chk li{margin-bottom:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner">
+    <div class="eyebrow">Department of Forensic Medicine &amp; Toxicology · Internal Faculty Sandbox</div>
+    <h1>Forensic DVI Workshop — Colleague Mock Test Launcher</h1>
+    <p>One-tap dry-run page for forensic &amp; dental faculty to test all 3 rooms, the 12 finalized OPGs, 100-pt DVI scoring, and faculty-guided Age Assessment without completing the student locks.</p>
+  </div>
+
+  <div class="warn-bar">
+    <b>Internal Link Only:</b> Share this page only with faculty colleagues for pre-workshop testing (do not share with students). Delete <code>mock-test.html</code> before the live workshop, or simply keep the URL private.
+  </div>
+
+  <!-- STEP 1: DEVICE MODE -->
+  <div class="card">
+    <h2>1. Unlock This Phone for Testing <span id="modeBadge" class="pill lock">Checking...</span></h2>
+    <p class="mu">Enables Faculty Mode on this browser so you can open Practice, Workshop, and standalone modules immediately without passing all 8 practice gates or typing Session Passcodes.</p>
+    <div class="row">
+      <button class="btn teal" onclick="enableMockMode()">🔓 Enable Faculty Test Mode</button>
+      <button class="btn ghost" onclick="testStudentLock()">🔒 Switch to Normal Student View</button>
+      <button class="btn danger" onclick="clearAllMock()">🧹 Reset Mock Data &amp; Re-Lock</button>
+    </div>
+    <div id="statusMsg" class="toast"></div>
+  </div>
+
+  <!-- STEP 2: MOCK STATION CARDS -->
+  <div class="card">
+    <h2>2. Launch Mock Student Stations (4–4–6 Room Layout)</h2>
+    <p class="mu">
+      <b>Open Normally</b> tests the exact QR-locked student login flow.
+      <b>Fast Preview (Pre-Filled)</b> loads a mock student (<code>Dr. Mock Tester</code>) with Tab 2 pre-charted so you can immediately inspect <b>Tab 3 (DNA)</b>, <b>Tab 4 (12 AM Match)</b>, and <b>Tabs 5–6 (Age Assessment)</b>.
+    </p>
+    <div id="stationGrid" class="grid"></div>
+  </div>
+
+  <!-- STEP 3: DIRECT MODULE LINKS & CREDENTIALS -->
+  <div class="card">
+    <h2>3. Test Other Modules &amp; Reference Codes</h2>
+    <div class="row">
+      <a class="btn" href="index.html">🏠 Student Portal (index.html)</a>
+      <a class="btn" href="trainer.html">🦷 8-Step Practice (trainer.html)</a>
+      <a class="btn pu" href="faculty.html">📋 Faculty Console (faculty.html)</a>
+      <a class="btn ghost" href="print-qr-slips.html">🖨️ Printable QR Slips (84)</a>
+    </div>
+    <div class="creds">
+      <div class="cbox"><b>Session 1 Passcode</b><code>MOLAR26</code> (OPG 01–12)</div>
+      <div class="cbox"><b>Session 2 Passcode</b><code>CANINE26</code> (OPG 13–24 Shuffled)</div>
+      <div class="cbox"><b>Coordinator PIN</b><code>2026</code> (All 14 stations)</div>
+      <div class="cbox"><b>Station Faculty PINs</b><code>F101</code> – <code>F114</code></div>
+    </div>
+  </div>
+
+  <!-- STEP 4: 2-MINUTE FACULTY CHECKLIST -->
+  <div class="card">
+    <h2>4. Quick 2-Minute Check for Colleagues</h2>
+    <ol class="chk">
+      <li>Tap <b>Enable Faculty Test Mode</b> above, then open <b>Practice</b> to skim the 8 steps (OPG FDI, 3D Tooth 36, Pink Form, Hip X-Ray, Pubic Symphysis).</li>
+      <li>Tap <b>Open Normally</b> on <b>Station 12 · Group B (New OPG-11)</b> to verify the new radiograph, PM description, and <b>"Mark remaining intact teeth as vig"</b> shortcut.</li>
+      <li>Tap <b>Fast Preview</b> on any card to check <b>Tab 4 (12 AM Yellow records)</b> and <b>Tabs 5–6 (Willems &amp; Adult PTR polygon tracer)</b>.</li>
+      <li>Open <b>Faculty Console</b> with PIN <code>2026</code> to verify your mock submission appears with its <b>/100 DVI score</b> and CSV export.</li>
+      <li>When done, return here and tap <b>Reset Mock Data &amp; Re-Lock</b>.</li>
+    </ol>
+  </div>
+
+</div>
+
+<script src="assets/js/dvi-guard.js"></script>
+<script src="assets/js/workshop-data.js"></script>
+<script>
+const MOCK_SLOTS = [
+  { session: 1, station: 1,  group: 'A', note: 'Room 1 · FMT Demo · Extensive edentulism + 25–26 bridge' },
+  { session: 1, station: 1,  group: 'C', note: 'Room 1 · FMT Demo · Updated 38/48 ano + DNA 37' },
+  { session: 1, station: 7,  group: 'C', note: 'Room 2 · Pathology Demo · Updated maxillary DNA 16' },
+  { session: 1, station: 12, group: 'B', note: 'Room 3 · Pharmacology · NEW replacement OPG (142.jpg)' },
+  { session: 1, station: 12, group: 'C', note: 'Room 3 · Pharmacology · Dental implant (16 imp) + RCT/crown' },
+  { session: 2, station: 1,  group: 'A', note: 'Session 2 Shuffled Pool · Tests CANINE26 & AM-13–24' }
+];
+
+function setMsg(t){ document.getElementById('statusMsg').textContent = t; }
+
+function refreshBadge(){
+  const unlocked = !!(window.DVI_GUARD && DVI_GUARD.loadProgress().facultyMode);
+  const el = document.getElementById('modeBadge');
+  el.className = 'pill ' + (unlocked ? 'ok' : 'lock');
+  el.textContent = unlocked ? '✓ Faculty Test Mode ON' : 'Student Lock Mode';
+}
+
+function enableMockMode(){
+  if(window.DVI_GUARD) DVI_GUARD.verifyFacultyPin('2026');
+  try{
+    sessionStorage.setItem('dvi26_pass_s1','1');
+    sessionStorage.setItem('dvi26_pass_s2','1');
+  }catch(e){}
+  refreshBadge();
+  setMsg('Faculty Test Mode enabled. All 8 practice steps, workshop tabs, and passcodes are unlocked on this browser.');
+}
+
+function testStudentLock(){
+  if(window.DVI_GUARD) DVI_GUARD.exitFacultyMode();
+  try{
+    sessionStorage.removeItem('dvi26_pass_s1');
+    sessionStorage.removeItem('dvi26_pass_s2');
+  }catch(e){}
+  refreshBadge();
+  setMsg('Switched back to Student Lock Mode. Opening workshop.html now will show the normal student gate.');
+}
+
+function clearAllMock(){
+  if(window.DVI_GUARD) DVI_GUARD.resetAllProgress();
+  try{
+    Object.keys(localStorage).forEach(k => {
+      if(k.startsWith('dvi26w-')) localStorage.removeItem(k);
+    });
+    sessionStorage.removeItem('dvi26_pass_s1');
+    sessionStorage.removeItem('dvi26_pass_s2');
+  }catch(e){}
+  refreshBadge();
+  setMsg('All mock station entries cleared and device re-locked to clean student state.');
+}
+
+function prefillAndOpen(session, station, group){
+  enableMockMode();
+  const dc = DVI_DATA.getStationCase(session, station, group);
+  const st = DVI_DATA.freshState(session, station, group);
+  st.name = 'Dr. Mock Tester';
+  st.roll = 'FAC-TEST';
+  st.stream = 'Dental';
+  // Pre-fill all 32 teeth from answer key so Tabs 3-6 unlock immediately for quick review
+  DVI_DATA.ALL32.forEach(k => {
+    st.chart[k] = { c: dc.tr[k].c.slice(), s: dc.tr[k].s.slice() };
+  });
+  st.dna = dc.dna;
+  st.am = dc.am;
+  st.verdict = 'Positive Identification';
+  st.dviDone = true;
+  st.updatedAt = Date.now();
+  try{
+    localStorage.setItem(DVI_DATA.stateKey(session, station, group), JSON.stringify(st));
+  }catch(e){}
+  location.href = `workshop.html?session=${session}&station=${station}&group=${group}`;
+}
+
+function renderGrid(){
+  const grid = document.getElementById('stationGrid');
+  grid.innerHTML = MOCK_SLOTS.map(m => {
+    const dc = DVI_DATA.getStationCase(m.session, m.station, m.group);
+    const stObj = DVI_DATA.STATIONS[m.station - 1];
+    const code = DVI_DATA.getTableCode(m.session, m.station, m.group);
+    const url = `workshop.html?session=${m.session}&station=${m.station}&group=${m.group}`;
+    return `
+      <div class="scard">
+        <div>
+          <div class="top">
+            <span class="tag ${m.session===1?'s1':'s2'}">Session ${m.session}</span>
+            <span class="tag rm">${stObj.room}</span>
+          </div>
+          <div class="stitle" style="margin-top:6px">Station ${String(m.station).padStart(2,'0')} &middot; Group ${m.group} &rarr; OPG-${dc.opgNum}</div>
+          <div class="smeta" style="margin-top:3px">${m.note}</div>
+          <div class="smeta" style="margin-top:5px">Table Code: <code>${code}</code> &middot; Key: <code>${dc.am}</code> &middot; DNA: <code>${dc.dna}</code></div>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <a class="btn" style="flex:1;padding:7px 10px;font-size:12.5px" href="${url}">Open Normally</a>
+          <button class="btn teal" style="flex:1;padding:7px 10px;font-size:12.5px" onclick="prefillAndOpen(${m.session},${m.station},'${m.group}')">Fast Preview</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+refreshBadge();
+renderGrid();
+</script>
+</body>
+</html>
