@@ -255,8 +255,8 @@ function upFile(e,store,key){
 function onRollInput(val){
   const hit = window.lookupRoster ? window.lookupRoster(val) : null;
   if(hit){
-    if($('#nm')) $('#nm').value = hit.name;
-    if($('#stm')) $('#stm').value = hit.stream || 'Medical';
+    if($('#nm') && hit.name) $('#nm').value = hit.name;
+    if($('#stm') && !hit.isSafety) $('#stm').value = hit.stream || 'Medical';
     if(!LOCKED_SESS && $('#ss')) $('#ss').value = String(hit.session);
     if(!LOCKED_ST && $('#sn')) $('#sn').value = String(hit.station);
     if(!LOCKED_GRP && $('#sg')) $('#sg').value = hit.group;

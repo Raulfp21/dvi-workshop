@@ -151,20 +151,23 @@
 
   /* 14 Stations (F101 - F114) with dedicated Mixed/Adolescent & Adult Age cases */
   const MIX_KEYS = [
-    {sex:'M',trueAge:8.5,tol:1.2,hint:'36 root complete; 37 crown complete (Stage D); 3rd molars absent.',key:{31:'H',32:'G',33:'E',34:'D',35:'D',36:'G',37:'D'}},
-    {sex:'F',trueAge:9.4,tol:1.2,hint:'Canine root ~1/2 formed (Stage F); premolars Stage E.',key:{31:'H',32:'H',33:'F',34:'E',35:'E',36:'H',37:'E'}},
-    {sex:'M',trueAge:7.3,tol:1.2,hint:'First molars erupted; 37 early crown (Stage C).',key:{31:'G',32:'F',33:'D',34:'D',35:'C',36:'F',37:'C'}},
-    {sex:'F',trueAge:10.6,tol:1.2,hint:'Premolars root >1/2 formed; 37 bifurcation clear (Stage F).',key:{31:'H',32:'H',33:'G',34:'F',35:'F',36:'H',37:'F'}},
-    {sex:'M',trueAge:11.5,tol:1.2,hint:'Canine & 1st premolar nearing closure (G); 37 roots 2/3 formed.',key:{31:'H',32:'H',33:'G',34:'G',35:'F',36:'H',37:'F'}},
-    {sex:'F',trueAge:6.6,tol:1.2,hint:'Early mixed dentition; 36 root 1/2 formed; 37 crown 1/2 formed.',key:{31:'F',32:'E',33:'D',34:'C',35:'C',36:'F',37:'C'}},
-    {sex:'M',trueAge:9.8,tol:1.2,hint:'Lateral incisors closed; premolar roots 1/2 length; 37 early root.',key:{31:'H',32:'H',33:'F',34:'F',35:'E',36:'H',37:'E'}},
-    {sex:'F',trueAge:8.1,tol:1.2,hint:'Central incisors closed; canine crown complete; 37 Stage D.',key:{31:'H',32:'G',33:'E',34:'E',35:'D',36:'G',37:'D'}},
-    {sex:'M',trueAge:12.4,tol:1.2,hint:'Premolars closed/nearly closed; 37 apex open (G); 38 unerupted.',key:{31:'H',32:'H',33:'H',34:'G',35:'G',36:'H',37:'G'}},
-    {sex:'F',trueAge:11.2,tol:1.2,hint:'Canine & 1st premolar Stage G; 37 Stage G; 38 crypt visible.',key:{31:'H',32:'H',33:'G',34:'G',35:'F',36:'H',37:'G'}},
-    {sex:'M',trueAge:13.2,tol:1.2,hint:'Adolescent dentition: 31–36 Stage H; 37 Stage G–H; 3rd molars unerupted.',key:{31:'H',32:'H',33:'H',34:'H',35:'G',36:'H',37:'G'}},
-    {sex:'F',trueAge:10.1,tol:1.2,hint:'Mixed dentition: 33–35 Stage F; 37 Stage E–F.',key:{31:'H',32:'H',33:'F',34:'F',35:'E',36:'H',37:'E'}},
-    {sex:'M',trueAge:14.0,tol:1.2,hint:'Adolescent dentition: 31–37 Stage H; 3rd molars still unerupted in crypts.',key:{31:'H',32:'H',33:'H',34:'H',35:'H',36:'H',37:'H'}},
-    {sex:'F',trueAge:9.0,tol:1.2,hint:'Mixed dentition: 31–32 Stage H/G; 34–35 Stage E; 37 Stage D.',key:{31:'H',32:'G',33:'E',34:'E',35:'D',36:'G',37:'D'}}
+    /* Room 1 (FMT Demo · St 1-3): 11Y Female mixed dentition */
+    {sex:'F',trueAge:11.0,tol:1.2,hint:'11Y Female mixed dentition: incisors closed (H); canine/premolars Stage F-G; 37 early root (E-F); 3rd molars absent.',key:{31:'H',32:'H',33:'G',34:'F',35:'F',36:'H',37:'F'}},
+    {sex:'F',trueAge:11.0,tol:1.2,hint:'11Y Female mixed dentition: incisors closed (H); canine/premolars Stage F-G; 37 early root (E-F); 3rd molars absent.',key:{31:'H',32:'H',33:'G',34:'F',35:'F',36:'H',37:'F'}},
+    {sex:'F',trueAge:11.0,tol:1.2,hint:'11Y Female mixed dentition: incisors closed (H); canine/premolars Stage F-G; 37 early root (E-F); 3rd molars absent.',key:{31:'H',32:'H',33:'G',34:'F',35:'F',36:'H',37:'F'}},
+    /* Room 2 (Pathology Demo · St 4-6): ~7.5Y Early Mixed dentition */
+    {sex:'M',trueAge:7.5,tol:1.2,hint:'Early mixed dentition (~7.5Y): 36 roots forming (F); deciduous molars retained over premolar buds (D); 37 crown forming (C-D).',key:{31:'G',32:'F',33:'D',34:'D',35:'C',36:'F',37:'C'}},
+    {sex:'M',trueAge:7.5,tol:1.2,hint:'Early mixed dentition (~7.5Y): 36 roots forming (F); deciduous molars retained over premolar buds (D); 37 crown forming (C-D).',key:{31:'G',32:'F',33:'D',34:'D',35:'C',36:'F',37:'C'}},
+    {sex:'M',trueAge:7.5,tol:1.2,hint:'Early mixed dentition (~7.5Y): 36 roots forming (F); deciduous molars retained over premolar buds (D); 37 crown forming (C-D).',key:{31:'G',32:'F',33:'D',34:'D',35:'C',36:'F',37:'C'}},
+    /* Room 3 (Pharmacology · St 7-14): ~12.5Y Adolescent dentition (3rd molars in crypts) */
+    {sex:'M',trueAge:12.5,tol:1.2,hint:'Adolescent dentition (~12.5Y): 31-36 closed/nearly closed (G-H); 37 roots 2/3 formed (G); 3rd molars unerupted in crypts.',key:{31:'H',32:'H',33:'H',34:'G',35:'G',36:'H',37:'G'}},
+    {sex:'M',trueAge:12.5,tol:1.2,hint:'Adolescent dentition (~12.5Y): 31-36 closed/nearly closed (G-H); 37 roots 2/3 formed (G); 3rd molars unerupted in crypts.',key:{31:'H',32:'H',33:'H',34:'G',35:'G',36:'H',37:'G'}},
+    {sex:'M',trueAge:12.5,tol:1.2,hint:'Adolescent dentition (~12.5Y): 31-36 closed/nearly closed (G-H); 37 roots 2/3 formed (G); 3rd molars unerupted in crypts.',key:{31:'H',32:'H',33:'H',34:'G',35:'G',36:'H',37:'G'}},
+    {sex:'M',trueAge:12.5,tol:1.2,hint:'Adolescent dentition (~12.5Y): 31-36 closed/nearly closed (G-H); 37 roots 2/3 formed (G); 3rd molars unerupted in crypts.',key:{31:'H',32:'H',33:'H',34:'G',35:'G',36:'H',37:'G'}},
+    {sex:'M',trueAge:12.5,tol:1.2,hint:'Adolescent dentition (~12.5Y): 31-36 closed/nearly closed (G-H); 37 roots 2/3 formed (G); 3rd molars unerupted in crypts.',key:{31:'H',32:'H',33:'H',34:'G',35:'G',36:'H',37:'G'}},
+    {sex:'M',trueAge:12.5,tol:1.2,hint:'Adolescent dentition (~12.5Y): 31-36 closed/nearly closed (G-H); 37 roots 2/3 formed (G); 3rd molars unerupted in crypts.',key:{31:'H',32:'H',33:'H',34:'G',35:'G',36:'H',37:'G'}},
+    {sex:'M',trueAge:12.5,tol:1.2,hint:'Adolescent dentition (~12.5Y): 31-36 closed/nearly closed (G-H); 37 roots 2/3 formed (G); 3rd molars unerupted in crypts.',key:{31:'H',32:'H',33:'H',34:'G',35:'G',36:'H',37:'G'}},
+    {sex:'M',trueAge:12.5,tol:1.2,hint:'Adolescent dentition (~12.5Y): 31-36 closed/nearly closed (G-H); 37 roots 2/3 formed (G); 3rd molars unerupted in crypts.',key:{31:'H',32:'H',33:'H',34:'G',35:'G',36:'H',37:'G'}}
   ];
   const ADULT_KEYS = [
     {trueAge:38.4,tol:5,rdt:3.10,hint:'Moderate RDT (~3.1 mm); secondary dentin narrowing pulp chamber.'},
@@ -189,7 +192,8 @@
     STATIONS.push({
       n: i,
       stationNum: i+1,
-      label: `Station ${stNum}`,
+      room: (i < 3 ? 'FMT Demo' : (i < 6 ? 'Pathology Demo' : 'Pharmacology')),
+      label: `Station ${stNum} (${i < 3 ? 'FMT Demo' : (i < 6 ? 'Pathology Demo' : 'Pharmacology')})`,
       facPin: `F${101+i}`,
       mixed: Object.assign({id:`AGE-M${stNum}`}, MIX_KEYS[i]),
       adult: Object.assign({id:`AGE-A${stNum}`}, ADULT_KEYS[i])
