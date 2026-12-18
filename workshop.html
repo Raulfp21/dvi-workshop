@@ -91,6 +91,8 @@ th{background:var(--card)}
 <main id="app"></main>
 
 <script src="assets/js/dvi-guard.js"></script>
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/supabase-sync.js"></script>
 <script src="assets/js/workshop-data.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -150,7 +152,7 @@ function nav(){
   }
   $('#nav').innerHTML=TABS.map((x,i)=>`<button class="tb ${x.cls} ${i==tab?'a':''}" ${okT(i)?'':'disabled'} onclick="go(${i})">${okT(i)?'':'🔒 '}${x.l}</button>`).join('');
 }
-function go(i){tab=i;msg='';POLY={mode:null};render()}
+function go(i){tab=i;msg='';POLY={mode:null};try{if(ST)sessionStorage.setItem('dvi26_last_tab',String(i));}catch(e){}render()}
 function render(){nav();$('#app').innerHTML=[t0,tPink,tDna,tYellow,tAgeMix,tAgeAdult][tab]()}
 function renderKS(){const y=window.scrollY||0;render();window.scrollTo(0,y)}
 

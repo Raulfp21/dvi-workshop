@@ -2,88 +2,156 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Faculty &amp; Coordinator Console — Forensic DVI Workshop</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faculty &amp; Master Console · Forensic DVI Workshop</title>
 <style>
-:root{--bg:#0b131e;--panel:#121c2b;--card:#172336;--bd:rgba(148,178,214,.2);--tx:#eaf1fb;--mu:#94a3b8;--ok:#4ade80;--er:#f87171;--tl:#14b8a6;--bl:#3b82f6}
+:root{
+  --bg:#0b1220;--card:#111c2d;--bd:#23334c;--fg:#eaf1fb;--mu:#94a3b8;
+  --ac:#14b8a6;--ac2:#2563eb;--pu:#9333ea;--ok:#22c55e;--er:#ef4444;--warn:#f59e0b;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
-.wrap{max-width:1240px;margin:0 auto}
-.login-card{max-width:400px;margin:60px auto;background:var(--panel);border:1px solid var(--bd);border-radius:16px;padding:24px;text-align:center}
-.login-card h1{margin:0 0 6px;font-size:20px}
-.login-card p{margin:0 0 16px;color:var(--mu);font-size:13px}
-input,select{font:inherit;padding:9px 11px;border-radius:8px;border:1px solid var(--bd);background:#0b131e;color:#fff}
-.btn{border:0;border-radius:8px;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:750;cursor:pointer;background:var(--bl);color:#fff}
-.btn.t{background:#0f766e}
-.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
-.card{background:var(--panel);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:14px}
-table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
-th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
-th{background:var(--card);color:#cbd5e1}
-.ok{color:var(--ok)}.er{color:var(--er)}.mu{color:var(--mu)}
-.export-ta{display:none;width:100%;font:12px monospace;margin-top:8px;background:#0b131e;color:#eaf1fb;border:1px solid var(--bd);border-radius:8px;padding:8px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;padding:14px}
+.wrap{max-width:1120px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+h1,h2{margin:0 0 6px;color:#fff}
+h1{font-size:20px}
+h2{font-size:16px}
+.mu{color:var(--mu);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+input,select{background:#0f172a;color:#fff;border:1px solid #334a6b;border-radius:8px;padding:8px 10px;font-size:13.5px}
+.btn{background:var(--ac2);color:#fff;border:0;border-radius:8px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.btn.teal{background:var(--ac);color:#042f2e}
+.btn.g{background:#1b2a41;color:#e2e8f0;border:1px solid #334a6b}
+.btn.ok{background:#15803d;color:#fff}
+.btn.sm{padding:5px 9px;font-size:12px}
+.er{color:#fca5a5;font-size:13px;margin-top:8px}
+.oktxt{color:#86efac}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700}
+.pill.live{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.4)}
+.pill.off{background:rgba(245,158,11,.15);color:#fde68a;border:1px solid rgba(245,158,11,.4)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{background:#1b2a41;color:#cbd5e1;border:1px solid #334a6b;border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.tab.a{background:var(--ac);color:#042f2e;border-color:var(--ac)}
+.tbl-wrap{overflow-x:auto;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:12.8px;min-width:720px}
+th,td{border-bottom:1px solid #23334c;padding:7px 8px;text-align:left}
+th{background:#0f172a;color:#94a3b8;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+code{background:#1e293b;color:#5eead4;padding:2px 5px;border-radius:4px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+.kpi{background:#0f172a;border:1px solid #263650;border-radius:9px;padding:10px 12px}
+.kpi b{display:block;font-size:11px;text-transform:uppercase;color:#94a3b8}
+.kpi span{font-size:19px;font-weight:800;color:#fff}
 </style>
 </head>
 <body>
-<main class="wrap" id="app"></main>
+<div class="wrap" id="app"></div>
 
 <script src="assets/js/dvi-guard.js"></script>
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/supabase-sync.js"></script>
 <script src="assets/js/workshop-data.js"></script>
 <script>
-const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const {ALL32,STATIONS,getStationCase,stateKey,loadStationState,scoreAll32,same,makeCsv,SESSION_PASSCODES,getTableCode} = DVI_DATA;
+const {
+  ALL32, STATIONS, getStationCase, stateKey, loadStationState, scoreAll32, makeCsv,
+  SESSION_PASSCODES, getTableCode, ROOM_FACULTY, MASTER_FACULTY
+} = DVI_DATA;
 
-let role=null, scopeStation=null, viewSession=1, err='';
+let role = null;          // 'master' | 'room' | 'station'
+let facultyName = '';
+let scopeStations = null; // array of station numbers
+let scopeTitle = '';
+let viewSession = 1;
+let roomFilter = 'all';   // 'all' | '1' | '2' | '3'
+let activeTab = 'workshop'; // 'workshop' | 'practice'
+let err = '';
+let liveRows = [];
+let practiceRows = [];
+let liveStatus = 'local';
+let refreshTimer = null;
 
-function login(){
-  const p = ($('#pinIn').value || '').trim().toUpperCase();
-  if(p === '2026'){ role='master'; scopeStation=null; err=''; return render(); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+function loginPin(){
+  const p = (document.getElementById('pinIn')?.value || '').trim().toUpperCase();
+  if(p === '2026'){
+    role = 'master';
+    facultyName = MASTER_FACULTY;
+    scopeStations = STATIONS.map(s => s.stationNum);
+    scopeTitle = 'Master Control (All 14 Stations)';
+    err = '';
+    afterLogin();
+    return;
+  }
+  if(ROOM_FACULTY && ROOM_FACULTY[p]){
+    const rf = ROOM_FACULTY[p];
+    role = 'room';
+    facultyName = rf.faculty;
+    scopeStations = rf.stations.slice();
+    scopeTitle = `${rf.roomName} · ${rf.faculty}`;
+    err = '';
+    afterLogin();
+    return;
+  }
   const st = STATIONS.find(x => x.facPin === p);
-  if(st){ role='faculty'; scopeStation=st.stationNum; err=''; return render(); }
+  if(st){
+    role = 'station';
+    facultyName = `Station ${String(st.stationNum).padStart(2,'0')} Faculty`;
+    scopeStations = [st.stationNum];
+    scopeTitle = st.label;
+    err = '';
+    afterLogin();
+    return;
+  }
   err = 'Invalid PIN.';
   render();
 }
 
-function unlockThisDevice(){
-  const p = role === 'master' ? '2026' : STATIONS[scopeStation-1].facPin;
-  DVI_GUARD.verifyFacultyPin(p);
-  alert('Practice & Workshop unlocked on this device for demo/override use.');
-  render();
-}
-function lockThisDevice(){
-  DVI_GUARD.exitFacultyMode();
-  alert('Device override cleared.');
+function afterLogin(){
+  fetchLive();
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(fetchLive, 15000);
   render();
 }
 
-function facSign(sess, stNum, grp){
-  const s = loadStationState(sess, stNum, grp);
-  s.fac.name = ($('#fn_'+grp)?.value || '').trim() || `Faculty St ${stNum}`;
-  s.fac.remarks = ($('#fr_'+grp)?.value || '').trim();
-  s.fac.signed = true;
-  localStorage.setItem(stateKey(sess, stNum, grp), JSON.stringify(s));
+async function fetchLive(){
+  if(!role) return;
+  if(window.DVI_SUPA && DVI_SUPA.isConfigured()){
+    liveStatus = 'syncing';
+    const wRes = await DVI_SUPA.fetchWorkshopRows(viewSession, role === 'master' ? null : scopeStations);
+    const pRes = await DVI_SUPA.fetchPracticeRows();
+    if(wRes.ok){ liveRows = wRes.rows; liveStatus = 'live'; }
+    else { liveStatus = 'error'; }
+    if(pRes.ok){ practiceRows = pRes.rows; }
+    render();
+  }else{
+    liveStatus = 'local';
+  }
+}
+
+function toggleUnlock(){
+  const unlocked = !!(window.DVI_GUARD && DVI_GUARD.loadProgress().facultyMode);
+  if(unlocked) DVI_GUARD.exitFacultyMode();
+  else DVI_GUARD.verifyFacultyPin('2026');
   render();
 }
-function facReopen(sess, stNum, grp, part){
-  const s = loadStationState(sess, stNum, grp);
-  if(part==='dvi') s.dviDone=false;
-  if(part==='mix') s.mix.done=false;
-  if(part==='adult') s.adult.done=false;
-  s.fac.signed=false;
-  localStorage.setItem(stateKey(sess, stNum, grp), JSON.stringify(s));
-  render();
+
+function copyLink(u){
+  if(navigator.clipboard) navigator.clipboard.writeText(u).catch(()=>{});
+  alert('Copied Table Link:\n' + u);
 }
 
 function importJson(e){
-  [...e.target.files].forEach(f=>{
+  const files = Array.from(e.target.files || []);
+  let loaded = 0;
+  files.forEach(f => {
     const r = new FileReader();
-    r.onload = ()=>{
+    r.onload = () => {
       try{
-        const obj = JSON.parse(r.result);
-        if(obj && obj.session && obj.station && obj.group){
-          localStorage.setItem(stateKey(obj.session, obj.station, obj.group), JSON.stringify(obj));
-          render();
+        const s = JSON.parse(r.result);
+        if(s && s.session && s.station && s.group){
+          localStorage.setItem(stateKey(s.session, s.station, s.group), JSON.stringify(s));
+          loaded++;
+          if(loaded === files.length) render();
         }
       }catch(ex){}
     };
@@ -91,126 +159,201 @@ function importJson(e){
   });
 }
 
-function dl(name,txt,mime,taId){
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:mime}));a.download=name;a.click()}catch(e){}
-  const el=document.getElementById(taId);if(el){el.value=txt;el.style.display='block';el.select()}
+function getVisibleStations(){
+  let list = scopeStations.slice();
+  if(role === 'master' && roomFilter !== 'all'){
+    if(roomFilter === '1') list = [1,2,3,4];
+    if(roomFilter === '2') list = [5,6,7,8];
+    if(roomFilter === '3') list = [9,10,11,12,13,14];
+  }
+  return list;
+}
+
+function exportCsv(){
+  const vis = getVisibleStations();
+  const states = [];
+  if(liveStatus === 'live' && liveRows.length){
+    liveRows.filter(r => vis.includes(r.station)).forEach(r => {
+      if(r.state_json) states.push(r.state_json);
+    });
+  }else{
+    vis.forEach(stNum => {
+      ['A','B','C'].forEach(grp => {
+        const s = loadStationState(viewSession, stNum, grp);
+        if(s.name || Object.keys(s.chart||{}).length) states.push(s);
+      });
+    });
+  }
+  const csv = makeCsv(states);
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `DVI_Session${viewSession}_${role==='master'?'Master':scopeTitle.replace(/\W+/g,'_')}.csv`;
+  a.click();
 }
 
 function render(){
-  const app = $('#app');
+  const app = document.getElementById('app');
   if(!role){
-    app.innerHTML = `<div class="login-card">
-      <h1>Faculty Console</h1>
-      <p>Authorized access only.</p>
-      <div class="row" style="justify-content:center">
-        <input id="pinIn" type="password" autocomplete="off" placeholder="Enter PIN" style="flex:1" onkeydown="if(event.key==='Enter')login()">
-        <button class="btn t" onclick="login()">Enter</button>
-      </div>
-      <div class="er" style="min-height:18px;font-size:13px">${err}</div>
-    </div>`;
-    setTimeout(()=>$('#pinIn')?.focus(), 40);
-    return;
-  }
-
-  const devUnlocked = DVI_GUARD.loadProgress().facultyMode;
-  const headerHtml = `<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-    <div>
-      <h2 style="margin:0">${role==='master' ? 'Coordinator Master Console (14 Stations)' : `Station Faculty Console · Station ${String(scopeStation).padStart(2,'0')}`}</h2>
-      <div class="mu" style="font-size:12.5px">2 Sessions &middot; 14 Stations &middot; 3 Subgroups (A/B/C) &middot; Session Passcodes: <b style="color:#5eead4">S1: ${SESSION_PASSCODES[1]}</b> &middot; <b style="color:#f9a8d4">S2: ${SESSION_PASSCODES[2]}</b></div>
-    </div>
-    <div class="row" style="margin:0">
-      <select onchange="viewSession=+this.value;render()">
-        <option value="1" ${viewSession===1?'selected':''}>Session 1 (OPG 01–12)</option>
-        <option value="2" ${viewSession===2?'selected':''}>Session 2 (OPG 13–24)</option>
-      </select>
-      ${devUnlocked
-        ? `<button class="btn g" onclick="lockThisDevice()">Clear Device Unlock</button>`
-        : `<button class="btn t" onclick="unlockThisDevice()">Unlock This Device</button>`}
-      <button class="btn g" onclick="role=null;render()">Sign Out</button>
-    </div>
-  </div>`;
-
-  if(role === 'faculty'){
-    const stObj = STATIONS[scopeStation-1];
-    const blocks = ['A','B','C'].map(grp => {
-      const s = loadStationState(viewSession, scopeStation, grp);
-      const dc = getStationCase(viewSession, scopeStation, grp);
-      const c = scoreAll32(s);
-      const diffs = ALL32.filter(k=>!(s.chart[k] && same(s.chart[k], dc.tr[k]))).map(k=>`${k}(${dc.tr[k].c.join('+')})`);
-      return `<div class="card">
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
-          <b>${stObj.label} &middot; Group ${grp} &middot; Table Code: <code style="color:#5eead4">${getTableCode(viewSession,scopeStation,grp)}</code> &middot; ${dc.pmId} (OPG-${dc.opgNum})</b>
-          <span>${s.fac.signed?'<b class="ok">✓ Verified</b>':'<span class="mu">Pending Sign-Off</span>'}</span>
+    app.innerHTML = `
+      <div class="card" style="max-width:440px;margin:40px auto;text-align:center">
+        <h1>Faculty &amp; Master Console</h1>
+        <p class="mu">Enter your Room Faculty PIN, Station PIN, or Master Control PIN.</p>
+        <div class="row" style="justify-content:center;margin-top:14px">
+          <input id="pinIn" type="password" placeholder="Enter PIN" style="width:180px;text-align:center;font-weight:700;letter-spacing:.1em" onkeydown="if(event.key==='Enter')loginPin()">
+          <button class="btn teal" onclick="loginPin()">Sign In</button>
         </div>
-        <div class="mu" style="font-size:13px">Student: <b>${esc(s.name)||'Not started'}</b> ${esc(s.roll)} (${esc(s.stream)})</div>
-        <table>
-          <tr><th>Module</th><th>Submission</th><th>Key</th><th>Score</th></tr>
-          <tr><td>Pink Form (32 teeth)</td><td>${Object.keys(s.chart).length}/32 (${c.ch}%)</td><td>${dc.chartStr||'All 32 vig'}</td><td>${c.pinkPts}/50</td></tr>
-          <tr><td>DNA Tooth</td><td>${s.dna??'–'} ${s.dnaErr?`(${s.dnaErr} err)`:''}</td><td>Virgin molar (e.g. ${dc.dna})</td><td>${c.dnaPts}/20</td></tr>
-          <tr><td>DVI AM Match</td><td>${s.am??'–'} (${esc(s.verdict)||'–'})</td><td><b>${dc.am}</b></td><td>${c.idPts}/30</td></tr>
-          <tr><td>Mixed/Adolescent Age</td><td>${esc(s.mix.estAge)||'–'} yrs</td><td><span class="mu">Faculty-guided (live demo)</span></td><td>–</td></tr>
-          <tr><td>Adult PTR Age</td><td>${esc(s.adult.estAge)||'–'} yrs</td><td><span class="mu">Faculty-guided (live demo)</span></td><td>–</td></tr>
-          <tr><th colspan="3">Total DVI Score</th><th>${c.tot}/100</th></tr>
-        </table>
-        <div class="mu" style="font-size:12px;margin-top:6px">${diffs.length?`Discrepancies (${diffs.length}): ${diffs.slice(0,12).join(', ')}`:'32/32 exact match.'}</div>
-        <div class="row">
-          <input id="fn_${grp}" value="${esc(s.fac.name)}" placeholder="Faculty Name">
-          <input id="fr_${grp}" value="${esc(s.fac.remarks)}" placeholder="Remarks" style="flex:1">
-          <button class="btn t" onclick="facSign(${viewSession},${scopeStation},'${grp}')">Verify &amp; Sign</button>
-          <button class="btn g" onclick="facReopen(${viewSession},${scopeStation},'${grp}','dvi')">Reopen DVI</button>
-          <button class="btn g" onclick="facReopen(${viewSession},${scopeStation},'${grp}','mix')">Reopen Mix</button>
-          <button class="btn g" onclick="facReopen(${viewSession},${scopeStation},'${grp}','adult')">Reopen Adult</button>
-        </div>
+        ${err ? `<div class="er">${esc(err)}</div>` : ''}
       </div>`;
-    }).join('');
-    app.innerHTML = headerHtml + blocks;
     return;
   }
 
-  /* COORDINATOR MASTER VIEW (All 14 Stations x A/B/C for selected Session) */
-  const base = location.href.replace(/faculty\.html.*$/, 'workshop.html');
-  const allRows = [];
-  STATIONS.forEach(stObj => {
-    ['A','B','C'].forEach(grp => {
-      const s = loadStationState(viewSession, stObj.stationNum, grp);
-      allRows.push({stObj, grp, s, dc:getStationCase(viewSession, stObj.stationNum, grp), c:scoreAll32(s)});
-    });
-  });
+  const unlocked = !!(window.DVI_GUARD && DVI_GUARD.loadProgress().facultyMode);
+  const base = location.href.replace(/faculty\.html.*$/i, 'workshop.html');
+  const visStations = getVisibleStations();
 
-  app.innerHTML = headerHtml + `<div class="card">
-    <div class="row" style="justify-content:space-between">
-      <div><b>Session ${viewSession} Overview (14 Stations &times; 3 Subgroups = 42 Packets)</b></div>
-      <div class="row" style="margin:0">
-        <label style="font-size:12.5px;color:var(--mu)">Import JSON(s): <input type="file" accept=".json" multiple onchange="importJson(event)"></label>
-        <button class="btn" onclick="dl('session${viewSession}-grades.csv',makeCsv(allRows.map(r=>r.s)),'text/csv','exM')">Export Session ${viewSession} CSV</button>
+  // Build rows: prefer Supabase live rows if connected, else localStorage
+  const tableRows = [];
+  if(liveStatus === 'live'){
+    const filtered = liveRows.filter(r => visStations.includes(r.station));
+    filtered.forEach(r => {
+      const stObj = STATIONS[r.station - 1];
+      const dc = getStationCase(viewSession, r.station, r.subgroup);
+      tableRows.push({
+        stObj, grp: r.subgroup, dc,
+        name: r.student_name || '–', roll: r.roll || '', stream: r.stream || '',
+        charted: r.charted_count || 0, pinkPct: r.pink_pct || 0,
+        dna: r.dna_tooth || '–', am: r.am_choice || '–',
+        mixAge: r.mixed_age || '–', adultAge: r.adult_age || '–',
+        score: r.dvi_score || 0, done: !!r.dvi_done
+      });
+    });
+  }else{
+    visStations.forEach(stNum => {
+      const stObj = STATIONS[stNum - 1];
+      ['A','B','C'].forEach(grp => {
+        const s = loadStationState(viewSession, stNum, grp);
+        const dc = getStationCase(viewSession, stNum, grp);
+        const c = scoreAll32(s);
+        tableRows.push({
+          stObj, grp, dc,
+          name: s.name || '–', roll: s.roll || '', stream: s.stream || '',
+          charted: Object.keys(s.chart||{}).length, pinkPct: c.ch,
+          dna: s.dna ?? '–', am: s.am || '–',
+          mixAge: (s.mix && s.mix.estAge) || '–', adultAge: (s.adult && s.adult.estAge) || '–',
+          score: c.tot, done: !!s.dviDone
+        });
+      });
+    });
+  }
+
+  const activeCount = tableRows.filter(r => r.name !== '–').length;
+  const doneCount = tableRows.filter(r => r.done).length;
+
+  app.innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+        <div>
+          <h1>${esc(scopeTitle)}</h1>
+          <div class="mu">
+            Signed in: <b style="color:#fff">${esc(facultyName)}</b> &middot;
+            Session Passcodes: <code>S1: ${SESSION_PASSCODES[1]}</code> &middot; <code>S2: ${SESSION_PASSCODES[2]}</code>
+          </div>
+        </div>
+        <div class="row" style="margin-top:0">
+          <span class="pill ${liveStatus==='live'?'live':'off'}">${liveStatus==='live'?'● Supabase Live (15s)':'● Local Device Mode'}</span>
+          <button class="btn sm g" onclick="fetchLive()">↻ Refresh</button>
+          <button class="btn sm ${unlocked?'ok':'teal'}" onclick="toggleUnlock()">${unlocked?'Clear Device Unlock':'Unlock This Device'}</button>
+          <button class="btn sm g" onclick="clearInterval(refreshTimer);role=null;render()">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <select onchange="viewSession=+this.value;fetchLive();render()">
+          <option value="1" ${viewSession===1?'selected':''}>Session 1 (OPG 01–12)</option>
+          <option value="2" ${viewSession===2?'selected':''}>Session 2 (OPG 13–24 Shuffled)</option>
+        </select>
+        ${role==='master' ? `
+          <select onchange="roomFilter=this.value;render()">
+            <option value="all" ${roomFilter==='all'?'selected':''}>All 3 Rooms (St 01–14)</option>
+            <option value="1" ${roomFilter==='1'?'selected':''}>Room 1 · FMT Demo · Dr. T. Ragavan (St 01–04)</option>
+            <option value="2" ${roomFilter==='2'?'selected':''}>Room 2 · Pathology Demo · Dr. Mohammad Asif (St 05–08)</option>
+            <option value="3" ${roomFilter==='3'?'selected':''}>Room 3 · Pharmacology · Dr. P. Potriselvan (St 09–14)</option>
+          </select>` : ''}
+        <button class="btn" onclick="exportCsv()">⬇ Export Session ${viewSession} CSV</button>
+        <label class="btn g sm" style="cursor:pointer">Import JSON(s)<input type="file" multiple accept=".json" style="display:none" onchange="importJson(event)"></label>
       </div>
     </div>
-    <div style="overflow-x:auto">
-      <table>
-        <tr><th>Station</th><th>Grp</th><th>Code</th><th>OPG</th><th>Student</th><th>Pink (/32)</th><th>DNA</th><th>DVI</th><th>Mix Age</th><th>Adult Age</th><th>Signed</th><th>Score</th><th>Locked URL</th></tr>
-        ${allRows.map(r => {
-          const u = `${base}?session=${viewSession}&station=${r.stObj.stationNum}&group=${r.grp}`;
-          return `<tr>
-            <td><b>${r.stObj.label}</b></td>
-            <td>${r.grp}</td>
-            <td><code style="color:#5eead4">${getTableCode(viewSession,r.stObj.stationNum,r.grp)}</code></td>
-            <td><code>OPG-${r.dc.opgNum}</code></td>
-            <td>${esc(r.s.name)||'–'}</td>
-            <td>${Object.keys(r.s.chart).length}/32</td>
-            <td>${r.s.dna??'–'}</td>
-            <td>${r.s.dviDone?(r.c.id?'<span class="ok">✓</span>':'<span class="er">✗</span>'):'–'}</td>
-            <td>${r.s.mix.estAge||'–'}</td>
-            <td>${r.s.adult.estAge||'–'}</td>
-            <td>${r.s.fac.signed?'<span class="ok">Yes</span>':'No'}</td>
-            <td><b>${r.c.tot}</b></td>
-            <td><button class="btn g" style="padding:3px 8px;font-size:11.5px" onclick="navigator.clipboard?.writeText('${u}');this.textContent='Copied'">Copy Link</button></td>
-          </tr>`;
-        }).join('')}
-      </table>
+
+    <div class="tabs">
+      <button class="tab ${activeTab==='workshop'?'a':''}" onclick="activeTab='workshop';render()">Live Workshop Monitor (${activeCount} active · ${doneCount} submitted)</button>
+      <button class="tab ${activeTab==='practice'?'a':''}" onclick="activeTab='practice';render()">Practice Session Monitor (${practiceRows.length})</button>
     </div>
-    <textarea id="exM" class="export-ta" rows="6" readonly></textarea>
-  </div>`;
-  window.allRows = allRows;
+
+    ${activeTab === 'workshop' ? `
+      <div class="card">
+        <div class="grid" style="margin-top:0;margin-bottom:10px">
+          <div class="kpi"><b>Stations in Scope</b><span>${visStations.length}</span></div>
+          <div class="kpi"><b>Active Submissions</b><span>${activeCount}</span></div>
+          <div class="kpi"><b>DVI Submitted</b><span>${doneCount}</span></div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Station</th><th>Grp</th><th>Code</th><th>OPG</th>
+                <th>Student</th><th>Pink (/32)</th><th>DNA</th><th>AM Match</th>
+                <th>Mixed Age</th><th>Adult Age</th><th>DVI /100</th><th>Link</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableRows.length ? tableRows.map(r => {
+                const u = `${base}?session=${viewSession}&station=${r.stObj.stationNum}&group=${r.grp}`;
+                return `<tr>
+                  <td><b>${esc(r.stObj.label)}</b></td>
+                  <td>${r.grp}</td>
+                  <td><code>${getTableCode(viewSession, r.stObj.stationNum, r.grp)}</code></td>
+                  <td><code>OPG-${r.dc.opgNum}</code></td>
+                  <td>${esc(r.name)}${r.roll?`<br><span class="mu">${esc(r.roll)}</span>`:''}</td>
+                  <td>${r.charted}/32 (${r.pinkPct}%)</td>
+                  <td>${esc(r.dna)}</td>
+                  <td>${esc(r.am)} ${r.am===r.dc.am?'<span class="oktxt">✓</span>':''}</td>
+                  <td>${esc(r.mixAge)}</td>
+                  <td>${esc(r.adultAge)}</td>
+                  <td><b>${r.score}/100</b></td>
+                  <td><button class="btn sm g" onclick="copyLink('${u}')">Copy</button></td>
+                </tr>`;
+              }).join('') : `<tr><td colspan="12" class="mu">No live submissions in this room yet.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    ` : `
+      <div class="card">
+        <h2>Practice Session Progress (8 Steps)</h2>
+        <p class="mu">${liveStatus==='live'
+          ? 'Live student practice progress synced from trainer.html.'
+          : 'Connect Supabase in <code>assets/js/supabase-config.js</code> to see live practice completion across all student phones.'}</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Student Name</th><th>Reg. / Roll No.</th><th>Stream</th><th>Completed</th><th>Current Step</th><th>Last Updated</th></tr>
+            </thead>
+            <tbody>
+              ${practiceRows.length ? practiceRows.map(p => `<tr>
+                <td><b>${esc(p.student_name)}</b></td>
+                <td>${esc(p.roll)}</td>
+                <td>${esc(p.stream||'–')}</td>
+                <td><b>${p.completed_count}/${p.total_steps||8}</b> ${p.completed_count>=8?'<span class="oktxt">✓ Ready</span>':''}</td>
+                <td><code>${esc(p.last_step||'learn')}</code></td>
+                <td class="mu">${p.updated_at ? new Date(p.updated_at).toLocaleTimeString() : '–'}</td>
+              </tr>`).join('') : `<tr><td colspan="6" class="mu">No practice records synced yet.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `}
+  `;
 }
 
 render();

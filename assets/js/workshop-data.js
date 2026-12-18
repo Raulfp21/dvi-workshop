@@ -329,21 +329,27 @@
   }
 
   function makeCsv(list){
-    const hdr = 'session,station,subgroup,opg_id,pm_id,stream,student_name,roll,pink_32_pct,dna_tooth,dvi_choice,dvi_key,mixed_age_recorded,adult_age_recorded,faculty_signed,dvi_score_100
-';
+    const hdr = 'session,station,subgroup,opg_id,pm_id,stream,student_name,roll,pink_32_pct,dna_tooth,dvi_choice,dvi_key,mixed_age_recorded,adult_age_recorded,faculty_signed,dvi_score_100\n';
     return hdr + list.map(s => {
       const c = scoreAll32(s), dc = getStationCase(s.session, s.station, s.group), st = STATIONS[(s.station||1)-1];
       return [
         `Session ${s.session}`, st.label, `Group ${s.group}`, `OPG-${dc.opgNum}`, dc.pmId,
         s.stream||'', s.name, s.roll, c.ch, s.dna??'', s.am??'', dc.am,
-        s.mix.estAge || '', s.adult.estAge || '',
-        s.fac.signed ? 'YES' : 'NO', c.tot
+        (s.mix && s.mix.estAge) || '', (s.adult && s.adult.estAge) || '',
+        (s.fac && s.fac.signed) ? 'YES' : 'NO', c.tot
       ].map(v => `"${String(v??'').replace(/"/g,'""')}"`).join(',');
-    }).join('
-');
+    }).join('\n');
   }).join('\n');
   }
 
+
+
+  const ROOM_FACULTY = {
+    'FMT01':   { room: 1, roomName: 'Room 1 · FMT Demo',        faculty: 'Dr. T. Ragavan',       stations: [1,2,3,4] },
+    'PATH02':  { room: 2, roomName: 'Room 2 · Pathology Demo',  faculty: 'Dr. Mohammad Asif',    stations: [5,6,7,8] },
+    'PHARM03': { room: 3, roomName: 'Room 3 · Pharmacology',    faculty: 'Dr. P. Potriselvan',   stations: [9,10,11,12,13,14] }
+  };
+  const MASTER_FACULTY = 'Dr. Raghul. K & Dr. Soundarrajan. T';
 
   const SESSION_PASSCODES = {"1": "MOLAR26", "2": "CANINE26"};
   const TABLE_CODES = {"MGYRF": {"session": 1, "station": 1, "group": "A"}, "QTWZW": {"session": 1, "station": 1, "group": "B"}, "VPJHN": {"session": 1, "station": 1, "group": "C"}, "SP973": {"session": 1, "station": 2, "group": "A"}, "MH96T": {"session": 1, "station": 2, "group": "B"}, "2NGBJ": {"session": 1, "station": 2, "group": "C"}, "PRCJH": {"session": 1, "station": 3, "group": "A"}, "BMD3N": {"session": 1, "station": 3, "group": "B"}, "2A5F2": {"session": 1, "station": 3, "group": "C"}, "EBTMB": {"session": 1, "station": 4, "group": "A"}, "GRJZV": {"session": 1, "station": 4, "group": "B"}, "PM9PB": {"session": 1, "station": 4, "group": "C"}, "FNC7T": {"session": 1, "station": 5, "group": "A"}, "GAZUX": {"session": 1, "station": 5, "group": "B"}, "5A37R": {"session": 1, "station": 5, "group": "C"}, "4YW48": {"session": 1, "station": 6, "group": "A"}, "WA5P6": {"session": 1, "station": 6, "group": "B"}, "WZZMH": {"session": 1, "station": 6, "group": "C"}, "NKYH3": {"session": 1, "station": 7, "group": "A"}, "NAFDX": {"session": 1, "station": 7, "group": "B"}, "BAJE8": {"session": 1, "station": 7, "group": "C"}, "E78FJ": {"session": 1, "station": 8, "group": "A"}, "S9TSQ": {"session": 1, "station": 8, "group": "B"}, "2WN23": {"session": 1, "station": 8, "group": "C"}, "VFF4D": {"session": 1, "station": 9, "group": "A"}, "BT7GS": {"session": 1, "station": 9, "group": "B"}, "TV3EV": {"session": 1, "station": 9, "group": "C"}, "VF2B4": {"session": 1, "station": 10, "group": "A"}, "WC43B": {"session": 1, "station": 10, "group": "B"}, "TFQ9X": {"session": 1, "station": 10, "group": "C"}, "4CRFP": {"session": 1, "station": 11, "group": "A"}, "8Y6Z5": {"session": 1, "station": 11, "group": "B"}, "DANEW": {"session": 1, "station": 11, "group": "C"}, "BTFF8": {"session": 1, "station": 12, "group": "A"}, "NN7P8": {"session": 1, "station": 12, "group": "B"}, "JEGXM": {"session": 1, "station": 12, "group": "C"}, "FGYQR": {"session": 1, "station": 13, "group": "A"}, "RLDKV": {"session": 1, "station": 13, "group": "B"}, "LEGWP": {"session": 1, "station": 13, "group": "C"}, "U69F2": {"session": 1, "station": 14, "group": "A"}, "M9GGP": {"session": 1, "station": 14, "group": "B"}, "33DL2": {"session": 1, "station": 14, "group": "C"}, "ZRDL3": {"session": 2, "station": 1, "group": "A"}, "4V7SY": {"session": 2, "station": 1, "group": "B"}, "HZF4B": {"session": 2, "station": 1, "group": "C"}, "L2BU9": {"session": 2, "station": 2, "group": "A"}, "WH74S": {"session": 2, "station": 2, "group": "B"}, "XG9D2": {"session": 2, "station": 2, "group": "C"}, "Z2B8C": {"session": 2, "station": 3, "group": "A"}, "BK9XX": {"session": 2, "station": 3, "group": "B"}, "6JVEX": {"session": 2, "station": 3, "group": "C"}, "DKYHY": {"session": 2, "station": 4, "group": "A"}, "846R9": {"session": 2, "station": 4, "group": "B"}, "9NJ7E": {"session": 2, "station": 4, "group": "C"}, "PHUZY": {"session": 2, "station": 5, "group": "A"}, "RR6BT": {"session": 2, "station": 5, "group": "B"}, "2JQ3R": {"session": 2, "station": 5, "group": "C"}, "TF9X8": {"session": 2, "station": 6, "group": "A"}, "U5FYU": {"session": 2, "station": 6, "group": "B"}, "3BGZ9": {"session": 2, "station": 6, "group": "C"}, "K796G": {"session": 2, "station": 7, "group": "A"}, "V6XJ6": {"session": 2, "station": 7, "group": "B"}, "D52VK": {"session": 2, "station": 7, "group": "C"}, "XLXGB": {"session": 2, "station": 8, "group": "A"}, "2RPJN": {"session": 2, "station": 8, "group": "B"}, "6XDXA": {"session": 2, "station": 8, "group": "C"}, "BDLQX": {"session": 2, "station": 9, "group": "A"}, "DZHDT": {"session": 2, "station": 9, "group": "B"}, "NGZZZ": {"session": 2, "station": 9, "group": "C"}, "5JKJV": {"session": 2, "station": 10, "group": "A"}, "8TNZ3": {"session": 2, "station": 10, "group": "B"}, "SAJ9D": {"session": 2, "station": 10, "group": "C"}, "PEJQQ": {"session": 2, "station": 11, "group": "A"}, "U7VGV": {"session": 2, "station": 11, "group": "B"}, "9M5NX": {"session": 2, "station": 11, "group": "C"}, "LZZPS": {"session": 2, "station": 12, "group": "A"}, "P458W": {"session": 2, "station": 12, "group": "B"}, "498QK": {"session": 2, "station": 12, "group": "C"}, "NEWMK": {"session": 2, "station": 13, "group": "A"}, "JJAH7": {"session": 2, "station": 13, "group": "B"}, "UBJDM": {"session": 2, "station": 13, "group": "C"}, "XXCCX": {"session": 2, "station": 14, "group": "A"}, "YZF8D": {"session": 2, "station": 14, "group": "B"}, "7VSL2": {"session": 2, "station": 14, "group": "C"}};
@@ -369,6 +375,6 @@
     getStationCase, getSessionAmPool,
     MIX_TEETH, STAGES, WILLEMS, calcWillems, PTR_COEF,
     same, stateKey, freshState, loadStationState, scoreAll32, makeCsv,
-    SESSION_PASSCODES, TABLE_CODES, lookupTableCode, getTableCode, verifySessionPasscode
+    SESSION_PASSCODES, TABLE_CODES, lookupTableCode, getTableCode, verifySessionPasscode, ROOM_FACULTY, MASTER_FACULTY
   };
 })(window);

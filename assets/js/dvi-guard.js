@@ -4,7 +4,7 @@
   const STEPS = ['learn', 'test', 'dvi', 'surf3d', 'pink', 'hipxray', 'bridge', 'pubic'];
   const FACULTY_PINS = [
     'F101','F102','F103','F104','F105','F106','F107',
-    'F108','F109','F110','F111','F112','F113','F114','2026'
+    'F108','F109','F110','F111','F112','F113','F114','FMT01','PATH02','PHARM03','2026'
   ];
 
   function defaultState(){
@@ -204,6 +204,26 @@
       showLeaveModal();
     }
     global.addEventListener('popstate', onPop);
+  }
+
+
+  /* Prevent accidental hardware Back button & pull-to-refresh on mobile */
+  function installBackGuard(label){
+    try{
+      document.documentElement.style.overscrollBehaviorY = 'contain';
+      document.body.style.overscrollBehaviorY = 'contain';
+      history.pushState({ dviGuard: 1 }, '', location.href);
+      window.addEventListener('popstate', function(){
+        if(_allowExit) return;
+        const leave = confirm('Leave ' + (label || 'this session') + '? Your progress is saved locally, but stay on this page to continue.');
+        if(leave){
+          _allowExit = true;
+          history.back();
+        }else{
+          history.pushState({ dviGuard: 1 }, '', location.href);
+        }
+      });
+    }catch(e){}
   }
 
   global.DVI_GUARD = {
