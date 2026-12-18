@@ -29,11 +29,10 @@ th{background:var(--card);color:#cbd5e1}
 <main class="wrap" id="app"></main>
 
 <script src="assets/js/dvi-guard.js"></script>
-<script src="assets/js/roster.js"></script>
 <script src="assets/js/workshop-data.js"></script>
 <script>
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const {ALL32,STATIONS,getStationCase,stateKey,loadStationState,scoreAll32,same,makeCsv} = DVI_DATA;
+const {ALL32,STATIONS,getStationCase,stateKey,loadStationState,scoreAll32,same,makeCsv,SESSION_PASSCODES,getTableCode} = DVI_DATA;
 
 let role=null, scopeStation=null, viewSession=1, err='';
 
@@ -117,7 +116,7 @@ function render(){
   const headerHtml = `<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
     <div>
       <h2 style="margin:0">${role==='master' ? 'Coordinator Master Console (14 Stations)' : `Station Faculty Console · Station ${String(scopeStation).padStart(2,'0')}`}</h2>
-      <div class="mu" style="font-size:12.5px">2 Sessions &middot; 14 Stations &middot; 3 Subgroups (A/B/C) &middot; Full 32-Tooth Section 600</div>
+      <div class="mu" style="font-size:12.5px">2 Sessions &middot; 14 Stations &middot; 3 Subgroups (A/B/C) &middot; Session Passcodes: <b style="color:#5eead4">S1: ${SESSION_PASSCODES[1]}</b> &middot; <b style="color:#f9a8d4">S2: ${SESSION_PASSCODES[2]}</b></div>
     </div>
     <div class="row" style="margin:0">
       <select onchange="viewSession=+this.value;render()">
@@ -140,18 +139,18 @@ function render(){
       const diffs = ALL32.filter(k=>!(s.chart[k] && same(s.chart[k], dc.tr[k]))).map(k=>`${k}(${dc.tr[k].c.join('+')})`);
       return `<div class="card">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
-          <b>${stObj.label} &middot; Group ${grp} &middot; ${dc.pmId} (OPG-${dc.opgNum})</b>
+          <b>${stObj.label} &middot; Group ${grp} &middot; Table Code: <code style="color:#5eead4">${getTableCode(viewSession,scopeStation,grp)}</code> &middot; ${dc.pmId} (OPG-${dc.opgNum})</b>
           <span>${s.fac.signed?'<b class="ok">✓ Verified</b>':'<span class="mu">Pending Sign-Off</span>'}</span>
         </div>
         <div class="mu" style="font-size:13px">Student: <b>${esc(s.name)||'Not started'}</b> ${esc(s.roll)} (${esc(s.stream)})</div>
         <table>
           <tr><th>Module</th><th>Submission</th><th>Key</th><th>Score</th></tr>
-          <tr><td>Pink Form (32 teeth)</td><td>${Object.keys(s.chart).length}/32 (${c.ch}%)</td><td>${dc.chartStr||'All 32 vig'}</td><td>${Math.round(c.ch*.35)}/35</td></tr>
-          <tr><td>DNA Tooth</td><td>${s.dna??'–'} ${s.dnaErr?`(${s.dnaErr} err)`:''}</td><td>Virgin molar (e.g. ${dc.dna})</td><td>${c.dn*15}/15</td></tr>
-          <tr><td>DVI AM Match</td><td>${s.am??'–'} (${esc(s.verdict)||'–'})</td><td><b>${dc.am}</b></td><td>${c.id?20:0}/20</td></tr>
-          <tr><td>Mixed/Adolescent Age</td><td>${esc(s.mix.estAge)||'–'} yrs</td><td><b>${stObj.mixed.trueAge} yrs</b> (&plusmn;${stObj.mixed.tol})</td><td>${c.mPts}/15</td></tr>
-          <tr><td>Adult PTR Age</td><td>${esc(s.adult.estAge)||'–'} yrs</td><td><b>${stObj.adult.trueAge} yrs</b> (&plusmn;${stObj.adult.tol})</td><td>${c.aPts}/15</td></tr>
-          <tr><th colspan="3">Total</th><th>${c.tot}/100</th></tr>
+          <tr><td>Pink Form (32 teeth)</td><td>${Object.keys(s.chart).length}/32 (${c.ch}%)</td><td>${dc.chartStr||'All 32 vig'}</td><td>${c.pinkPts}/50</td></tr>
+          <tr><td>DNA Tooth</td><td>${s.dna??'–'} ${s.dnaErr?`(${s.dnaErr} err)`:''}</td><td>Virgin molar (e.g. ${dc.dna})</td><td>${c.dnaPts}/20</td></tr>
+          <tr><td>DVI AM Match</td><td>${s.am??'–'} (${esc(s.verdict)||'–'})</td><td><b>${dc.am}</b></td><td>${c.idPts}/30</td></tr>
+          <tr><td>Mixed/Adolescent Age</td><td>${esc(s.mix.estAge)||'–'} yrs</td><td><span class="mu">Faculty-guided (live demo)</span></td><td>–</td></tr>
+          <tr><td>Adult PTR Age</td><td>${esc(s.adult.estAge)||'–'} yrs</td><td><span class="mu">Faculty-guided (live demo)</span></td><td>–</td></tr>
+          <tr><th colspan="3">Total DVI Score</th><th>${c.tot}/100</th></tr>
         </table>
         <div class="mu" style="font-size:12px;margin-top:6px">${diffs.length?`Discrepancies (${diffs.length}): ${diffs.slice(0,12).join(', ')}`:'32/32 exact match.'}</div>
         <div class="row">
@@ -188,19 +187,20 @@ function render(){
     </div>
     <div style="overflow-x:auto">
       <table>
-        <tr><th>Station</th><th>Grp</th><th>OPG</th><th>Student</th><th>Pink (/32)</th><th>DNA</th><th>DVI</th><th>Mix Age</th><th>Adult Age</th><th>Signed</th><th>Score</th><th>Locked URL</th></tr>
+        <tr><th>Station</th><th>Grp</th><th>Code</th><th>OPG</th><th>Student</th><th>Pink (/32)</th><th>DNA</th><th>DVI</th><th>Mix Age</th><th>Adult Age</th><th>Signed</th><th>Score</th><th>Locked URL</th></tr>
         ${allRows.map(r => {
           const u = `${base}?session=${viewSession}&station=${r.stObj.stationNum}&group=${r.grp}`;
           return `<tr>
             <td><b>${r.stObj.label}</b></td>
             <td>${r.grp}</td>
+            <td><code style="color:#5eead4">${getTableCode(viewSession,r.stObj.stationNum,r.grp)}</code></td>
             <td><code>OPG-${r.dc.opgNum}</code></td>
             <td>${esc(r.s.name)||'–'}</td>
             <td>${Object.keys(r.s.chart).length}/32</td>
             <td>${r.s.dna??'–'}</td>
             <td>${r.s.dviDone?(r.c.id?'<span class="ok">✓</span>':'<span class="er">✗</span>'):'–'}</td>
-            <td>${r.s.mix.estAge||'–'} / ${r.stObj.mixed.trueAge}</td>
-            <td>${r.s.adult.estAge||'–'} / ${r.stObj.adult.trueAge}</td>
+            <td>${r.s.mix.estAge||'–'}</td>
+            <td>${r.s.adult.estAge||'–'}</td>
             <td>${r.s.fac.signed?'<span class="ok">Yes</span>':'No'}</td>
             <td><b>${r.c.tot}</b></td>
             <td><button class="btn g" style="padding:3px 8px;font-size:11.5px" onclick="navigator.clipboard?.writeText('${u}');this.textContent='Copied'">Copy Link</button></td>

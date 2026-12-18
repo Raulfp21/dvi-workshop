@@ -1,19 +1,14 @@
-# Forensic DVI Workshop — Updated Lightweight GitHub Pages Package
+# Forensic DVI & Age Assessment Workshop — GitHub Pages Package (v9 Final)
 
-All clinical text, case packets, odontogram codes, AM records, Willems/PTR formulas, coordinates, and faculty PINs (`F101`–`F114` for the 14 stations, Coordinator `2026`) are preserved verbatim.
+Static, mobile-data-friendly workshop platform for 2 Sessions × 14 Stations × 3 Subgroups (`A / B / C`) across 3 rooms (**4–4–6 split**):
+- **Room 1 · FMT Demo Room:** Stations `01–04` (40 S1 / 36 S2 · 12 unique OPGs, zero overlap)
+- **Room 2 · Pathology Demo Room:** Stations `05–08` (40 S1 / 36 S2 · 12 unique OPGs, zero overlap)
+- **Room 3 · Pharmacology Room:** Stations `09–14` (60 S1 / 54 S2 · St 09–12 use OPG 01–12, St 13–14 use OPG 01–06)
 
-## What's New in This Update
-- **Sequential 8-Step Practice (`trainer.html`):**
-  1. **Learn OPG** (tap at least 1 tooth in each quadrant Q1–Q4)
-  2. **Test FDI** (cutoff ≥ 4/6; retry if below)
-  3. **DVI OPG** (abnormal findings inspection only — no practice assessment gate)
-  4. **3D Surfaces** (cutoff ≥ 4/5 first-try; retry if below)
-  5. **Pink Form Guide** (chart abnormal teeth 48, 38, 47, 36 first, then use **"Mark remaining 12 intact teeth as vig"**)
-  6. **Hip X-Ray (≤ 20–22y)** — 8 ossification centres list + single-highlight zoomable adult X-ray, 3-stage comparison (Not Appeared / Appeared Not Fused / Fused) on 1–2 centres, Appearance & Fusion age table, and Rule of Age Determination
-  7. **Age > 20–22y Concept Bridge** — transition to Pubic Symphysis & adult dental methods (Gustafson's, RDT, PTR)
-  8. **Pubic Symphysis Express** — Articular Face & 4 Margins, 6-phase slider, Tap-the-Region (≥ 4/5) + 3 OSPE spotters (≥ 2/3)
-- **Live Workshop (`workshop.html` Tab 2):** Added **"Mark remaining intact teeth as vig"** button with 1-click Undo.
-- **Locking, Faculty Override & Exit Guard (`assets/js/dvi-guard.js`):**
-  - Live Workshop and standalone `pubic.html` / `hip-xray.html` stay locked on `index.html` and direct URLs (express mode skips the lock only when embedded inside `trainer.html`) until Practice is 100% complete or unlocked via Faculty PIN (`F101`–`F114` or `2026`).
-  - Browser reload/close (`beforeunload`) + Android back-swipe (`popstate`) confirmation warnings, switched off automatically once Practice is complete.
-  - Unified `localStorage` progress store (`dvi26_progress_v1`) with a ready `DVI_SUPABASE_SYNC` hook for Supabase integration.
+## Modules & Finalized Configuration
+1. **12 Verified DVI OPGs (`opg01.jpg`–`opg12.jpg`):** All 12 dental-faculty-finalized radiographs and INTERPOL Section 600 keys (including updated OPG-03, OPG-09 DNA=16, and new OPG-11). Session 2 (`opg13.jpg`–`opg24.jpg`) uses the exact same 12 verified films in a shuffled order with distinct AM IDs (`AM-13`–`AM-24`) and subtly differentiated AM crops.
+2. **Strict Table Login (`workshop.html`):** Requires a Table QR Slip (`?session=1&station=1&group=A`) or 5-character Table Code + Session Passcode (`MOLAR26` for Session 1, `CANINE26` for Session 2).
+3. **100-Point DVI Scoring:** Pink Form 32-tooth charting with **"Mark remaining intact teeth as vig"** (50 pts) + DNA molar selection (20 pts) + AM Yellow Form reconciliation (30 pts).
+4. **Faculty-Guided Age Assessment (Tabs 5 & 6):** Mixed/Adolescent (Willems) and Adult (PTR polygon tracer) worksheets guided live by dental faculty (not auto-scored).
+5. **Standalone Faculty Console (`faculty.html`):** Direct-URL console protected by Station PINs (`F101`–`F114`) and Coordinator PIN (`2026`).
+6. **Printable Table QR Slips (`print-qr-slips.html`):** Open in any browser and tap Print / Save as PDF (A4) for all 84 cut-out desk slips with updated 4–4–6 room headers.

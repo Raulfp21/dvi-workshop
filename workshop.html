@@ -91,11 +91,10 @@ th{background:var(--card)}
 <main id="app"></main>
 
 <script src="assets/js/dvi-guard.js"></script>
-<script src="assets/js/roster.js"></script>
 <script src="assets/js/workshop-data.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const {UP,LOW,ALL32,MOL32,CODES,COL,GR,fdiName,SURF,STATIONS,getStationCase,getSessionAmPool,MIX_TEETH,STAGES,calcWillems,PTR_COEF,stateKey,loadStationState,scoreAll32,makeCsv} = DVI_DATA;
+const {UP,LOW,ALL32,MOL32,CODES,COL,GR,fdiName,SURF,STATIONS,getStationCase,getSessionAmPool,MIX_TEETH,STAGES,calcWillems,PTR_COEF,stateKey,loadStationState,scoreAll32,makeCsv,lookupTableCode,getTableCode,verifySessionPasscode} = DVI_DATA;
 
 /* ================= URL LOCKING (?session=1&station=1&group=A) ================= */
 const URLP = new URLSearchParams(location.search);
@@ -251,67 +250,105 @@ function upFile(e,store,key){
   r.readAsDataURL(f);
 }
 
-/* ================= LOGIN & ROSTER AUTO-FILL ================= */
-function onRollInput(val){
-  const hit = window.lookupRoster ? window.lookupRoster(val) : null;
+/* ================= STRICT TABLE QR / CODE + SESSION PASSCODE LOGIN ================= */
+let typedTableCode = (LOCKED_SESS && LOCKED_ST && LOCKED_GRP) ? getTableCode(LOCKED_SESS, LOCKED_ST, LOCKED_GRP) : '';
+let typedPasscode = '';
+
+function isFacultyBypass(){
+  return !!(window.DVI_GUARD && DVI_GUARD.loadProgress().facultyMode);
+}
+function isPassVerified(sess){
+  if(isFacultyBypass()) return true;
+  try{ return sessionStorage.getItem('dvi26_pass_s' + sess) === '1'; }catch(e){ return false; }
+}
+function resolveTargetSlot(){
+  if(LOCKED_SESS != null && LOCKED_ST != null && LOCKED_GRP != null){
+    return { session: LOCKED_SESS, station: LOCKED_ST, group: LOCKED_GRP, source: 'qr' };
+  }
+  const hit = lookupTableCode(typedTableCode);
+  if(hit) return Object.assign({}, hit, { source: 'code' });
+  return null;
+}
+function onTableCodeInput(val){
+  typedTableCode = String(val || '').trim().toUpperCase();
+  const hit = lookupTableCode(typedTableCode);
   if(hit){
-    if($('#nm') && hit.name) $('#nm').value = hit.name;
-    if($('#stm') && !hit.isSafety) $('#stm').value = hit.stream || 'Medical';
-    if(!LOCKED_SESS && $('#ss')) $('#ss').value = String(hit.session);
-    if(!LOCKED_ST && $('#sn')) $('#sn').value = String(hit.station);
-    if(!LOCKED_GRP && $('#sg')) $('#sg').value = hit.group;
+    selSess = hit.session; selSt = hit.station; selGrp = hit.group;
+    msg = '';
+    renderKS();
   }
 }
 
 function start(){
-  const sess = LOCKED_SESS ?? +$('#ss').value;
-  const stNum = LOCKED_ST ?? +$('#sn').value;
-  const grp = LOCKED_GRP ?? $('#sg').value;
-  const nm = $('#nm').value.trim();
-  const rl = $('#rl').value.trim();
-  const stm = $('#stm').value;
-  selSess=sess; selSt=stNum; selGrp=grp; selStream=stm;
-  if(!nm){msg='Enter participant name before starting.';return render()}
-  const s = loadStationState(sess, stNum, grp);
+  const slot = resolveTargetSlot();
+  if(!slot){
+    msg = 'Scan your Table QR Slip or enter the 5-character Table Code printed on your desk slip.';
+    return render();
+  }
+  const nm = ($('#nm')?.value || '').trim();
+  const rl = ($('#rl')?.value || '').trim();
+  const stm = $('#stm')?.value || 'Medical';
+  const passIn = ($('#spass')?.value || typedPasscode || '').trim();
+  typedPasscode = passIn;
+
+  if(!isPassVerified(slot.session)){
+    if(!verifySessionPasscode(slot.session, passIn)){
+      msg = `Invalid Session ${slot.session} passcode. Enter the passcode announced by your room faculty.`;
+      return render();
+    }
+    try{ sessionStorage.setItem('dvi26_pass_s' + slot.session, '1'); }catch(e){}
+  }
+  if(!nm){ msg = 'Enter your full name before starting.'; return render(); }
+  if(!rl){ msg = 'Enter your College Reg. / Roll No. before starting.'; return render(); }
+
+  selSess = slot.session; selSt = slot.station; selGrp = slot.group; selStream = stm;
+  const s = loadStationState(slot.session, slot.station, slot.group);
   s.name = nm; s.roll = rl; s.stream = stm;
   ST = s; V_AM.idx = 0; sv(); msg = ''; render();
 }
 
 function t0(){
-  const sess=ST?ST.session:selSess, stNum=ST?ST.station:selSt, grp=ST?ST.group:selGrp, stm=ST?ST.stream:selStream;
-  const dc = ST ? getStationCase(ST.session,ST.station,ST.group) : null;
-  const stObj = ST ? STATIONS[ST.station-1] : null;
+  const slot = ST ? { session: ST.session, station: ST.station, group: ST.group, source: LOCKED_ST ? 'qr' : 'code' } : resolveTargetSlot();
+  const stObj = slot ? STATIONS[slot.station - 1] : null;
+  const dc = slot ? getStationCase(slot.session, slot.station, slot.group) : null;
+  const stm = ST ? ST.stream : selStream;
+  const passOk = slot ? isPassVerified(slot.session) : false;
+  const isQrLocked = (LOCKED_SESS != null && LOCKED_ST != null && LOCKED_GRP != null);
+
   return`<h2 class="hd">Station Login &amp; Assigned Workshop Cases</h2>
   <div class="card">
+    ${isQrLocked
+      ? `<div class="box" style="border-color:var(--ok);margin-top:0">
+          <b>Table Slip Verified (QR):</b> Session <b>${slot.session}</b> &middot; <b>${stObj.label}</b> &middot; <b>Group ${slot.group}</b>
+        </div>`
+      : `<div class="row" style="margin-top:0">
+          <label>Table Code (from desk slip)
+            <input id="tcode" value="${esc(typedTableCode)}" maxlength="6" autocomplete="off" placeholder="5-char code" style="text-transform:uppercase;font-weight:700;letter-spacing:.08em;width:150px" oninput="onTableCodeInput(this.value)" ${ST?'disabled':''}>
+          </label>
+          <div style="font-size:13px;padding-bottom:6px">
+            ${slot
+              ? `<span class="ok"><b>✓ Locked:</b> Session ${slot.session} &middot; ${stObj.label} &middot; Group ${slot.group}</span>`
+              : `<span class="mu">Scan your desk QR slip, or type the 5-character Table Code printed below the QR.</span>`}
+          </div>
+        </div>`
+    }
+
     <div class="row">
-      <label>Roll / Reg. No.<input id="rl" value="${esc(ST?.roll)}" placeholder="Enter Roll No." oninput="onRollInput(this.value)"></label>
-      <label>Student Name<input id="nm" value="${esc(ST?.name)}" placeholder="Full Name"></label>
+      ${!passOk
+        ? `<label>Session Passcode
+            <input id="spass" type="password" value="${esc(typedPasscode)}" autocomplete="off" placeholder="Announced by room faculty" oninput="typedPasscode=this.value">
+          </label>`
+        : `<div class="badge ok" style="margin-bottom:8px">✓ Session ${slot.session} Passcode Verified</div>`}
+      <label>Full Name<input id="nm" value="${esc(ST?.name)}" placeholder="Enter your full name"></label>
+      <label>College Reg. / Roll No.<input id="rl" value="${esc(ST?.roll)}" placeholder="Enter Reg. / Roll No."></label>
       <label>Stream<select id="stm"><option ${stm==='Medical'?'selected':''}>Medical</option><option ${stm==='Dental'?'selected':''}>Dental</option></select></label>
+      <button class="btn" onclick="start()" ${slot?'':'disabled'}>${ST?'Update Info':'Start Station'}</button>
+      ${(ST && !isQrLocked)?`<button class="btn g" onclick="ST=null;typedTableCode='';render()">Switch Table</button>`:''}
     </div>
-    <div class="row">
-      <label>Session
-        <select id="ss" ${(ST||LOCKED_SESS!=null)?'disabled':''}>
-          <option value="1" ${sess===1?'selected':''}>Session 1</option>
-          <option value="2" ${sess===2?'selected':''}>Session 2</option>
-        </select>
-      </label>
-      <label>Station (14 Stations)
-        <select id="sn" ${(ST||LOCKED_ST!=null)?'disabled':''}>
-          ${STATIONS.map(t=>`<option value="${t.stationNum}" ${t.stationNum===stNum?'selected':''}>${t.label}</option>`).join('')}
-        </select>
-      </label>
-      <label>DVI Subgroup (3-3-4 Split)
-        <select id="sg" ${(ST||LOCKED_GRP!=null)?'disabled':''}>
-          <option value="A" ${grp==='A'?'selected':''}>Group A (3 students)</option>
-          <option value="B" ${grp==='B'?'selected':''}>Group B (3 students)</option>
-          <option value="C" ${grp==='C'?'selected':''}>Group C (4 students)</option>
-        </select>
-      </label>
-      <button class="btn" onclick="${ST?(LOCKED_ST!=null?'start()':'ST=null;render()'):'start()'}">${ST?(LOCKED_ST!=null?'Update Info':'Switch Station'):'Start Station'}</button>
-    </div>
+
     ${msg?`<p class="er">${msg}</p>`:''}
     ${ST?`<p class="ok">Active: <b>Session ${ST.session} &middot; ${stObj.label} &middot; Group ${ST.group}</b> (${esc(ST.stream)}) &middot; Assigned: <b>${dc.pmId}</b> (OPG-${dc.opgNum}), <b>${stObj.mixed.id}</b>, <b>${stObj.adult.id}</b>.</p>`
-      :`<p class="mu">Enter your details and click <b>Start Station</b> to load your assigned DVI OPG and age assessment radiographs.</p>`}
+      :`<p class="mu">Manual station switching is disabled. Use your table's QR slip (or 5-char Table Code) and the Session Passcode announced by your room faculty.</p>`}
   </div>
 
   <div class="grid" style="margin-top:12px">
@@ -500,10 +537,10 @@ function setMixStage(tooth,val){
 function tAgeMix(){
   const stObj=STATIONS[ST.station-1], p2=String(ST.station).padStart(2,'0'), m=ST.mix;
   const w=calcWillems(m.sex,m.stages);
-  const roomNum = ST.station <= 3 ? 1 : (ST.station <= 6 ? 2 : 3);
+  const roomNum = ST.station <= 4 ? 1 : (ST.station <= 8 ? 2 : 3);
   const agePath=`assets/age/s${ST.session}_room${roomNum}_mixed.jpg`;
   return`<h2 class="hd b">Age Assessment A · Mixed / Adolescent (3rd Molar Unerupted) &middot; ${stObj.label} (${stObj.mixed.id})</h2>
-  <p class="mu">Separate age-assessment radiograph assigned to <b>Session ${ST.session} &middot; ${stObj.label}</b>. Stage the 7 left mandibular teeth (31–37) using Demirjian stages A–H to compute Willems age.</p>
+  <p class="mu">Separate age-assessment radiograph assigned to <b>Session ${ST.session} &middot; ${stObj.label}</b>. Faculty-guided practical: follow your dental faculty's live demonstration to stage teeth 31–37 (A–H) and compute Willems age (not auto-graded).</p>
 
   <div class="row">
     <label>Brightness<input id="mxb" type="range" min="20" max="250" value="${V_MIX.b}" oninput="updV(V_MIX,'mx','mxStage')"></label>
@@ -617,10 +654,10 @@ function dl(name,txt,mime,taId){
 
 function tAgeAdult(){
   const stObj=STATIONS[ST.station-1], p2=String(ST.station).padStart(2,'0'), ad=ST.adult, coef=PTR_COEF[ad.tooth||'C'];
-  const roomNum = ST.station <= 3 ? 1 : (ST.station <= 6 ? 2 : 3);
+  const roomNum = ST.station <= 4 ? 1 : (ST.station <= 8 ? 2 : 3);
   const agePath=`assets/age/s${ST.session}_room${roomNum}_adult.jpg`;
   return`<h2 class="hd t">Age Assessment B · Adult Dentition (PTR Method) &middot; ${stObj.label} (${stObj.adult.id})</h2>
-  <p class="mu">Separate adult radiograph assigned to <b>Session ${ST.session} &middot; ${stObj.label}</b>. Trace the tooth (cyan) and pulp chamber (yellow) to compute PTR regression age.</p>
+  <p class="mu">Separate adult radiograph assigned to <b>Session ${ST.session} &middot; ${stObj.label}</b>. Faculty-guided practical: follow your dental faculty's live demonstration to trace tooth (cyan) &amp; pulp (yellow) outlines and compute PTR age (not auto-graded).</p>
 
   <div class="row">
     <label>Brightness<input id="adb" type="range" min="20" max="250" value="${V_AD.b}" oninput="updV(V_AD,'ad','adStage')"></label>
