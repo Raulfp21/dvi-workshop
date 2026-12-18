@@ -7,6 +7,11 @@
     'F108','F109','F110','F111','F112','F113','F114','FMT01','PATH02','PHARM03','2026'
   ];
 
+  /* Session codes that open the Practice area for each session.
+     Keep these in sync with SESSION_PASSCODES in workshop-data.js. */
+  const SESSION_CODES = { '1': 'MOLAR26', '2': 'CANINE26' };
+  const ACCESS_KEY = 'dvi26_practice_access';
+
   function defaultState(){
     return {
       completed: {},
@@ -95,6 +100,71 @@
     const fresh = defaultState();
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh)); }catch(e){}
     return fresh;
+  }
+
+  /* ===== Practice Session-Code Gate ===== */
+  function getPracticeAccess(){
+    const st = loadProgress();
+    if(st.facultyMode) return { session: 0, faculty: true };
+    try{
+      const a = JSON.parse(localStorage.getItem(ACCESS_KEY) || 'null');
+      if(a && SESSION_CODES[String(a.session)]) return a;
+    }catch(e){}
+    return null;
+  }
+
+  function verifySessionCode(code){
+    const c = String(code || '').trim().toUpperCase();
+    if(!c) return 0;
+    const hit = Object.keys(SESSION_CODES).find(k => SESSION_CODES[k] === c);
+    return hit ? Number(hit) : 0;
+  }
+
+  function mountPracticeGate(opts){
+    if(getPracticeAccess()) return false;
+    function build(){
+      if(document.getElementById('dviPracticeGate')) return;
+      const ov = document.createElement('div');
+      ov.id = 'dviPracticeGate';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(7,13,22,.97);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+      ov.innerHTML = `
+        <div style="max-width:400px;width:100%;background:#111c2d;border:1px solid rgba(148,178,214,.28);border-radius:16px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.55);text-align:center">
+          <div style="font-size:38px;margin-bottom:8px">🔑</div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#5eead4;margin-bottom:4px">Forensic DVI Workshop</div>
+          <h2 style="margin:0 0 8px;font-size:20px;color:#fff">Enter Session Code</h2>
+          <p style="margin:0 0 16px;font-size:13.5px;color:#94a3b8;line-height:1.5">Practice opens with the code announced by your room faculty for your session.</p>
+          <div style="display:flex;gap:8px">
+            <input id="dviGateCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Session code" style="flex:1;padding:11px 12px;border-radius:9px;border:1px solid rgba(148,178,214,.3);background:#0b131e;color:#fff;font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;min-width:0">
+            <button id="dviGateBtn" style="padding:11px 16px;border-radius:9px;border:none;background:#2563eb;color:#fff;font-weight:750;font-size:14px;cursor:pointer">Unlock</button>
+          </div>
+          <div id="dviGateErr" style="color:#f87171;font-size:12.5px;margin-top:8px;min-height:16px"></div>
+        </div>`;
+      document.body.appendChild(ov);
+      const input = document.getElementById('dviGateCode');
+      function submit(){
+        const val = input.value;
+        const sess = verifySessionCode(val);
+        if(sess){
+          try{ localStorage.setItem(ACCESS_KEY, JSON.stringify({ session: sess, at: new Date().toISOString() })); }catch(e){}
+          ov.remove();
+          if(opts && typeof opts.onUnlock === 'function') opts.onUnlock({ session: sess });
+          return;
+        }
+        /* Faculty PINs also pass the gate (coordinator, room and station faculty) */
+        const fac = verifyFacultyPin(val);
+        if(fac.ok){
+          ov.remove();
+          location.reload();
+          return;
+        }
+        document.getElementById('dviGateErr').textContent = 'Invalid session code. Ask your room faculty.';
+      }
+      document.getElementById('dviGateBtn').addEventListener('click', submit);
+      input.addEventListener('keydown', e => { if(e.key === 'Enter') submit(); });
+      setTimeout(function(){ try{ input.focus(); }catch(e){} }, 50);
+    }
+    if(document.body) build(); else document.addEventListener('DOMContentLoaded', build);
+    return true;
   }
 
   /* ===== Direct-URL Lock Overlay (Zero PIN format hints) ===== */
@@ -239,6 +309,9 @@
     verifyFacultyPin,
     exitFacultyMode,
     resetAllProgress,
+    getPracticeAccess,
+    verifySessionCode,
+    mountPracticeGate,
     mountLockOverlay,
     installExitGuard,
     allowExitOnce

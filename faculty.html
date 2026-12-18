@@ -67,6 +67,8 @@ let err = '';
 let liveRows = [];
 let practiceRows = [];
 let liveStatus = 'local';
+let liveError = '';
+let practiceError = '';
 let refreshTimer = null;
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
@@ -119,9 +121,10 @@ async function fetchLive(){
     liveStatus = 'syncing';
     const wRes = await DVI_SUPA.fetchWorkshopRows(viewSession, role === 'master' ? null : scopeStations);
     const pRes = await DVI_SUPA.fetchPracticeRows();
-    if(wRes.ok){ liveRows = wRes.rows; liveStatus = 'live'; }
-    else { liveStatus = 'error'; }
-    if(pRes.ok){ practiceRows = pRes.rows; }
+    if(wRes.ok){ liveRows = wRes.rows; liveStatus = 'live'; liveError = ''; }
+    else { liveStatus = 'error'; liveError = wRes.error || 'unknown error'; }
+    if(pRes.ok){ practiceRows = pRes.rows; practiceError = ''; }
+    else { practiceError = pRes.error || 'unknown error'; }
     render();
   }else{
     liveStatus = 'local';
@@ -261,7 +264,13 @@ function render(){
           </div>
         </div>
         <div class="row" style="margin-top:0">
-          <span class="pill ${liveStatus==='live'?'live':'off'}">${liveStatus==='live'?'● Supabase Live (15s)':'● Local Device Mode'}</span>
+          <span class="pill ${liveStatus==='live'?'live':'off'}">${
+            liveStatus==='live' ? '● Supabase Live (15s)'
+            : liveStatus==='syncing' ? '● Connecting to Supabase…'
+            : liveStatus==='error' ? '● Supabase ERROR: ' + esc(liveError)
+            : (window.DVI_SUPA && DVI_SUPA.isConfigured() ? '● Local Device Mode' : '● Supabase keys not set (Local Device Mode)')
+          }</span>
+          <a class="btn sm g" href="supabase-test.html" style="text-decoration:none">Test connection</a>
           <button class="btn sm g" onclick="fetchLive()">↻ Refresh</button>
           <button class="btn sm ${unlocked?'ok':'teal'}" onclick="toggleUnlock()">${unlocked?'Clear Device Unlock':'Unlock This Device'}</button>
           <button class="btn sm g" onclick="clearInterval(refreshTimer);role=null;render()">Sign Out</button>
@@ -331,9 +340,11 @@ function render(){
     ` : `
       <div class="card">
         <h2>Practice Session Progress (8 Steps)</h2>
-        <p class="mu">${liveStatus==='live'
-          ? 'Live student practice progress synced from trainer.html.'
-          : 'Connect Supabase in <code>assets/js/supabase-config.js</code> to see live practice completion across all student phones.'}</p>
+        <p class="mu">${practiceError
+          ? 'Practice table error: ' + esc(practiceError) + ' (run supabase_setup.sql in Supabase, then Refresh).'
+          : liveStatus==='live'
+            ? 'Live student practice progress synced from trainer.html.'
+            : 'Connect Supabase in <code>assets/js/supabase-config.js</code> to see live practice completion across all student phones.'}</p>
         <div class="tbl-wrap">
           <table>
             <thead>

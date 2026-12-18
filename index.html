@@ -77,13 +77,16 @@ a.tile.locked:hover{transform:none;border-color:rgba(245,158,11,.5)}
 
 <script src="assets/js/dvi-guard.js"></script>
 <script>
+DVI_GUARD.mountPracticeGate({ onUnlock: function(){ renderPortal(); } });
 function renderPortal(){
   const done = DVI_GUARD.getCompletedCount();
   const total = DVI_GUARD.STEPS.length;
   const unlocked = DVI_GUARD.isPracticeComplete();
+  const acc = DVI_GUARD.getPracticeAccess();
 
   document.getElementById('statusStrip').innerHTML =
-    `<span class="stat-pill ${done===total?'ok':''}">Practice Progress: ${done} / ${total} Steps</span>`;
+    `<span class="stat-pill ${done===total?'ok':''}">Practice Progress: ${done} / ${total} Steps</span>` +
+    (acc && acc.session ? ` <span class="stat-pill">Session ${acc.session}</span>` : '');
 
   document.getElementById('goTrainer').innerHTML = done > 0 && done < total
     ? `Resume Practice (${done}/${total} Done) &rarr;`

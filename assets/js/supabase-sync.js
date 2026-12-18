@@ -10,11 +10,23 @@
   function isConfigured(){ return !!cfg(); }
 
   function headers(c, extra){
-    return Object.assign({
-      'apikey': c.key,
-      'Authorization': 'Bearer ' + c.key,
-      'Content-Type': 'application/json'
-    }, extra || {});
+    const h = { 'apikey': c.key, 'Content-Type': 'application/json' };
+    /* Legacy anon keys are JWTs (start with "eyJ") and go on Authorization too.
+       New publishable keys (sb_publishable_...) are NOT JWTs and must be sent on
+       the apikey header only, or Supabase rejects the request with "Invalid JWT". */
+    if(/^eyJ/.test(c.key)) h['Authorization'] = 'Bearer ' + c.key;
+    return Object.assign(h, extra || {});
+  }
+
+  /* Turn a failed response into a short, readable reason (PostgREST sends JSON with code/message) */
+  async function errText(res){
+    let extra = '';
+    try{
+      const t = await res.text();
+      try{ const j = JSON.parse(t); extra = [j.code, j.message || j.error_description || j.msg].filter(Boolean).join(': '); }
+      catch(e){ extra = t.slice(0, 140); }
+    }catch(e){}
+    return 'HTTP ' + res.status + (extra ? ' - ' + extra : '');
   }
 
   function getDeviceId(){
@@ -108,11 +120,11 @@
         q += `&station=in.(${stations.join(',')})`;
       }
       const res = await fetch(q, { headers: headers(c) });
-      if(!res.ok) return { ok: false, error: 'HTTP ' + res.status, rows: [] };
+      if(!res.ok) return { ok: false, error: await errText(res), rows: [] };
       const rows = await res.json();
       return { ok: true, rows: Array.isArray(rows) ? rows : [] };
     }catch(e){
-      return { ok: false, error: String(e), rows: [] };
+      return { ok: false, error: 'Network error: ' + String(e), rows: [] };
     }
   }
 
@@ -122,13 +134,30 @@
     try{
       const q = `${c.url}/rest/v1/dvi_practice?order=completed_count.desc,updated_at.desc&limit=500`;
       const res = await fetch(q, { headers: headers(c) });
-      if(!res.ok) return { ok: false, error: 'HTTP ' + res.status, rows: [] };
+      if(!res.ok) return { ok: false, error: await errText(res), rows: [] };
       const rows = await res.json();
-      return { ok: true, rows: Array.isArray(rows) ? rows : [] };
+      /* hide the connection-test row (id starts with an underscore) */
+      return { ok: true, rows: (Array.isArray(rows) ? rows : []).filter(r => !String((r && r.id) || '').startsWith('_')) };
     }catch(e){
-      return { ok: false, error: String(e), rows: [] };
+      return { ok: false, error: 'Network error: ' + String(e), rows: [] };
     }
   }
 
-  global.DVI_SUPA = { isConfigured, fetchWorkshopRows, fetchPracticeRows };
+  /* Generic REST call, used by supabase-test.html */
+  async function rest(method, path, body, extraHeaders){
+    const c = cfg();
+    if(!c) return { ok: false, status: 0, text: 'Supabase URL / key not set in supabase-config.js' };
+    try{
+      const res = await fetch(c.url + '/rest/v1/' + path, {
+        method: method,
+        headers: headers(c, extraHeaders),
+        body: body ? JSON.stringify(body) : undefined
+      });
+      return { ok: res.ok, status: res.status, text: res.ok ? await res.text() : await errText(res) };
+    }catch(e){
+      return { ok: false, status: 0, text: 'Network error: ' + String(e) };
+    }
+  }
+
+  global.DVI_SUPA = { isConfigured, fetchWorkshopRows, fetchPracticeRows, rest };
 })(window);

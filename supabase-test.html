@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supabase Connection Test · Forensic DVI Workshop</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;background:#0b131e;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:18px}
+  .wrap{max-width:720px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 4px}
+  .mu{color:#94a3b8;font-size:13.5px;line-height:1.5}
+  button{background:#2563eb;color:#fff;border:0;border-radius:9px;padding:11px 18px;font-weight:750;font-size:14px;cursor:pointer;margin:14px 0}
+  .step{background:#111c2d;border:1px solid rgba(148,178,214,.22);border-radius:12px;padding:12px 14px;margin:10px 0}
+  .step b{font-size:14px}
+  .ok{color:#4ade80}.bad{color:#f87171}.wait{color:#fbbf24}
+  .hint{margin-top:6px;font-size:13px;color:#fcd34d;line-height:1.5}
+  code{background:#0f1b2d;padding:1px 6px;border-radius:5px;font-size:12.5px;word-break:break-all}
+  a{color:#5eead4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Supabase Connection Test</h1>
+  <p class="mu">Checks the keys in <code>assets/js/supabase-config.js</code>, the two tables, and read/write access. Safe to run any time. It writes and then deletes one test row (<code>_connection_test</code>).</p>
+  <button id="go">Run test</button>
+  <div id="out"></div>
+  <p class="mu"><a href="faculty.html">&larr; Back to Faculty Console</a></p>
+</div>
+
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/supabase-sync.js"></script>
+<script>
+const out = document.getElementById('out');
+function esc(s){ return String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+function addStep(title){
+  const d = document.createElement('div');
+  d.className = 'step';
+  d.innerHTML = '<b>' + esc(title) + '</b> <span class="wait">… checking</span><div class="detail mu"></div><div class="hint"></div>';
+  out.appendChild(d);
+  return {
+    pass(msg){ d.querySelector('span').className = 'ok'; d.querySelector('span').textContent = '✓ OK'; d.querySelector('.detail').innerHTML = msg ? esc(msg) : ''; },
+    fail(msg, hint){ d.querySelector('span').className = 'bad'; d.querySelector('span').textContent = '✗ FAILED'; d.querySelector('.detail').innerHTML = esc(msg || ''); d.querySelector('.hint').innerHTML = hint || ''; }
+  };
+}
+
+/* Map a failure to a plain-language fix */
+function hintFor(status, text){
+  const t = String(text || '');
+  if(status === 0) return 'Cannot reach Supabase. Check the Project URL (it looks like <code>https://abcdxyz.supabase.co</code>), the internet connection, and that the project is not paused in the Supabase dashboard.';
+  if(/PGRST205|42P01|Could not find the table|does not exist/i.test(t) || status === 404) return 'The table is missing. In Supabase open <b>SQL Editor</b>, paste the contents of <code>supabase_setup.sql</code> and press <b>Run</b>.';
+  if(/42501|row-level security|permission denied/i.test(t)) return 'Access rules are missing. Run <code>supabase_setup.sql</code> again in the SQL Editor (it is safe to re-run).';
+  if(status === 401 || /Invalid API key|Invalid JWT|No API key/i.test(t)) return 'The key was rejected. In Supabase open <b>Settings &rarr; API Keys</b> and copy the <b>publishable</b> key (<code>sb_publishable_...</code>), then paste it into <code>supabase-config.js</code> and re-upload the file to GitHub.';
+  if(status === 400) return 'The table exists but its columns do not match. Run the latest <code>supabase_setup.sql</code>.';
+  return 'Unexpected response. Open the browser console (Network tab) for details.';
+}
+
+function decodeJwt(k){
+  try{ return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); }catch(e){ return null; }
+}
+
+async function run(){
+  out.innerHTML = '';
+  const cfg = window.DVI_SUPABASE_CONFIG || {};
+  const url = String(cfg.url || '').trim().replace(/\/+$/, '');
+  const key = String(cfg.anonKey || '').trim();
+
+  /* 1. Config present */
+  let s = addStep('1. Project URL and key are filled in');
+  if(!url || !key){
+    s.fail('supabase-config.js is blank: ' + (!url ? 'URL missing. ' : '') + (!key ? 'Key missing.' : ''),
+      'Open <code>assets/js/supabase-config.js</code> on GitHub, paste the Project URL and the <b>publishable</b> key, commit, wait about a minute for GitHub Pages to update, then run this test again. (The faculty console says &ldquo;keys not set&rdquo; until this is done.)');
+    return;
+  }
+  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)){
+    s.fail('URL looks wrong: ' + url, 'It should look like <code>https://abcdxyz.supabase.co</code> with nothing after <code>.supabase.co</code>.');
+    return;
+  }
+  if(/^sb_secret_/i.test(key) || (decodeJwt(key) || {}).role === 'service_role'){
+    s.fail('This is a SECRET key.', '<b>Stop.</b> Never put a secret / service_role key in this file: it is public on GitHub. Use the <b>publishable</b> key (<code>sb_publishable_...</code>) and rotate the secret key in Supabase.');
+    return;
+  }
+  s.pass('URL ' + url.replace('https://', '') + ' · key type: ' + (/^sb_publishable_/i.test(key) ? 'publishable' : (/^eyJ/.test(key) ? 'legacy anon (JWT)' : 'unrecognised format')));
+
+  /* 2. Read both tables */
+  for(const tbl of ['dvi_submissions', 'dvi_practice']){
+    s = addStep('2. Read table ' + tbl);
+    const r = await DVI_SUPA.rest('GET', tbl + '?select=id&limit=1');
+    if(r.ok) s.pass('Table found and readable.');
+    else s.fail(r.text, hintFor(r.status, r.text));
+  }
+
+  /* 3. Write, read back, delete */
+  s = addStep('3. Write test (save, read back, remove one test row)');
+  const row = { id: '_connection_test', student_name: '(connection test)', roll: '_connection_test', completed_count: 0, total_steps: 8, completed_steps: '', last_step: 'learn', updated_at: new Date().toISOString() };
+  const w = await DVI_SUPA.rest('POST', 'dvi_practice?on_conflict=id', row, { 'Prefer': 'resolution=merge-duplicates,return=minimal' });
+  if(!w.ok){ s.fail(w.text, hintFor(w.status, w.text)); return; }
+  const rd = await DVI_SUPA.rest('GET', 'dvi_practice?id=eq._connection_test&select=id');
+  if(!rd.ok || !/_connection_test/.test(rd.text)){ s.fail('Saved, but could not read the row back. ' + (rd.text || ''), hintFor(rd.status, rd.text)); return; }
+  const del = await DVI_SUPA.rest('DELETE', 'dvi_practice?id=eq._connection_test');
+  if(del.ok) s.pass('Saved, read back and removed.');
+  else s.pass('Saved and read back. (The test row could not be removed: re-run supabase_setup.sql to allow that. The faculty console hides this row anyway.)');
+
+  const done = document.createElement('div');
+  done.className = 'step';
+  done.innerHTML = '<b class="ok">All checks passed.</b><div class="mu">Open the Faculty Console: it should now show <b>● Supabase Live</b>. Students&rsquo; submissions appear there within 15 seconds.</div>';
+  out.appendChild(done);
+}
+document.getElementById('go').addEventListener('click', run);
+</script>
+</body>
+</html>
