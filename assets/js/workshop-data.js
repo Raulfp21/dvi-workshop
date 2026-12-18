@@ -339,7 +339,6 @@
         (s.fac && s.fac.signed) ? 'YES' : 'NO', c.tot
       ].map(v => `"${String(v??'').replace(/"/g,'""')}"`).join(',');
     }).join('\n');
-  }).join('\n');
   }
 
 
